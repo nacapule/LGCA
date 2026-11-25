@@ -78,6 +78,37 @@ before the Metropolis test.
 The study uses polar bosons, site plus neighbours, sensitivity 6, and power
 normalization. Its rules differ from the reference's.
 
+## Interaction range
+
+The boson interaction-range control selects an integer from 0 to 9. Range 0
+uses the own-site field; range 1 uses the site and its six neighbours. These
+use the existing collision arithmetic and reproduce the corresponding earlier
+trajectories exactly. The Lab still opens at range 1 with the island-study
+settings. The fermion rule remains unchanged.
+
+Ranges 2–9 extend the centre-inclusive field to every site reachable in at
+most R lattice hops. In axial coordinates, an offset (di, dj) is included when
+`max(abs(di), abs(dj), abs(di + dj)) <= R`. Before periodic overlap, there are
+`1 + 3*R*(R+1)` contributing sites: 19 at range 2 and 271 at range 9. Each
+physical site is counted once, even when multiple offsets wrap to it. Every
+contributing particle has equal weight, and M in the normalization is the
+total contributing particle population. Streaming still moves particles one
+lattice hop per step; the island and band measurements keep their definitions.
+
+This finite-range extension generalizes the centre-inclusive research rule.
+It is optional and does not alter the reference model. Larger neighborhoods
+cost more to evaluate, so choosing a range above 2 requires confirmation before
+it takes effect. Cancel keeps the previous settings and run. Saved recipes
+and chart CSVs record the range; changing it during a run changes the experiment
+from the next step using the new setting.
+
+Earlier recipes without a range retain their field definition: `site` maps
+to 0, `both` to 1, and `neigh` remains the six neighbours without the centre.
+The control identifies that last case as “1 · neighbours only” when loaded.
+The engine APIs likewise preserve legacy field behavior when a range is omitted;
+an explicit range selects a centre-inclusive field. Existing native study jobs
+continue to use their established seven-site settings.
+
 ## Measurements in the Lab
 
 Here `n_xk` is the number of particles at site x in channel k,

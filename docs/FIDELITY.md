@@ -87,3 +87,9 @@ For changes to the simulation:
 - Compile comparisons with `-ffp-contract=off`; do not use
   `-ffast-math` or `-Ofast`.
 - Change the C++ source and [rebuild the embedded engine](../native/README.md#rebuild-the-lab-engine), rather than editing the generated HTML block.
+
+`node lgca-viz/verify-range.mjs` checks interaction ranges 0–9 against an
+independent breadth-first traversal of the periodic lattice, including small
+boxes where periodic images overlap. It compares native C++, the inlined
+WebAssembly engine and JavaScript, checks legacy ranges, and exercises longer
+rectangular runs, normalization endpoints, conservation, replay and range changes.

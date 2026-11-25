@@ -72,10 +72,14 @@ function verifyHtmlStructureAndOpening() {
   // defaults stay the reference physics (verifyEngineOptionDefaults); the C++ comparisons
   // below set the reference options themselves.
   const OPENING_EXPECTED={model:"boson",size:90,dens:0.4,sens:6,seed:12345,kernel:"power",alpha:0.8,
-    bosonField:"both",bosonAlign:"polar"};
+    bosonField:"both",bosonAlign:"polar",interactionRange:1};
   assert.equal(selectedValue("segModel"),"boson");
   assert.equal(selectedValue("segKernel"),"power");
-  assert.equal(selectedValue("segField"),"both");
+  const rangeSelect=html.match(/<select id="inInteractionRange"[^>]*>([\s\S]*?)<\/select>/);
+  assert(rangeSelect,"missing interaction range select");
+  const ranges=[...rangeSelect[1].matchAll(/<option value="(\d+)"([^>]*)>/g)];
+  assert.deepEqual(ranges.map(m=>+m[1]),[0,1,2,3,4,5,6,7,8,9],"the interaction range choices must be 0 through 9");
+  assert.deepEqual(ranges.filter(m=>/\bselected\b/.test(m[2])).map(m=>+m[1]),[1],"the opening interaction range must be 1");
   assert.equal(selectedValue("segAlign"),"polar");
   assert.equal(selectedValue("segMode"),"density");
   // The engine control was removed from the page (2026-10-01): WebAssembly is simply the
@@ -117,7 +121,7 @@ function verifyHtmlStructureAndOpening() {
   assert(pText,"missing const P");
   const P=new Function("OPENING",`return (${pText[1]});`)(OPENING);
   for (const [key,value] of [["model","boson"],["sens",6],["mode","density"],["kernel","power"],["alpha",0.8],
-                             ["bosonField","both"],["bosonAlign","polar"]])
+                             ["bosonField","both"],["bosonAlign","polar"],["interactionRange",1]])
     assert.equal(P[key],value,`P.${key} must open as ${value}`);
   assert.match(pageScript,/\bapplySnap\(OPENING\);/,"the startup must apply OPENING (over restored form values)");
 }

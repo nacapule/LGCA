@@ -606,8 +606,9 @@ const settings = extra => ({sens:2, kernel:"sum", alpha:0.5, bosonField:"site", 
 const buffers = (w, h) => ({src:new ArrayBuffer(w * h * 6 * 4), occ:new ArrayBuffer(w * h * 6 * 4)});
 
 // A session of requests as the page sends them: start, run, switch options mid-run (a
-// deliberate branch), rewind, run on with other options, look at a buffered tick; then a second init with
-// the other model on the same worker (which frees the first engine), and the same again.
+// deliberate branch), rewind, run on with other options, look at a buffered tick, and
+// change radius 2 -> 3 -> legacy neighbours-only; then a second init with the other model
+// on the same worker (which frees the first engine), and the same again.
 function requests(engine) {
   const boson = {model:"boson", W:48, H:40, dens:0.4, seed:777, kernel:"sum", alpha:0.5,
                  bosonField:"site", bosonAlign:"nematic", engine};
@@ -616,6 +617,8 @@ function requests(engine) {
   const bosonCfg = settings();
   const branch = settings({sens:6, kernel:"power", alpha:0.85, bosonField:"both", bosonAlign:"polar"});
   const neighbours = settings({sens:5, kernel:"avg", bosonField:"neigh", bosonAlign:"polar"});
+  const rangeTwo = settings({sens:6, kernel:"power", alpha:0.85, bosonField:"both", bosonAlign:"polar", interactionRange:2});
+  const rangeThree = {...rangeTwo, interactionRange:3};
   const fermionCfg = settings({sens:1.5, kernel:"avg"});
   const fermionBranch = settings({sens:3, kernel:"power", alpha:1});
   const list = [
@@ -629,6 +632,9 @@ function requests(engine) {
     {type:"jump", k:5},
     {type:"jump", k:1000, bufs:buffers(48, 40)},
     {type:"step", n:3, ms:1e9, cfg:bosonCfg, band:false},
+    {type:"step", n:3, ms:1e9, cfg:rangeTwo, band:true, bufs:buffers(48, 40)},
+    {type:"step", n:3, ms:1e9, cfg:rangeThree, band:true, bufs:buffers(48, 40)},
+    {type:"step", n:4, ms:1e9, cfg:neighbours, band:true, bufs:buffers(48, 40)},
     {type:"init", params:fermion, cfg:fermionCfg, band:true, bufs:buffers(36, 30)},
     {type:"step", n:15, ms:1e9, cfg:fermionCfg, band:true, bufs:buffers(36, 30)},
     {type:"jump", k:7, bufs:buffers(36, 30)},
@@ -707,6 +713,7 @@ function expectedReplies(list, {startT = 0, did = new Map()} = {}) {
   let params = null, perStep = [], sim = null, lastM = null, lastRho = null, oldest = 0, cap = 0;
   const setOptions = (s, cfg) => {
     s.kernel = cfg.kernel; s.alpha = cfg.alpha; s.bosonField = cfg.bosonField; s.bosonAlign = cfg.bosonAlign;
+    s.interactionRange = cfg.interactionRange;
   };
   const fresh = () => { const s = new LGCA(params); s.t = startT; return s; };
   const rerun = k => {
@@ -723,7 +730,8 @@ function expectedReplies(list, {startT = 0, did = new Map()} = {}) {
     lastM = m; lastRho = densityStats(sim.occ);
     const rec = {t:sim.t, polar:m.polar, nematic:m.nematic, spatial:m.spatial, rho:lastRho,
       cfg:{sens:cfg.sens, alpha:cfg.kernel === "sum" ? 0 : cfg.kernel === "avg" ? 1 : cfg.alpha, kernel:cfg.kernel,
-           field:fermion ? "neigh" : cfg.bosonField, alignment:fermion ? "polar" : cfg.bosonAlign}};
+           field:fermion ? "neigh" : cfg.bosonField, alignment:fermion ? "polar" : cfg.bosonAlign,
+           interactionRange:fermion ? 1 : (cfg.interactionRange ?? (cfg.bosonField === "site" ? 0 : 1))}};
     if (band && sim.t % 10 === 0) rec.band = sim.band();
     return rec;
   };
@@ -770,6 +778,9 @@ function expectedReplies(list, {startT = 0, did = new Map()} = {}) {
 const BREAKAGES = [
   ["the generator state is not restored on a rewind", "sim.rng.setState(rb.rng[i]);", ""],
   ["a look at a buffered tick gets the current generator state", "rng=new Uint32Array(rb.rng[i]);", "rng=sim.rng.getState();"],
+  ["the interaction range is not forwarded", "sim.interactionRange=cfg.interactionRange;", ""],
+  ["a legacy field keeps the previous explicit interaction range", "sim.interactionRange=cfg.interactionRange;",
+   "if(cfg.interactionRange!=null) sim.interactionRange=cfg.interactionRange;"],
 ];
 
 // Sessions beyond the main one. Each runs on both engines against expectedReplies; each
@@ -1118,7 +1129,10 @@ class FakeElement {
     }
     return this.storedValue ?? "";
   }
-  set value(v) { this.storedValue = String(v); }
+  set value(v) {
+    if (this.localName === "option") this.attributes.value = String(v);
+    else this.storedValue = String(v);
+  }
   get max() { return this.attributes.max ?? ""; }
   set max(v) { this.attributes.max = String(v); }
   get min() { return this.attributes.min ?? ""; }
@@ -1133,6 +1147,7 @@ class FakeElement {
   hasAttribute(name) { return name in this.attributes; }
   removeAttribute(name) { delete this.attributes[name]; }
   detach() { const p = this.parentNode; if (p) p.children.splice(p.children.indexOf(this), 1); this.parentNode = null; }
+  remove() { this.detach(); }
   appendChild(c) { c.detach(); c.parentNode = this; this.children.push(c); return c; }
   append(...cs) { for (const c of cs) if (c instanceof FakeElement) this.appendChild(c); }
   prepend(c) { c.detach(); c.parentNode = this; this.children.unshift(c); }
@@ -1193,7 +1208,7 @@ const PAGE_EXPORTS = `
 ;return {get sim(){return sim}, get hist(){return hist}, get replay(){return replay}, get pend(){return pend},
   get queued(){return queued}, get playing(){return playing}, get host(){return host}, get epoch(){return epoch},
   get view(){return view}, set view(v){view=v}, get snaps(){return snaps}, P, $, frame, reset, back, fwdN, jumpTo,
-  enterReplay, queueSteps, applyRecords, drawChart, drawParticles, drawOverlay, labEngine:window.labEngine,
+  enterReplay, queueSteps, applyRecords, applySnap, currentSettings, drawChart, drawParticles, drawOverlay, labEngine:window.labEngine,
   HIST_LIMIT, BAND_LIMIT, ccv, ctx, off};`;
 
 // Node's MessageChannel, but an error thrown by a message handler is recorded (as a
@@ -1251,7 +1266,8 @@ function openLab(glue, {search = "", storage = {}, refuse = false, before = null
   };
   const created = [];
   if (before) before(document);
-  const out = {document, rose, created, posted:[], received:[], warnings:[], alerts:[], clipboard:[], pageErrors:[],
+  const out = {document, rose, created, posted:[], received:[], warnings:[], alerts:[], confirmations:[], confirmResult:true,
+               clipboard:[], pageErrors:[],
                frameFn:null, storage:new FakeStorage(storage, refuse), theme:CSS_VARS, themeListeners:[]};
   const window = {devicePixelRatio:dpr, addEventListener() {}, matchMedia:() => ({addEventListener:(type, fn) => out.themeListeners.push(fn)})};
   const navigator = {clipboard:{writeText:async text => { out.clipboard.push(text); }}};
@@ -1263,11 +1279,13 @@ function openLab(glue, {search = "", storage = {}, refuse = false, before = null
     script = script.replace(mutate[0], mutate[1]);
   }
   const names = ["document", "window", "location", "localStorage", "navigator", "getComputedStyle",
-                 "requestAnimationFrame", "alert", "prompt", "Path2D", "Worker", "MessageChannel", "console"];
+                 "requestAnimationFrame", "alert", "prompt", "confirm", "Path2D", "Worker", "MessageChannel", "console"];
   const run = new Function(...names, `${scriptBlock("engineSrc")}\n${scriptBlock("workerSrc")}\n${inject}\n${script}${PAGE_EXPORTS}`);
   out.lab = run(document, window, {search}, out.storage, navigator,
     () => ({getPropertyValue:name => out.theme[name] ?? ""}), fn => { out.frameFn = fn; return 1; },
-    m => out.alerts.push(String(m)), () => null, FakePath2D, undefined, guardedChannel(out), quiet);
+    m => out.alerts.push(String(m)), () => null,
+    m => { out.confirmations.push(String(m)); return out.confirmResult; },
+    FakePath2D, undefined, guardedChannel(out), quiet);
   out.$ = id => document.getElementById(id);
   out.tick = () => { const fn = out.frameFn; out.frameFn = null; if (fn) fn(performance.now()); };
   // run animation frames until `done`, letting the worker's replies in between
@@ -1302,7 +1320,7 @@ async function onPage(glue, options, check) {
 // The JavaScript engine run independently with the settings the page opens on (the island
 // study's) to step t, and its chart samples (a record per step, as the worker makes them).
 const OPENING_STATE = {model:"boson", W:90, H:90, dens:0.4, seed:12345, sens:6, kernel:"power", alpha:0.8,
-                       bosonField:"both", bosonAlign:"polar"};
+                       bosonField:"both", bosonAlign:"polar", interactionRange:1};
 function openingRun(t) {
   const {sens, ...options} = OPENING_STATE;
   const sim = new LGCA(options);
@@ -1314,13 +1332,13 @@ function openingRun(t) {
 // What the page shows of its opening state, and what it must be: the island study's settings
 // in the density view (log colour, no overlay, crisp) with follow peak every step, playing.
 const OPENING_PAGE = {model:"boson", size:90, W:90, H:90, dens:0.4, seed:12345, sens:6, sensBox:"6", kernel:"power",
-  alpha:0.8, field:"both", align:"polar", mode:"density", view:"countlog", overlay:"none", smooth:"crisp",
+  alpha:0.8, field:"both", align:"polar", interactionRange:1, mode:"density", view:"countlog", overlay:"none", smooth:"crisp",
   follow:true, every:"1", playing:true};
 function openingState(page) {
   const {lab, $} = page;
   return {model:lab.P.model, size:+$("inSize").value, W:lab.sim.W, H:lab.sim.H, dens:lab.sim.dens, seed:lab.sim.seed,
     sens:lab.P.sens, sensBox:$("numSens").value, kernel:lab.P.kernel, alpha:lab.P.alpha, field:lab.P.bosonField,
-    align:lab.P.bosonAlign, mode:lab.P.mode, view:$("inView").value, overlay:$("inOver").value,
+    align:lab.P.bosonAlign, interactionRange:lab.P.interactionRange, mode:lab.P.mode, view:$("inView").value, overlay:$("inOver").value,
     smooth:$("inSmooth").value, follow:$("inRhoAuto").checked, every:String($("inRhoEvery").value),
     playing:lab.playing};
 }
@@ -1392,7 +1410,8 @@ async function verifyPage(glue) {
 
   // (c) The history through repeated thinning, and the CSV made from it. Records as the
   // worker sends them, 480,000 steps: band every 10 steps; the sensitivity 2, then 3 at
-  // step 3 only, 2 again, 5 from step 250,001; three density diagnostics in turn. Every
+  // step 3 only, 2 again, 5 from step 250,001; an isolated range change at step 7 and a
+  // later change at 250,003; three density diagnostics in turn. Every
   // band sample kept must be in the CSV with its full row; every change of settings must
   // survive, so the settings of every step can be read from the last row at or before it;
   // the series stay within their limits; the chart draws about one point per pixel; the
@@ -1403,9 +1422,14 @@ async function verifyPage(glue) {
       page.lab.$("bPlay").click();
       await page.settle(() => page.idle(), "a quiet page");
       const {lab} = page;
-      const cfg = sens => ({sens, alpha:0, kernel:"sum", field:"site", alignment:"nematic"});
-      const cfgs = {2:cfg(2), 3:cfg(3), 5:cfg(5)};
       const sensAt = t => t === 3 ? 3 : t > 250000 ? 5 : 2;
+      const rangeAt = t => t === 7 ? 2 : t >= 250003 ? 3 : 1;
+      const cfgs = new Map();
+      const cfgAt = t => {
+        const sens = sensAt(t), interactionRange = rangeAt(t), key = `${sens},${interactionRange}`;
+        if (!cfgs.has(key)) cfgs.set(key, {sens, alpha:0, kernel:"sum", field:"both", alignment:"nematic", interactionRange});
+        return cfgs.get(key);
+      };
       const rhos = [0, 1, 2].map(q => ({N:5760, max:7 + q, maxChannel:3 + q, occupied:4000 + q, mean:0.4, fraction:0.001, effectiveArea:3000 + q}));
       lab.hist.t.length = lab.hist.p.length = lab.hist.n.length = lab.hist.s.length = lab.hist.rho.length = lab.hist.cfg.length = 0;
       lab.hist.bt.length = lab.hist.bv.length = 0;
@@ -1414,7 +1438,7 @@ async function verifyPage(glue) {
       for (let t0 = 0; t0 <= T; t0 += 1000) {
         const recs = [];
         for (let t = t0; t < Math.min(T + 1, t0 + 1000); t++) {
-          const rec = {t, polar:t / T, nematic:0.5, spatial:0.25, rho:rhos[t % 3], cfg:cfgs[sensAt(t)]};
+          const rec = {t, polar:t / T, nematic:0.5, spatial:0.25, rho:rhos[t % 3], cfg:cfgAt(t)};
           if (t % 10 === 0) rec.band = t / 1e6;
           recs.push(rec);
         }
@@ -1431,7 +1455,7 @@ async function verifyPage(glue) {
       const csv = page.clipboard.at(-1).trim().split("\n");
       const header = csv.shift().split(",");
       assert.deepEqual(header, ["step", "polar", "nematic", "spatial", "band", "N", "mean_count", "nmax", "kmax",
-        "peak_fraction", "effective_area", "sensitivity", "alpha", "kernel", "field", "alignment",
+        "peak_fraction", "effective_area", "sensitivity", "alpha", "kernel", "field", "alignment", "interaction_range",
         "model", "W", "H", "density", "seed", "band_definition"], "the CSV header");
       const rows = csv.map(line => line.split(","));
       assert(rows.every(r => r.length === header.length), "a CSV row has the wrong number of fields");
@@ -1447,6 +1471,7 @@ async function verifyPage(glue) {
       for (let t = 0, q = 0; t <= T; t++) {          // the settings of every step, from the last row at or before it
         while (q + 1 < rows.length && +rows[q + 1][col("step")] <= t) q++;
         if (+rows[q][col("sensitivity")] !== sensAt(t)) throw new Error(`the CSV loses the sensitivity of step ${t}`);
+        if (+rows[q][col("interaction_range")] !== rangeAt(t)) throw new Error(`the CSV loses the interaction range of step ${t}`);
       }
       // a band sample whose step has no primary row (thinning keeps those rows; this is the
       // guard) still gets a row: its band, empty measurements and settings, the run's identity
@@ -1454,7 +1479,7 @@ async function verifyPage(glue) {
       lab.$("bCsv").click();
       await sleep(5);
       const last = page.clipboard.at(-1).trim().split("\n").at(-1).split(",");
-      assert.deepEqual(last, ["480005", "", "", "", "0.77", ...Array(11).fill(""), "boson", "90", "90", "0.4", "12345", "all-six-channels"],
+      assert.deepEqual(last, ["480005", "", "", "", "0.77", ...Array(12).fill(""), "boson", "90", "90", "0.4", "12345", "all-six-channels"],
         "a band sample without its primary row");
       lab.hist.bt.pop(); lab.hist.bv.pop();
       const ctx = lab.ccv.getContext("2d");
@@ -1471,11 +1496,12 @@ async function verifyPage(glue) {
     ["never thins band", ["if(hist.bt.length>BAND_LIMIT) thinBand();", ""]],
     ["draws every band sample", ["const step=Math.max(1,Math.floor(nb/iw));", "const step=1;"]],
     ["exports the busiest site as kmax", ["d.max,d.maxChannel,", "d.max,d.max,"]],
+    ["forgets changes in interaction range", ["&&a.interactionRange===b.interactionRange", ""]],
   ])
     assert.notEqual(await historyCheck(mutate), null, `a page that ${what} passes the history check`);
   results.push("PASS the page: 480,000 steps of history through repeated thinning (both series at least twice): the CSV " +
     "keeps every retained band value on its full row and every change of settings, the run's identity and kmax; " +
-    "memory and chart drawing stay bounded (four broken pages fail)");
+    "memory and chart drawing stay bounded (five broken pages fail)");
 
   // (c2) Settings that change on every step (sensitivity 2 and 3 in turn) for 330,000
   // steps: the changes alone would fill the history, so its oldest part goes instead. What
@@ -1608,21 +1634,154 @@ async function verifyPage(glue) {
        assert.equal(page.alerts.length, 0, page.alerts.join(" "));
      },
      ["const list=Array.isArray(a)?a:(a&&typeof a===\"object\")?[a]:null;", "const list=Array.isArray(a)?a:null;"]],
+    ["interaction ranges 0–2 apply directly, while larger ranges require confirmation", {},
+     async page => {
+       await page.settle(() => page.lab.sim.engine !== "", "the init reply");
+       if (page.lab.playing) page.$("bPlay").click();
+       await page.settle(() => page.idle(), "a quiet page");
+       const {lab} = page, select = page.$("inInteractionRange"), epoch = lab.epoch, sim = lab.sim;
+       assert.deepEqual(select.options.map(o => o.value), ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+       const choose = r => { select.value = r; select.dispatch("change"); };
+       for (const r of [0, 1, 2]) {
+         choose(r);
+         assert.equal(lab.P.interactionRange, r, `range ${r} was not applied`);
+         assert.equal(lab.P.bosonField, r === 0 ? "site" : "both", `range ${r}'s field`);
+         assert.equal(select.value, String(r));
+       }
+       assert.equal(page.confirmations.length, 0, "a range up to 2 requested confirmation");
+       page.confirmResult = false;
+       choose(3);
+       assert.equal(lab.P.interactionRange, 2, "a cancelled range was applied");
+       assert.equal(select.value, "2", "the cancelled selection was not restored");
+       assert.equal(page.confirmations.length, 1);
+       assert.match(page.confirmations[0], /37/, "the range-3 warning does not give its site count");
+       page.confirmResult = true;
+       choose(3);
+       assert.equal(lab.P.interactionRange, 3, "an accepted range was not applied");
+       assert.equal(select.value, "3");
+       choose(9);
+       assert.equal(lab.P.interactionRange, 9);
+       assert.equal(select.value, "9");
+       assert.equal(page.confirmations.length, 3, "each selection above 2 must request confirmation");
+       assert.match(page.confirmations[2], /271/, "the range-9 warning does not give its site count");
+       assert.equal(lab.epoch, epoch, "a live range change reset the run");
+       assert.equal(lab.sim, sim, "a live range change replaced the run");
+     },
+     ["if(!Number.isInteger(r)||r<0||r>9||!confirmInteractionRange(r)){ showInteractionRange(); return; }",
+      "if(!Number.isInteger(r)||r<0||r>9){ showInteractionRange(); return; }"]],
+    ["switching from a fermion recipe to bosons confirms its saved large interaction range", {},
+     async page => {
+       await page.settle(() => page.lab.sim.engine !== "", "the init reply");
+       if (page.lab.playing) page.$("bPlay").click();
+       await page.settle(() => page.idle(), "a quiet page");
+       const {lab} = page;
+       assert(lab.applySnap({model:"fermion", size:60, dens:0.2, sens:0.8, seed:7, kernel:"sum", alpha:0,
+                             bosonField:"both", bosonAlign:"polar", interactionRange:9}), "the fermion recipe did not apply");
+       await page.settle(() => lab.sim.model === "fermion" && lab.sim.frameT === 1 && page.idle(), "the fermion run");
+       assert.equal(page.confirmations.length, 0, "an unused boson range requested confirmation for a fermion recipe");
+       assert.equal(lab.P.interactionRange, 9, "the recipe's boson range was lost");
+       const settings = lab.currentSettings(), params = {...lab.P}, sim = lab.sim, epoch = lab.epoch;
+       const sent = page.posted.length, model = page.$("segModel"), boson = model.querySelector('[data-v="boson"]');
+       const fermion = model.querySelector('[data-v="fermion"]');
+       page.confirmResult = false;
+       boson.click();
+       assert.equal(page.confirmations.length, 1, "switching to bosons did not request confirmation");
+       assert.match(page.confirmations[0], /271/, "the warning does not identify the saved range's site count");
+       assert.deepEqual(lab.P, params, "cancelling the model switch changed live settings");
+       assert.deepEqual(lab.currentSettings(), settings, "cancelling the model switch changed recipe controls");
+       assert(fermion.classList.contains("on") && !boson.classList.contains("on"), "cancelling changed the selected model");
+       assert.equal(page.$("rowBosonField").style.display, "contents", "the retained high range cannot be lowered before switching");
+       assert.equal(page.$("rowBosonAlign").style.display, "none", "fermion mode exposes boson alignment");
+       assert.equal(page.$("interactionRangeLabel").textContent, "boson range", "the retained range is not identified as boson-only");
+       assert.equal(lab.epoch, epoch, "cancelling reset the current run");
+       assert.equal(lab.sim, sim, "cancelling replaced the current run");
+       assert.equal(page.posted.length, sent, "cancelling sent a worker request");
+       page.confirmResult = true;
+       boson.click();
+       assert.equal(page.confirmations.length, 2, "the accepted model switch did not request confirmation");
+       assert.equal(lab.P.model, "boson");
+       assert.equal(lab.P.interactionRange, 9, "the accepted model switch changed the saved range");
+       assert(boson.classList.contains("on") && !fermion.classList.contains("on"), "the accepted model is not selected");
+       assert(lab.epoch > epoch && lab.sim !== sim, "accepting did not start a new run");
+       await page.settle(() => lab.sim.model === "boson" && lab.sim.frameT === 1 && page.idle(), "the accepted boson run");
+       assert.deepEqual(lab.hist.t, [0, 1], "the new run retained history from the fermion run");
+       assert(lab.hist.cfg.every(cfg => cfg.interactionRange === 9), "the new run did not record range 9");
+       fermion.click();
+       await page.settle(() => lab.sim.model === "fermion" && lab.sim.frameT === 1 && page.idle(), "back in fermion mode");
+       page.confirmResult = false; boson.click();
+       const cancelledEpoch=lab.epoch, cancelledSim=lab.sim, prompts=page.confirmations.length;
+       assert.equal(page.$("rowBosonField").style.display, "contents", "Cancel hides the recovery control");
+       page.$("inInteractionRange").value="1"; page.$("inInteractionRange").dispatch("change");
+       assert.equal(lab.P.model, "fermion");
+       assert.equal(lab.epoch, cancelledEpoch, "lowering the pending boson range reset the fermion run");
+       assert.equal(lab.sim, cancelledSim);
+       boson.click();
+       assert.equal(page.confirmations.length, prompts, "the lowered range still requires confirmation");
+       await page.settle(() => lab.sim.model === "boson" && lab.sim.frameT === 1 && page.idle(), "boson mode at a lower range");
+       assert(lab.hist.cfg.every(cfg => cfg.interactionRange === 1));
+     }, null],
+    ["cancelling a large-range recipe preserves every setting and the current run", {},
+     async page => {
+       await page.settle(() => page.lab.sim.engine !== "", "the init reply");
+       if (page.lab.playing) page.$("bPlay").click();
+       await page.settle(() => page.idle(), "a quiet page");
+       const {lab} = page, settings = lab.currentSettings(), params = {...lab.P}, sim = lab.sim;
+       const epoch = lab.epoch, sent = page.posted.length, range = page.$("inInteractionRange").value;
+       page.confirmResult = false;
+       const applied = lab.applySnap({model:"boson", size:60, dens:0.2, sens:2, seed:7, kernel:"avg", alpha:1,
+                                      bosonField:"both", bosonAlign:"nematic", interactionRange:3});
+       assert.equal(applied, false, "the cancelled recipe reports that it applied");
+       assert.equal(page.confirmations.length, 1, "the recipe did not request confirmation");
+       assert.deepEqual(lab.currentSettings(), settings, "cancelling changed recipe controls");
+       assert.deepEqual(lab.P, params, "cancelling changed live settings");
+       assert.equal(page.$("inInteractionRange").value, range);
+       assert.equal(lab.sim, sim, "cancelling replaced the current run");
+       assert.equal(lab.epoch, epoch, "cancelling reset the current run");
+       assert.equal(page.posted.length, sent, "cancelling sent a worker request");
+     },
+     ["if(s.model===\"boson\"&&!confirmInteractionRange(s.interactionRange)) return false;", ""]],
+    ["a legacy neighbours-only recipe is identified and keeps its original field", {},
+     async page => {
+       await page.settle(() => page.lab.sim.engine !== "", "the init reply");
+       if (page.lab.playing) page.$("bPlay").click();
+       await page.settle(() => page.idle(), "a quiet page");
+       const {lab} = page, recipe = {model:"boson", size:60, dens:0.4, sens:6, seed:17, kernel:"power", alpha:0.85,
+                                     bosonField:"neigh", bosonAlign:"polar"};
+       assert(lab.applySnap(recipe), "the legacy recipe did not apply");
+       await page.settle(() => lab.sim.W === 60 && lab.sim.frameT === 1 && page.idle(), "the legacy run");
+       const select = page.$("inInteractionRange"), legacy = select.querySelector('[value="neigh"]');
+       assert.equal(lab.P.bosonField, "neigh");
+       assert.equal(lab.P.interactionRange, null, "the legacy field became centre-inclusive");
+       assert.equal(select.value, "neigh", "the dropdown misrepresents the legacy field");
+       assert(legacy && legacy.disabled && /neighbours only/i.test(legacy.textContent), "the legacy label is missing or selectable");
+       assert.equal(page.confirmations.length, 0, "the legacy field requested a large-range confirmation");
+       const expected = new LGCA({...recipe, W:60, H:60}); expected.step(recipe.sens);
+       assert.deepEqual(lab.sim.occ, expected.occ, "the legacy recipe's lattice differs from the original rule");
+       assert.deepEqual(lab.sim.rngState, expected.rng.getState(), "the legacy recipe's generator differs");
+       select.value = "1"; select.dispatch("change");
+       assert.equal(lab.P.interactionRange, 1);
+       assert.equal(lab.P.bosonField, "both");
+       assert.equal(select.querySelector('[value="neigh"]'), null, "the temporary legacy option remains after a numeric selection");
+     },
+     ["P.bosonField=s.bosonField; P.interactionRange=s.interactionRange; showInteractionRange();",
+      "P.bosonField=s.bosonField; P.interactionRange=s.interactionRange??1; showInteractionRange();"]],
     ["a named preset sets the settings its behaviour was measured with, also after an α preset", {},
      async page => {
        await page.settle(() => page.lab.sim.engine !== "", "the init reply");
        const {lab} = page, button = name => page.$("presetRow").children.find(b => b.textContent === name);
        page.$("inSeed").value = "777";
        button("polar neighbours · α 0.5").click();
+       page.$("inInteractionRange").value = "2"; page.$("inInteractionRange").dispatch("change");
        button("stripes").click();
        const now = () => ({model:lab.P.model, size:+page.$("inSize").value, sens:lab.P.sens, dens:+page.$("inDens").value,
-                           seed:+page.$("inSeed").value, kernel:lab.P.kernel, field:lab.P.bosonField, align:lab.P.bosonAlign});
-       assert.deepEqual(now(), {model:"boson", size:120, sens:2, dens:0.4, seed:12345, kernel:"sum", field:"site", align:"nematic"});
+                           seed:+page.$("inSeed").value, kernel:lab.P.kernel, field:lab.P.bosonField, align:lab.P.bosonAlign,
+                           interactionRange:lab.P.interactionRange});
+       assert.deepEqual(now(), {model:"boson", size:120, sens:2, dens:0.4, seed:12345, kernel:"sum", field:"site", align:"nematic", interactionRange:0});
        assert.equal(lab.sim.W, 120, "the run after the preset");
        page.$("segModel").querySelector('[data-v="fermion"]').click();
        page.$("segKernel").querySelector('[data-v="power"]').click();
        button("flocking").click();
-       assert.deepEqual(now(), {model:"fermion", size:120, sens:0.8, dens:0.2, seed:12345, kernel:"sum", field:"site", align:"nematic"});
+       assert.deepEqual(now(), {model:"fermion", size:120, sens:0.8, dens:0.2, seed:12345, kernel:"sum", field:"site", align:"nematic", interactionRange:0});
        for (const model of ["boson", "fermion"]) {
          page.$("segModel").querySelector(`[data-v="${model}"]`).click();
          const named = page.$("presetRow").children.filter(b => !b.textContent.startsWith("polar neighbours"));
@@ -1964,7 +2123,8 @@ async function verifyPage(glue) {
   }
   results.push(`PASS the page: ${small.length} checks of controls and displays (the opening state over restored form values, ` +
     "speed label, typed sensitivity and α, " +
-    "band when off, boson density limit, card preferences, recipe storage and import, presets, the site inspector, " +
+    "band when off, boson density limit, card preferences, recipe storage and import, interaction ranges and confirmations, " +
+    "legacy fields, presets, the site inspector, " +
     "wrapped counts and guides, overlay centres, chart sharpness and redraws, field-view rebuilds, the history-limit label, an " +
     "engine failure on the main thread, study links, other-fields defaults, snapshot names, the inspector after colour and view " +
     "changes, the CSV file name and data after a late clipboard refusal); each fix's absence fails its check");
@@ -1977,9 +2137,10 @@ async function verifyPage(glue) {
       const {lab} = page;
       assert.deepEqual({model:lab.P.model, size:lab.sim.W, dens:lab.sim.dens, sens:lab.P.sens, seed:lab.sim.seed,
                         kernel:lab.P.kernel, alpha:lab.P.alpha, field:lab.P.bosonField, align:lab.P.bosonAlign,
-                        playing:lab.playing, mode:lab.P.mode, follow:page.$("inRhoAuto").checked},
+                        interactionRange:lab.P.interactionRange, playing:lab.playing, mode:lab.P.mode, follow:page.$("inRhoAuto").checked},
         {model:"boson", size:180, dens:0.4, sens:6, seed:12345, kernel:"power", alpha:0, field:"neigh", align:"polar",
-         playing:false, mode:"density", follow:false}, "?study=alpha with no other parameters");
+         interactionRange:null, playing:false, mode:"density", follow:false}, "?study=alpha with no other parameters");
+      assert.equal(page.$("inInteractionRange").value, "neigh", "the study's neighbours-only field is not identified");
     } finally { page.close(); }
   }
   results.push("PASS the page: ?study=alpha alone starts the documented study setup, paused, in the density view " +

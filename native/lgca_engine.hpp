@@ -31,6 +31,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <array>
 #include <vector>
 
 #include "well1024a.hpp"
@@ -104,6 +105,9 @@ struct Params {
     double alpha = 0.0;           // exponent of the Power kernel, 0 <= alpha <= 2
     BosonField boson_field = BosonField::Site;
     BosonAlign boson_align = BosonAlign::Nematic;
+    // -1 preserves boson_field; 0..9 selects a centre-inclusive hexagonal disk.
+    // This option does not change the fermion field or the streaming distance.
+    int interaction_range = -1;
 };
 
 // Why the constructor would refuse these parameters (the message it throws), or nullptr
@@ -155,6 +159,7 @@ public:
     double alpha() const { return alpha_; }
     BosonField boson_field() const { return boson_field_; }
     BosonAlign boson_align() const { return boson_align_; }
+    int interaction_range() const { return interaction_range_; }
 
     // The lattice (occ) and the post-collision lattice of the last step (src), both
     // W*H*6 int32 values in the layout described at the top of this file.
@@ -179,6 +184,7 @@ public:
     // from the next step on, and so it does here). Throws std::invalid_argument, and
     // changes nothing, if alpha is not a number from 0 to 2.
     void set_options(Kernel kernel, double alpha, BosonField field, BosonAlign align);
+    void set_interaction_range(int range);
 
 private:
     // A test program compares the private collision arithmetic below (channel CDF,
@@ -214,6 +220,11 @@ private:
     void collision_field(int i, int j, double h[NODES]) const;
     void collision_cdf(int i, int j, int n, double sens, double prob[NODES]) const;
     void neighbour_counts(int i, int j, double m[NODES]) const;
+    void range_counts(int i, int j, double m[NODES]) const;
+    bool own_site_field() const {
+        return interaction_range_ == 0 ||
+               (interaction_range_ == -1 && boson_field_ == BosonField::Site);
+    }
     void neighbour_field(int i, int j, double h[NODES]) const;
     void fermion_field(int i, int j, double h[NODES]) const;
     // A fermion site's occupancy as a bit mask: bit k set = channel k holds a particle.
@@ -234,6 +245,10 @@ private:
     double alpha_;
     BosonField boson_field_;
     BosonAlign boson_align_;
+    int interaction_range_ = -1;
+    // At most 1 + 3*9*10 sites. Fixed storage keeps live option changes allocation-free.
+    std::array<std::array<int, 2>, 271> range_offsets_{};
+    int range_count_ = 0;
     Norm norm_;                 // the kernel's division, from kernel_ and alpha_
     bool reference_boson_;      // boson collision is the reference's (site, nematic, no division)
 

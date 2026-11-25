@@ -14,6 +14,7 @@
 //   M._lgca_create(W, H, model, dens, seed, kernel, alpha, field, align) === 1
 //   M._lgca_step(n, sens);                                 // n steps at sensitivity sens
 //   M._lgca_set_options(kernel, alpha, field, align);      // switch options between steps
+//   M._lgca_set_interaction_range(range);                 // bosons: 0..9; -1 uses field
 //   new Int32Array(M.HEAP32.buffer, M._lgca_occ_ptr(), M._lgca_cell_count())
 //
 // Option codes (the order of the enums in lgca_engine.hpp; the first value of each is
@@ -88,6 +89,14 @@ bool exact_integer(double x) { return std::isfinite(x) && x == std::trunc(x) && 
 }  // namespace
 
 extern "C" {
+
+// Separate from the existing exports so callers omitting a radius retain their field.
+EMSCRIPTEN_KEEPALIVE
+int lgca_set_interaction_range(int range) {
+    if (!engine || range < -1 || range > 9) return 0;
+    engine->set_interaction_range(range);
+    return 1;
+}
 
 // Build an engine: seed the generator and fill the lattice for the first realization,
 // exactly as lgca::Lgca's constructor does. Returns 1, or 0 if the parameters are refused

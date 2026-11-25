@@ -63,6 +63,8 @@ const char* params_error(const Params& params) {
         return "density outside the range the reference program supports";
     if (!(params.alpha >= 0.0 && params.alpha <= 2.0))   // also refuses NaN
         return "alpha must be a number from 0 to 2";
+    if (params.interaction_range < -1 || params.interaction_range > 9)
+        return "interaction range must be -1 (legacy field) or 0 to 9";
     return nullptr;
 }
 
@@ -75,6 +77,7 @@ Lgca::Lgca(const Params& params)
 
     pow_table_.assign(POW_TABLE_SIZE, -1.0);
     decide_collision();
+    set_interaction_range(params.interaction_range);
 
     // Channel vectors and kernels exactly as the reference constructor builds them:
     // h = sqrt(3)/2 computed (not a decimal literal), dot products in the same order.
@@ -107,7 +110,7 @@ void Lgca::decide_collision() {
         norm_ = Norm::ByPower;
     else
         norm_ = Norm::None;
-    reference_boson_ = boson_field_ == BosonField::Site &&
+    reference_boson_ = own_site_field() &&
                        boson_align_ == BosonAlign::Nematic && norm_ == Norm::None;
 }
 
@@ -140,6 +143,31 @@ void Lgca::set_options(Kernel kernel, double alpha, BosonField field, BosonAlign
     alpha_ = alpha;
     boson_field_ = field;
     boson_align_ = align;
+    decide_collision();
+}
+
+void Lgca::set_interaction_range(int range) {
+    if (range < -1 || range > 9)
+        throw std::invalid_argument("interaction range must be -1 (legacy field) or 0 to 9");
+    if (range == interaction_range_) return;
+    range_count_ = 0;
+    if (range >= 2) {
+        // Full hex disk in axial coordinates. Deduplicate periodic images once,
+        // so every physical site contributes once even on a small torus.
+        for (int di = -range; di <= range; ++di)
+            for (int dj = -range; dj <= range; ++dj) {
+                if (std::max({std::abs(di), std::abs(dj), std::abs(di + dj)}) > range) continue;
+                int dx = di % W_, dy = dj % H_;
+                if (dx < 0) dx += W_;
+                if (dy < 0) dy += H_;
+                const std::array<int, 2> offset{{dx, dy}};
+                bool seen = false;
+                for (int q = 0; q < range_count_; ++q)
+                    if (range_offsets_[q] == offset) { seen = true; break; }
+                if (!seen) range_offsets_[range_count_++] = offset;
+            }
+    }
+    interaction_range_ = range;
     decide_collision();
 }
 
@@ -317,6 +345,17 @@ void Lgca::neighbour_counts(int i, int j, double m[NODES]) const {
         for (int k = 0; k < NODES; ++k) m[k] += n[d][k];
 }
 
+void Lgca::range_counts(int i, int j, double m[NODES]) const {
+    for (int k = 0; k < NODES; ++k) m[k] = 0.0;
+    for (int q = 0; q < range_count_; ++q) {
+        const int dx = range_offsets_[q][0], dy = range_offsets_[q][1];
+        const int x = i >= W_ - dx ? i - (W_ - dx) : i + dx;
+        const int y = j >= H_ - dy ? j - (H_ - dy) : j + dy;
+        const int32_t* s = &occ_[site(x, y)];
+        for (int k = 0; k < NODES; ++k) m[k] += s[k];
+    }
+}
+
 // h_a = sum_k J[a][k] * m_k, with m from neighbour_counts(): the reference's field.
 void Lgca::neighbour_field(int i, int j, double h[NODES]) const {
     double m[NODES];
@@ -413,7 +452,7 @@ void Lgca::channel_cdf_options(int i, int j, int n, double sens, double prob[NOD
     const double (*JT)[NODES] = (boson_align_ == BosonAlign::Nematic) ? J2_ : J_;
 
     double numparts;
-    if (boson_field_ == BosonField::Site) {
+    if (own_site_field()) {
         numparts = n;
         for (int c = 0; c < NODES; ++c) {
             double sum = 0.0;
@@ -422,9 +461,13 @@ void Lgca::channel_cdf_options(int i, int j, int n, double sens, double prob[NOD
         }
     } else {
         double m[NODES];
-        neighbour_counts(i, j, m);
-        if (boson_field_ == BosonField::Both)
-            for (int k = 0; k < NODES; ++k) m[k] += s[k];
+        if (interaction_range_ >= 2) range_counts(i, j, m);
+        else {
+            // Keep the legacy neighbour and centre accumulation order at range 1.
+            neighbour_counts(i, j, m);
+            if (interaction_range_ == 1 || boson_field_ == BosonField::Both)
+                for (int k = 0; k < NODES; ++k) m[k] += s[k];
+        }
         numparts = 0;
         for (int k = 0; k < NODES; ++k) numparts += m[k];
         for (int c = 0; c < NODES; ++c) {

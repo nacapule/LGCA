@@ -64,7 +64,7 @@ EXPORTS=(
     _lgca_occ_ptr _lgca_src_ptr _lgca_cell_count _lgca_set_occ
     _lgca_get_rng _lgca_set_rng
     _lgca_measure _lgca_band _lgca_nuparts _lgca_t _lgca_set_nuparts _lgca_set_t
-    _lgca_set_options
+    _lgca_set_options _lgca_set_interaction_range
 )
 RUNTIME=(HEAP32 HEAPU32 HEAPF64 HEAPU8 UTF8ToString)
 

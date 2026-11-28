@@ -23,6 +23,9 @@
       --reset-bg:#2f2418; --reset-bd:#46351f; --reset-fg:#e0b070;
     }
   }
+  /* Text sizes: 13 px for buttons and running text, 12 px for labels, fields and readouts,
+     11 px for annotations. Wording: buttons that act are capitalised; labels, options and
+     readouts are lower case; "·" only separates the items of one readout line. */
   *{box-sizing:border-box}
   body{margin:0;background:var(--surface-1);color:var(--text-primary);
        font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:14px}
@@ -33,219 +36,282 @@
   canvas{display:block}
   #simCanvas{border-radius:4px;background:#0b0e13;cursor:grab;touch-action:none}
   #simCanvas.panning{cursor:grabbing}
-  .col{display:flex;flex-direction:column;gap:14px;flex:1;min-width:330px;max-width:470px}
-  .ctl{display:grid;grid-template-columns:96px 1fr 64px;gap:6px 10px;align-items:center}
+  /* The controls column never gets narrower than its rows need (352 px), so no row of
+     controls wraps. */
+  .col{display:flex;flex-direction:column;gap:14px;flex:1 1 352px;min-width:352px;max-width:470px;min-height:48px}
+  .colSnaps{flex:1 1 268px;min-width:268px;max-width:420px}
+  .ctl{display:grid;grid-template-columns:104px minmax(0,1fr) 64px;gap:6px 10px;align-items:center}
   .ctl label{color:var(--text-secondary);font-size:12px}
-  .ctl input[type=range]{width:100%;accent-color:var(--accent)}
-  .ctl input[type=number],.ctl select{width:100%;background:var(--surface-1);color:var(--text-primary);
-       border:1px solid var(--border);border-radius:5px;padding:3px 6px;font-size:12px}
   .ctl .full{grid-column:2/4}
-  .ctl input:disabled{opacity:.45;cursor:not-allowed}
+  input[type=range]{accent-color:var(--accent)}
+  .ctl input[type=range]{width:100%}
+  input[type=number],input[type=text],select,textarea{background:var(--surface-1);color:var(--text-primary);
+       border:1px solid var(--border);border-radius:5px;padding:3px 6px;font-size:12px;font-family:inherit}
+  .ctl input[type=number],.ctl select{width:100%}
+  input:disabled{opacity:.45;cursor:not-allowed}
   .note{color:var(--text-muted);font-size:11px}
-  .btnrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  button{background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);
-       border-radius:6px;padding:5px 10px;font-size:12.5px;cursor:pointer}
-  button:hover{border-color:var(--accent)}
+  .chk{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-secondary);white-space:nowrap}
+  .chk input[type=checkbox]{margin:0}
+  .ctl .chk input[type=number]{width:46px}
+  .btnrow{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center}
+  button,a.btn{display:inline-block;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);
+       border-radius:6px;padding:4px 10px;font-family:inherit;font-size:13px;line-height:1.35;cursor:pointer;text-decoration:none}
+  button:hover,a.btn:hover{border-color:var(--accent)}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   button.reset{background:var(--reset-bg);border-color:var(--reset-bd);color:var(--reset-fg)}
   button.reset:hover{border-color:var(--reset-fg)}
-  .seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
-  .seg button{border:none;border-radius:0;padding:4px 10px;font-size:12px;background:transparent}
+  button.sm,a.sm{font-size:11px;padding:2px 8px}
+  /* Segmented controls fill their cell like the other fields: the options share the frame */
+  .seg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--surface-1)}
+  .seg button{flex:1 1 auto;border:none;border-radius:0;padding:4px 6px;font-size:12px;background:transparent;white-space:nowrap}
+  .seg button+button{border-left:1px solid var(--border)}
   .seg button.on{background:var(--accent);color:#fff}
-  #segField{flex-wrap:wrap}
-  #segField button{padding:4px 7px;font-size:11px}
-  .presets button{font-size:11.5px;padding:3px 8px}
-  .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--text-secondary)}
+  /* Transport: play, the single steps, the N steps with their count, and Reset apart at the end */
+  .tbar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+  .tbar #bPlay{min-width:62px}
+  .tbar .reset{margin-left:auto}
+  .grp{display:inline-flex}
+  .grp>*{border-radius:0;margin-left:-1px;padding-left:7px;padding-right:7px}
+  .grp>*:first-child{border-radius:6px 0 0 6px;margin-left:0}
+  .grp>*:last-child{border-radius:0 6px 6px 0}
+  .grp>*:hover,.grp>*:focus{position:relative;z-index:1}
+  .grp input[type=number]{width:48px;font-size:13px;line-height:1.35;padding:4px 6px}
+  #lblSpeed{white-space:nowrap}
+  .presets button{font-size:12px;padding:3px 8px}
+  .stats{display:flex;gap:2px 16px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--text-secondary)}
+  .stats+.stats{margin-top:3px}
   .stats b{color:var(--text-primary);font-weight:600;font-variant-numeric:tabular-nums}
-  .badge{font-size:10.5px;font-weight:700;letter-spacing:.04em;border-radius:4px;padding:1px 6px;display:none}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.04em;border-radius:4px;padding:0 6px;display:none}
   #bdgReplay{background:var(--series-4);color:#231a00}
-  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:2px 0 6px}
-  .legend .it{display:flex;align-items:center;gap:5px;color:var(--text-secondary)}
-  .chip{width:10px;height:10px;border-radius:3px;display:inline-block}
-  .legend b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:44px}
+  .legend{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 8px;font-size:12px;margin:0 0 8px;max-width:400px}
+  .legend .it{color:var(--text-secondary);white-space:nowrap}
+  .legend b{display:block;padding-left:15px;color:var(--text-primary);font-weight:600;font-variant-numeric:tabular-nums}
+  .chip{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}
   #chartBox{position:relative}
   #chartCanvas{width:100%;height:186px}
-  #tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);
-       border-radius:6px;padding:5px 8px;font-size:11.5px;display:none;white-space:nowrap;z-index:3;
-       color:var(--text-secondary)}
-  #tip b{color:var(--text-primary)}
-  details{font-size:12.5px;color:var(--text-secondary)} summary{cursor:pointer;color:var(--text-primary)}
-  details ul{margin:6px 0;padding-left:18px} details li{margin:3px 0}
+  /* One look for everything that pops up: control tooltips, the chart's and the lattice's */
+  .pop{display:none;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);
+       border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.4;color:var(--text-secondary)}
+  .pop b{color:var(--text-primary)}
+  #tip{position:absolute;white-space:nowrap;z-index:3}
+  #siteTip{position:absolute;white-space:nowrap;z-index:4}
+  #siteTip canvas{display:block;margin:4px auto 0}
+  #hint{position:fixed;left:0;top:0;z-index:10;max-width:290px;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+  details{font-size:13px;color:var(--text-secondary)} summary{cursor:pointer;color:var(--text-primary)}
   .hd{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--text-muted);
       text-transform:uppercase;margin:0 0 8px}
-  .hd small{text-transform:none;letter-spacing:0;font-weight:400}
   details.card{font-size:14px;color:var(--text-primary)}
   summary.cardHd{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;margin:0}
   summary.cardHd::-webkit-details-marker{display:none}
   summary.cardHd::after{content:"▸";margin-left:auto;color:var(--text-muted);font-size:11px}
   details[open]>summary.cardHd::after{content:"▾"}
-  details.card[open]>summary.cardHd{margin-bottom:8px}
+  details.card[open]>summary.cardHd{margin-bottom:10px}
   .dragH{cursor:grab;color:var(--text-muted);user-select:none;font-size:13px}
   details.card.dragging{opacity:0.45}
-  #hueLeg{display:none;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);margin-top:8px}
-  #hueBar{height:10px;flex:1;border-radius:5px;border:1px solid var(--border)}
-  #dirLeg{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--text-muted);margin-top:8px;flex-wrap:wrap}
-  #siteTip{position:absolute;display:none;background:var(--surface-1);border:1px solid var(--border);
-      border-radius:6px;padding:6px 8px;font-size:11.5px;color:var(--text-secondary);
-      pointer-events:none;z-index:4;white-space:nowrap}
-  #siteTip b{color:var(--text-primary)}
-  #siteTip canvas{display:block;margin:4px auto 0}
-  #replayRow{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:11.5px;color:var(--text-muted)}
+  /* What the colours mean, under the lattice: a bar with its two end values, or the six
+     direction chips */
+  #hueLeg{display:none;align-items:center;gap:8px;font-size:11px;color:var(--text-secondary);margin-top:10px}
+  #hueBar{height:10px;flex:0 1 300px;border-radius:5px;border:1px solid var(--border)}
+  #dirLeg{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--text-secondary);margin-top:10px;flex-wrap:wrap}
+  #dirLeg .chip{width:9px;height:9px;margin-right:3px}
+  #replayRow{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:11px;color:var(--text-muted)}
   #replayRow input[type=range]{flex:1;accent-color:var(--series-4)}
+  #histBox{white-space:nowrap;min-width:84px}
   kbd{background:var(--surface-1);border:1px solid var(--border);border-radius:3px;padding:0 4px;font-size:11px}
+  /* The notes: a short labelled piece per row */
+  .notes{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 12px;margin:2px 0 0;font-size:13px;color:var(--text-secondary)}
+  .notes dt{color:var(--text-primary);font-weight:600}
+  .notes dd{margin:0}
+  .notes b{color:var(--text-primary);font-weight:600}
   #stage{display:flex;flex-direction:column;gap:14px;flex:0 0 auto;max-width:686px}
-  .colSnaps{min-width:262px;max-width:340px}
-  #snapCard input[type=text],#snapCard textarea{width:100%;background:var(--surface-1);
-      color:var(--text-primary);border:1px solid var(--border);border-radius:5px;
-      padding:4px 6px;font-size:12px;font-family:inherit;resize:vertical}
+  #snapCard textarea{width:100%;resize:vertical}
+  #snapCard input[type=text]{width:100%}
   #snapList{display:flex;flex-direction:column;gap:6px;margin-top:10px}
   details.snap{background:var(--surface-1);border:1px solid var(--border);border-radius:6px;
       padding:5px 8px;font-size:12px;color:var(--text-secondary)}
   details.snap summary{display:flex;gap:6px;align-items:baseline;cursor:pointer;list-style:none;
       color:var(--text-primary);min-width:0}
   details.snap summary::-webkit-details-marker{display:none}
-  details.snap summary::before{content:"▸";color:var(--text-muted);font-size:10px}
+  details.snap summary::before{content:"▸";color:var(--text-muted);font-size:11px}
   details.snap[open] summary::before{content:"▾"}
   details.snap summary b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .snapWhen{margin-left:auto;color:var(--text-muted);font-size:10.5px;white-space:nowrap}
+  .snapWhen{margin-left:auto;color:var(--text-muted);font-size:11px;white-space:nowrap}
   .snapBody{margin-top:5px;display:flex;flex-direction:column;gap:5px}
   .snapDesc{white-space:pre-wrap;overflow-wrap:anywhere}   /* a long unbroken token in a saved description wraps inside its card */
   .snapParams{font-size:11px;color:var(--text-muted)}
-  details.snap .btnrow button{font-size:11px;padding:2px 7px}
+  /* A density snapshot: the picture, its caption as text, then its buttons */
+  .dsnap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+  .dsnap .shot{flex:0 0 100%;aspect-ratio:720/624;overflow:hidden;border-radius:4px;background:#0b0e13}   /* the picture without the caption strip of the saved file */
+  .dsnap img{display:block;width:100%}
+  .dsnap .cap{flex:0 0 100%;font-size:12px;color:var(--text-secondary);overflow-wrap:anywhere}
+  .dsnap .cap div+div{font-size:11px;color:var(--text-muted)}
+  .dsnap .rm{margin-left:auto}
+  /* A page with room for two columns but not for three (the lattice, 352 and 268 px, and
+     the gaps: 1334 px): the third column's cards go under the lattice, the chart across and
+     the others side by side, and the notes follow them. */
+  .page{container-type:inline-size}
+  @container (min-width:1052px) and (max-width:1333.99px){
+    .wrap{display:grid;grid-template-columns:686px minmax(352px,470px);grid-template-rows:auto auto auto 1fr}
+    #stage{display:contents}
+    #stage>.card{grid-column:1;grid-row:1}
+    #stage>#notesCard{grid-row:3}
+    .col{grid-column:2;grid-row:1/-1}
+    .colSnaps{grid-column:1;grid-row:2;max-width:none;flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+    .colSnaps>.card{flex:1 1 300px;min-width:0}
+    .colSnaps>[data-card="chart"]{flex-basis:100%}
+  }
   /* Narrow pages (phones), where the 686 px stage no longer fits: the stage and every column
      span the page and stack, the simulation canvas takes the width its card leaves (the
      script sizes it), segmented controls wrap instead of clipping, and controls grow to a
      tappable height. Wider pages are unchanged. */
   @media (max-width:713px){
     #stage,.col,.colSnaps{flex:0 0 100%;min-width:0;max-width:100%}
-    .seg{flex-wrap:wrap}
-    button,input[type=number],input[type=text],select{min-height:32px}
+    .seg,.tbar{flex-wrap:wrap}
+    button,a.btn,input[type=number],input[type=text],select{min-height:32px}
     select,.ctl select{-webkit-appearance:none;appearance:none;padding-right:24px;   /* the native menu ignores the height */
       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a887f' stroke-width='1.5'/%3E%3C/svg%3E");
       background-repeat:no-repeat;background-position:right 8px center}
     .ctl input[type=range],#replayRow input[type=range]{height:32px}
     summary.cardHd{min-height:32px}
     #siteTip{max-width:calc(100% - 26px);white-space:normal}   /* no wider than the canvas: large channel counts wrap */
+    .notes{grid-template-columns:minmax(0,1fr);gap:2px}
+    .notes dd{margin-bottom:8px}
   }
 </style>
 </head>
 <body>
 <h1>LGCA Lab</h1>
-<p class="sub">Hexagonal lattice-gas cellular automaton — fermion &amp; boson. Settings marked (C++) give the reference dynamics of <code>lgca_clean-1.cpp</code> (same WELL1024a random stream). Runs entirely in this file.</p>
+<p class="sub">Hexagonal lattice-gas cellular automaton. Options marked (C++) reproduce the reference program <code>lgca_clean-1.cpp</code>.</p>
 
+<div class="page">
 <div class="wrap">
   <div id="stage">
   <div class="card" style="position:relative">
     <canvas id="simCanvas"></canvas>
-    <div id="siteTip"></div>
-    <div id="replayRow">
-      <span id="bdgReplay" class="badge">REPLAY</span>
-      <span style="white-space:nowrap">replay<br><span id="lblBuf">0 ticks</span></span>
-      <input type="range" id="inReplay" min="0" max="1" step="0.02" value="1">
-      <button id="bLive" style="padding:2px 8px;font-size:11px">live</button>
+    <div id="siteTip" class="pop"></div>
+    <div id="replayRow" title="The most recent steps, kept in memory. Drag the slider to look back without changing the run; Live returns to the newest step.">
+      <span id="histBox"><span id="lblHist">history</span><span id="bdgReplay" class="badge">REPLAY</span><br><span id="lblBuf">0 steps</span></span>
+      <input type="range" id="inReplay" min="0" max="1" step="0.02" value="1" aria-label="history">
+      <button id="bLive" class="sm" title="Return to the newest step.">Live</button>
     </div>
     <div class="stats">
-      <span>step <b id="stT">0</b></span>
-      <span>particles <b id="stN">0</b></span>
-      <span>occupied <b id="stOcc">0%</b></span>
-      <span>speed <b id="stSps">0</b> steps/s</span>
-      <span>zoom <b id="stZoom">1.0×</b></span>
+      <span title="Steps completed in this run. While looking back, the step shown.">step <b id="stT">0</b></span>
+      <span title="Total number of particles. Collisions and streaming conserve it.">particles <b id="stN">0</b></span>
+      <span title="Measured speed of the simulation.">speed <b id="stSps">0</b> steps/s</span>
+      <span title="Magnification of the lattice. Scroll to zoom, drag to pan, double-click to reset. Key: 0.">zoom <b id="stZoom">1.0×</b></span>
     </div>
-    <div id="hueLeg"><span id="hueL0">0°</span><div id="hueBar"></div><span id="hueL1">180°</span></div>
+    <div class="stats" id="densityReadout">
+      <span title="Share of sites that hold at least one particle.">occupied <b id="stOcc">0%</b></span>
+      <span title="Mean number of particles per site.">mean <b id="rdMean">–</b></span>
+      <span title="Number of particles on the fullest site.">peak <b id="rdPeak">–</b></span>
+      <span title="Share of all particles that sit on the fullest site.">peak/N <b id="rdFrac">–</b></span>
+      <span title="Effective occupied area, N² / Σ n², in sites: the number of sites the particles would cover if spread evenly. It falls as they concentrate.">effective area <b id="rdArea">–</b></span>
+    </div>
+    <div id="hueLeg"><span id="hueL0">0</span><div id="hueBar"></div><span id="hueL1"></span></div>
     <div id="dirLeg"></div>
-    <div id="densityReadout" class="note" style="margin-top:8px"></div>
-    <div id="densityScale" class="note"></div>
   </div>
 
   <details class="card" id="notesCard">
-    <summary class="hd cardHd">what am I looking at? (fidelity notes)</summary>
-      <div style="font-size:12.5px;color:var(--text-secondary)">
-        <ul>
-          <li><b>The model.</b> Each lattice site has 6 channels, one per hexagonal direction. Every step: (1) <b>collision</b> — each site re-picks its channel occupations, conserving its particle count; (2) <b>streaming</b> — every particle hops exactly one site along its channel. There is no rest channel: everything moves at speed 1, every step.</li>
-          <li><b>Fermion</b>: at most one particle per channel; collision = 12 Metropolis permutation proposals, energy = sens × polar alignment with the 6 neighbours. <b>Boson</b>: unlimited occupancy; every particle re-draws its channel each step from a Boltzmann law built from an alignment field (in the C++: the site's own, nematic).</li>
-          <li><b>Motion.</b> The model updates at integer steps: particles hop one site along their channel after collision. Interpolated view draws a constant-speed glide between those endpoints; it is a way to show the discrete hop, not an extra rule or a tracked particle identity. <b>Raw states</b> shows the exact streamed lattice at each integer step.</li>
-          <li><b>Physics toggles.</b> Settings marked (C++) reproduce <code>lgca_clean-1.cpp</code> exactly; the named presets return to them. The Lab opens on the island study's settings instead: power α 0.8, site + neighbours, polar. <i>kernel: average</i> divides the alignment field by the particle count that built it (removing the explicit crowd-size factor at fixed directional composition). The combined <i>average + neighbours + polar</i> settings reproduce the active boson collision rule in <code>lgca_noib.cpp</code>; they do not reproduce that older program's different RNG initialization. <i>power α</i> is a research extension: divide by M<sup>α</sup>, with exact sum at α=0 and average at α=1. <i>Interaction range</i> is the maximum distance in lattice hops: 0 uses the own-site C++ field, 1 includes the site and six neighbours, and 2–9 include every site in the surrounding rings up to that distance. Each physical site contributes once, including across periodic boundaries; M counts all contributing particles. Ranges above 2 require confirmation because they may slow the simulation. Older <i>neighbours only</i> presets and saved settings still exclude the centre and display that distinction. Any setting not marked (C++) is a labelled departure from <code>lgca_clean-1.cpp</code>.</li>
-          <li><b>Random-stream equivalence.</b> Same seed + same settings uses the same WELL1024a draws and produces the same states as the corresponding C++ build (MODEL=FERMION or BOSON), verified state-for-state by <code>verify-parity.mjs</code>. Changing sensitivity/kernel mid-run keeps the stated transition rule but is a parameter-change experiment no single C++ run performs. Cross-platform caveat: browser and C++ <code>exp</code>/<code>log</code> libraries can differ in the last bit, so an exceptionally near-threshold random draw could make bitwise trajectories diverge even though the stochastic dynamics are the same.</li>
-          <li><b>Replay &amp; time travel.</b> The tool keeps the recent post-collision states in memory. The replay slider scrubs through them view-only (press <i>live</i> to snap back to the newest state). The transport buttons move the <i>actual</i> state: <b>−1</b>/<b>−N</b> restore the exact past lattice <i>and</i> the random-number generator. A rewind keeps the physics controls as they are now: stepping forward again reproduces the original trajectory only when the steps run with the settings they originally had (after a mid-run change, apply the same changes again at the same steps); other settings start a counterfactual branch. <b>Play</b>, <b>+1</b> and <b>+N</b> continue from the replayed step while you are replaying, and discard the later steps. Back-stepping is limited to the buffered window; a target that has left it stops play. Tip: <kbd>,</kbd> then <kbd>.</kbd> re-runs a single tick with its glide animated.</li>
-          <li><b>Order parameters</b> (0→1 for a nonempty lattice; N = total particles, channel k has unit vector c<sub>k</sub> at angle θ<sub>k</sub> = 60°·k, n<sub>k</sub> = channel occupancy). Polar, nematic and spatial follow the C++; band includes the channel omitted by the reference:
-            <ul>
-              <li><b>polar</b> = |Σ n<sub>k</sub>c<sub>k</sub>|/N over all sites and channels — the length of the average velocity vector. Opposite directions cancel; 1 ⇔ everyone moves the same way.</li>
-              <li><b>nematic</b> = |Σ n<sub>k</sub>(cos 2θ<sub>k</sub>, sin 2θ<sub>k</sub>)|/N — same sum with doubled angles, so θ and θ+180° add instead of cancelling: measures a shared <i>axis</i>. A perfect flock also scores 1 here.</li>
-              <li><b>spatial</b> = 1 − S/ln(W·H), where S = −Σ<sub>occupied sites</sub> p ln p and p = (site population)/N is the Shannon entropy of where particles sit. Even spread → S = ln(W·H) → 0; all particles on one site → 1.</li>
-              <li><b>band</b>: for each occupied site, sum the doubled-angle vectors of the populations at distances 1–4 along the 6 lattice directions (direction of displacement, not velocity). Divide the vector length by the sampled population, weight by the central site's population, then average over N. High values mean nearby mass lies mostly along one axis. The Lab counts all six channels; <code>lgca_clean-1.cpp</code> omits channel 0. This deliberate correction affects only the measurement, never the dynamics.</li>
-            </ul></li>
-          <li><b>Keys</b>: <kbd>space</kbd> play/pause · <kbd>,</kbd> / <kbd>.</kbd> one step back / ahead (ahead animates the glide) · <kbd>[</kbd> / <kbd>]</kbd> jump −N / +N · <kbd>0</kbd> reset view.</li>
-          <li><b>Console API</b>: <code>runBatch({model,tsteps,iters,sens,dens,seed,W,H})</code> mirrors the C++ realization loop (one RNG stream) and prints its output format with the corrected band measurement; <code>dumpState({...})</code> emits the raw lattice for validation.</li>
-        </ul>
-      </div>
+    <summary class="hd cardHd">what am I looking at?</summary>
+    <dl class="notes">
+      <dt>model</dt>
+      <dd>Each site has six channels, one per lattice direction. A step is a <b>collision</b>, in which every site redistributes its particles among its channels, then <b>streaming</b>, in which every particle hops one site along its channel.</dd>
+      <dt>fermion</dt>
+      <dd>At most one particle per channel. A collision makes 12 Metropolis proposals, with energy sensitivity × polar alignment with the six neighbours.</dd>
+      <dt>boson</dt>
+      <dd>Any number of particles per channel. In a collision each particle draws a new channel from Boltzmann weights set by the alignment field around its site.</dd>
+      <dt>kernel, range</dt>
+      <dd>The field adds up the particles within the interaction range (0 is the site itself, 1 the site and its six neighbours, and so on) and is divided by M<sup>α</sup>, M being their number: sum is α = 0, average is α = 1.</dd>
+      <dt>(C++)</dt>
+      <dd>Options marked (C++) are the reference program's. With them and the same seed a run matches <code>lgca_clean-1.cpp</code> state for state; the named presets set them. The formulas and the checks are in <code>docs/PHYSICS.md</code> and <code>docs/FIDELITY.md</code>.</dd>
+      <dt>views</dt>
+      <dd><b>density</b> colours each site by its particle count. <b>particles</b> draws every occupied channel; between steps it slides each particle towards its next site, for display only, and <i>raw states</i> shows the lattice at whole steps. <b>other fields</b> colours by alignment axis or net motion. Point at the lattice to read a site's counts.</dd>
+      <dt>readouts</dt>
+      <dd>Exact counts of the state shown, after streaming. <b>peak</b> is the count of the fullest site and <b>peak/N</b> its share of all particles. <b>effective area</b> = N² / Σ n², the number of sites the particles would cover if spread evenly.</dd>
+      <dt>order parameters</dt>
+      <dd>Each runs from 0 to 1. n<sub>k</sub> is the number of particles in channel k, c<sub>k</sub> its unit vector at angle θ<sub>k</sub> = 60°·k, N the total.
+        <br><b>polar</b> = |Σ n<sub>k</sub> c<sub>k</sub>| / N, the length of the mean velocity. Opposite directions cancel.
+        <br><b>nematic</b> = |Σ n<sub>k</sub> (cos 2θ<sub>k</sub>, sin 2θ<sub>k</sub>)| / N. Doubling the angles makes opposite directions add, so a shared axis gives 1.
+        <br><b>spatial</b> = 1 − S / ln(W·H), S being the entropy of where the particles sit: 0 for an even spread, 1 with all of them on one site.
+        <br><b>band</b> is high where the mass within four sites of each occupied site lies along one lattice axis. It counts all six channels; the reference program skips channel 0.</dd>
+      <dt>history</dt>
+      <dd>The slider looks back over recent steps without changing the run. <b>−1</b> and <b>−N</b> rewind the run itself, lattice and random stream. Stepping on from there repeats the original run when the settings are the ones it had, and starts a new branch otherwise.</dd>
+      <dt>keys</dt>
+      <dd><kbd>space</kbd> play or pause, <kbd>,</kbd> <kbd>.</kbd> one step back or ahead, <kbd>[</kbd> <kbd>]</kbd> N steps back or ahead, <kbd>0</kbd> reset the view.</dd>
+      <dt>console</dt>
+      <dd><code>runBatch({model,tsteps,iters,sens,dens,seed,W,H})</code> prints the reference program's output line, with band over all six channels; <code>dumpState({...})</code> prints the lattice.</dd>
+    </dl>
   </details>
   </div>
 
   <div class="col">
     <details class="card" open data-card="transport">
-      <summary class="hd cardHd"><span class="dragH" draggable="true" title="drag to reorder">⠿</span>transport</summary>
-      <div class="btnrow" style="margin-bottom:10px">
-        <button id="bPlay" class="primary">Pause</button>
-        <button id="bBack1" title="back one step (,) — restores the exact past state">−1</button>
-        <button id="bStep1" title="ahead one step, animated (.)">+1</button>
-        <button id="bBackN" title="go back N steps ([) — restores the exact past state">−N</button>
-        <input type="number" id="inJump" min="1" step="1" value="25" title="steps per ±N jump" style="width:64px;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);border-radius:5px;padding:3px 6px;font-size:12px">
-        <button id="bFwdN" title="go ahead N steps (])">+N</button>
-        <button id="bReset" class="reset" title="restart from step 0 with the current settings">Reset</button>
+      <summary class="hd cardHd"><span class="dragH" draggable="true" title="Drag to move this card.">⠿</span>transport</summary>
+      <div class="tbar">
+        <button id="bPlay" class="primary" title="Play or pause the run. Key: space.">Pause</button>
+        <span class="grp">
+          <button id="bBack1" title="Step back once, to the exact lattice and random stream of that step. Key: , (comma).">−1</button>
+          <button id="bStep1" title="Step ahead once, with the hop animated. Key: . (full stop).">+1</button>
+        </span>
+        <span class="grp">
+          <button id="bBackN" title="Step back N times, to the exact lattice and random stream of that step. Key: [.">−N</button>
+          <input type="number" id="inJump" min="1" step="1" value="25" aria-label="N" title="N, the number of steps that −N and +N take.">
+          <button id="bFwdN" title="Step ahead N times. Key: ].">+N</button>
+        </span>
+        <button id="bReset" class="reset" title="Restart from step 0 with the current settings and seed. For independent comparisons choose the settings first, then reset: changing the physics during a run changes the experiment.">Reset</button>
       </div>
       <div class="ctl">
-        <label>speed</label>
+        <label for="inSpeed" title="Target speed of the run. At max the Lab steps as fast as it can and does not animate the hops.">speed</label>
         <input type="range" id="inSpeed" min="0" max="12" step="1" value="4">
-        <span class="note" id="lblSpeed">5 /s</span>
+        <span class="note" id="lblSpeed">5 steps/s</span>
       </div>
     </details>
 
     <details class="card" open data-card="model">
-      <summary class="hd cardHd"><span class="dragH" draggable="true" title="drag to reorder">⠿</span>model &amp; physics</summary>
+      <summary class="hd cardHd"><span class="dragH" draggable="true" title="Drag to move this card.">⠿</span>model &amp; physics</summary>
       <div class="ctl">
-        <label>model</label>
+        <label title="fermion: at most one particle per channel. boson: any number of particles per channel.">model</label>
         <span class="seg full" id="segModel">
           <button data-v="fermion">fermion</button>
           <button data-v="boson" class="on">boson</button>
         </span>
-        <label for="inSens">sensitivity</label>
+        <label for="inSens" title="Strength of the alignment with the local field; 0 gives random directions. It takes effect at the next step. The slider stops at 32, the box takes any value.">sensitivity</label>
         <input type="range" id="inSens" min="0" max="32" step="0.05" value="6">
-        <input type="number" id="numSens" min="0" step="0.05" value="6">
-        <label for="inDens">density</label>
+        <input type="number" id="numSens" min="0" step="0.05" value="6" aria-label="sensitivity">
+        <label for="inDens" title="Initial mean number of particles per channel; a site has six channels. Fermions need a density below 1. It takes effect on Reset.">density</label>
         <input type="number" id="inDens" min="0" step="0.05" value="0.4">
-        <span class="note">per channel · on reset</span>
-        <label for="inSize">lattice</label>
+        <span class="note" title="It takes effect on Reset.">on reset</span>
+        <label for="inSize" title="Side L of the periodic L × L lattice, in sites. It takes effect on Reset.">lattice</label>
         <select id="inSize"><option>60</option><option selected>90</option><option>120</option><option>180</option><option>240</option><option>360</option></select>
-        <span class="note">on reset</span>
-        <label for="inSeed">seed</label>
+        <span class="note" title="It takes effect on Reset.">on reset</span>
+        <label for="inSeed" title="Seed of the random stream. The same seed and settings give the same run. It takes effect on Reset.">seed</label>
         <input type="number" id="inSeed" step="1" value="12345">
-        <button id="bDice" title="random seed" style="padding:2px 6px">🎲</button>
-        <label title="sum = exact lgca_clean-1.cpp">kernel</label>
+        <button id="bDice" title="Draw a random seed and reset." aria-label="random seed" style="padding:2px 6px">🎲</button>
+        <label title="How the alignment field scales with the particles that built it. The field is divided by Mᵅ, M being their number: sum is α = 0 (the reference program), average is α = 1, power takes any α from 0 to 2. An empty field gives no bias.">kernel</label>
         <span class="seg full" id="segKernel">
           <button data-v="sum">sum (C++)</button>
           <button data-v="avg">average</button>
           <button data-v="power" class="on">power α</button>
         </span>
         <span id="rowAlpha" style="display:contents">
-          <label for="inAlpha">exponent α</label>
+          <label for="inAlpha" title="Exponent α of the power kernel, from 0 to 2.">exponent α</label>
           <input type="range" id="inAlpha" min="0" max="2" step="0.01" value="0.8">
           <input type="number" id="numAlpha" aria-label="Alpha value" min="0" max="2" step="0.01" value="0.8">
           <span></span><span class="btnrow full">
-            <button id="bAlphaDown" aria-label="Decrease alpha by 0.1">−0.1</button>
-            <button id="bAlphaUp" aria-label="Increase alpha by 0.1">+0.1</button>
+            <button id="bAlphaDown" class="sm" aria-label="Decrease alpha by 0.1" title="Lower α by 0.1.">−0.1</button>
+            <button id="bAlphaUp" class="sm" aria-label="Increase alpha by 0.1" title="Raise α by 0.1.">+0.1</button>
           </span>
         </span>
-        <label></label><span class="full note" id="alphaNote">α = 0.8 · field / Mᵅ. M counts contributing particles; an empty field is unbiased.</span>
-        <label></label><span class="full note">For independent comparisons: choose settings, then Reset. Changing physics during play changes the experiment.</span>
+        <span></span><span class="full note" id="alphaNote">field / Mᵅ with α = 0.8</span>
         <span id="rowBosonField" style="display:contents">
           <label id="interactionRangeLabel" for="inInteractionRange" title="Maximum distance in lattice hops. Every site within this range contributes once, including the centre. Particles still move one hop per step.">interaction range</label>
-          <select id="inInteractionRange" class="full" title="0: own site (C++). 1: site + six neighbours. Higher values include all surrounding rings up to that distance.">
-            <option value="0">0</option><option value="1" selected>1</option><option value="2">2</option>
+          <select id="inInteractionRange" class="full" title="0: the site itself, as in the reference program. 1: the site and its six neighbours. Higher values include every surrounding ring up to that distance.">
+            <option value="0">0 (C++)</option><option value="1" selected>1</option><option value="2">2</option>
             <option value="3">3</option><option value="4">4</option><option value="5">5</option>
             <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
           </select>
           <span id="rowBosonAlign" style="display:contents">
-          <label title="nematic = exact lgca_clean-1.cpp (axis, J²); polar = direction (J), as in lgca_noib.cpp">alignment</label>
+          <label title="nematic: particles align with an axis, so opposite directions count as aligned (the reference program). polar: particles align with a direction.">alignment</label>
           <span class="seg full" id="segAlign">
             <button data-v="nematic">nematic (C++)</button>
             <button data-v="polar" class="on">polar</button>
@@ -254,114 +320,118 @@
         </span>
       </div>
       <details style="margin-top:12px">
-        <summary class="hd" style="margin:0;display:list-item">presets</summary>
+        <summary class="hd" style="margin:0;display:list-item" title="Settings whose behaviour is known. Each one restarts the run.">presets</summary>
         <div class="btnrow presets" id="presetRow" style="margin-top:8px"></div>
       </details>
     </details>
 
     <details class="card" open data-card="view">
-      <summary class="hd cardHd"><span class="dragH" draggable="true" title="drag to reorder">⠿</span>view</summary>
+      <summary class="hd cardHd"><span class="dragH" draggable="true" title="Drag to move this card.">⠿</span>view</summary>
       <div class="ctl">
-        <label>view</label>
+        <label title="particles: every occupied channel. density: each site coloured by its particle count. other fields: alignment axis or net motion, with optional overlays.">view</label>
         <span class="seg full" id="segMode">
           <button data-v="particles">particles</button>
           <button data-v="density" class="on">density</button>
           <button data-v="fields">other fields</button>
         </span>
         <span id="rowsParticles" style="display:none">
-          <label>motion</label>
+          <label title="interpolated: each particle slides towards its next site between steps, for display only. raw states: the lattice at whole steps.">motion</label>
           <span class="seg full" id="segMotion">
             <button data-v="interp" class="on">interpolated</button>
             <button data-v="raw">raw states</button>
           </span>
-          <label>colour</label>
+          <label title="direction: each particle takes the colour of the channel it travels along. uniform: one colour for all.">colour</label>
           <span class="seg full" id="segPCol">
             <button data-v="dir" class="on">direction</button>
             <button data-v="uni">uniform</button>
           </span>
-          <label>trails</label>
+          <label title="Fading traces of the frames before.">trails</label>
           <span class="seg full" id="segTrail">
             <button data-v="off" class="on">off</button>
             <button data-v="short">short</button>
             <button data-v="long">long</button>
           </span>
-          <label></label>
-          <span class="full note"><label><input type="checkbox" id="inGuides" checked> lattice guides when zoomed</label></span>
+          <label for="inGuides" title="Faint lattice lines and site dots, drawn once the view is zoomed in far enough and trails are off.">guides</label>
+          <span class="full"><label class="chk"><input type="checkbox" id="inGuides" checked> when zoomed in</label></span>
         </span>
         <span id="rowsFields" style="display:contents">
-          <label for="inView">colour by</label>
+          <label for="inView" title="density, log scale: particle count per site on a logarithmic scale up to the colour ceiling. density, relative: a square-root scale up to four times the initial mean count per site. density, C++ colours: the reference program's blue scale. alignment axis and net motion: the hue is the angle, the brightness its strength.">colour by</label>
           <select id="inView" class="full">
-            <option value="countlog" selected>density (log · count scale)</option>
-            <option value="dens">density (dark → bright)</option>
-            <option value="classic">density (classic C++ blue)</option>
-            <option value="nem">alignment axis (hue = angle)</option>
-            <option value="dir">net motion (hue = direction)</option>
+            <option value="countlog" selected>density, log scale</option>
+            <option value="dens">density, relative</option>
+            <option value="classic">density, C++ colours</option>
+            <option value="nem">alignment axis</option>
+            <option value="dir">net motion</option>
           </select>
-          <label for="inRhoMax">colour ceiling</label>
-          <input type="number" id="inRhoMax" min="1" value="100" step="10" disabled>
-          <span class="note">particles/site · log view</span>
-          <label></label>
-          <span class="full note" title="The ceiling becomes the count of the fullest site, taken again every N steps. Colours then do not mean the same count at another step or in another run; for comparisons use a fixed ceiling."><label><input type="checkbox" id="inRhoAuto" checked> follow peak</label> · every <input type="number" id="inRhoEvery" min="1" value="1" step="1" aria-label="steps between ceiling updates" style="width:72px"> steps</span>
-          <label for="inOver">overlay</label>
+          <span id="rowCeil" style="display:contents">
+            <label for="inRhoMax" title="Particle count per site drawn as white on the log scale. Fuller sites are white too, so a white patch is not a density plateau.">colour ceiling</label>
+            <input type="number" id="inRhoMax" min="1" value="100" step="10" disabled>
+            <span></span>
+            <span></span>
+            <span class="full chk" title="The ceiling becomes the count of the fullest site, taken again every N steps. A colour then does not mean the same count at another step or in another run; for comparisons use a fixed ceiling."><label class="chk"><input type="checkbox" id="inRhoAuto" checked> follow peak</label> every <input type="number" id="inRhoEvery" min="1" value="1" step="1" aria-label="steps between ceiling updates"> steps</span>
+          </span>
+          <label for="inOver" title="axis bars: the local alignment axis of each block of sites. motion arrows: the net motion of each block. Both fade where the alignment is weak.">overlay</label>
           <select id="inOver" class="full">
-            <option value="axis">bars: local alignment axis</option>
-            <option value="flux">arrows: net motion</option>
+            <option value="axis">axis bars</option>
+            <option value="flux">motion arrows</option>
             <option value="none" selected>none</option>
           </select>
-          <label for="inBlock">overlay grain</label>
-          <select id="inBlock" class="full"><option>2</option><option selected>4</option><option>8</option></select>
-          <label for="inSmooth">render</label>
-          <select id="inSmooth" class="full"><option value="soft">soft (pixel interpolation)</option><option value="crisp" selected>crisp (raw sites)</option></select>
+          <span id="rowGrain" style="display:none">
+            <label for="inBlock" title="Side of the overlay's blocks, in sites.">overlay grain</label>
+            <select id="inBlock" class="full"><option>2</option><option selected>4</option><option>8</option></select>
+          </span>
+          <label for="inSmooth" title="crisp: each site is one block of colour. soft: neighbouring sites blend on screen. The readouts and the site inspector use exact counts either way.">render</label>
+          <select id="inSmooth" class="full"><option value="soft">soft</option><option value="crisp" selected>crisp</option></select>
         </span>
-        <label></label>
-        <span class="full btnrow"><button id="bView">reset view</button><span class="note">wheel = zoom · drag = pan · double-click = reset</span></span>
-      </div>
-    </details>
-
-    <details class="card" open data-card="chart">
-      <summary class="hd cardHd"><span class="dragH" draggable="true" title="drag to reorder">⠿</span>order parameters vs time</summary>
-      <div class="legend">
-        <span class="it"><span class="chip" style="background:var(--series-1)"></span>polar <b id="vPol">–</b></span>
-        <span class="it"><span class="chip" style="background:var(--series-2)"></span>nematic <b id="vNem">–</b></span>
-        <span class="it"><span class="chip" style="background:var(--series-3)"></span>spatial <b id="vSpa">–</b></span>
-        <span class="it"><span class="chip" style="background:var(--series-4)"></span>band <b id="vBan">–</b></span>
-      </div>
-      <div id="chartBox">
-        <canvas id="chartCanvas" width="420" height="186"></canvas>
-        <div id="tip"></div>
-      </div>
-      <div class="btnrow" style="margin:8px 0 0">
-        <button id="bCsv">copy data (CSV)</button>
-        <label class="note" style="align-self:center"><input type="checkbox" id="inBand" checked> compute band order (every 10 steps)</label>
+        <span></span>
+        <span class="full btnrow"><button id="bView" title="Show the whole lattice at zoom 1. Scroll to zoom, drag to pan, double-click to reset. Key: 0.">Reset view</button></span>
       </div>
     </details>
 
   </div>
 
   <div class="col colSnaps">
-    <details class="card" open>
-      <summary class="hd cardHd">density snapshots</summary>
-      <p class="note">Capture the exact streamed state at the displayed integer step. Compare independent runs after Reset; snapshots remain here for this session.</p>
-      <button id="bCapture">capture density snapshot</button>
+    <details class="card" open data-card="chart">
+      <summary class="hd cardHd"><span class="dragH" draggable="true" title="Drag to move this card.">⠿</span>order parameters</summary>
+      <div class="legend">
+        <span class="it" title="Polar order, |Σ n c| / N: the length of the mean velocity. 1 when all particles move the same way; opposite directions cancel."><span class="chip" style="background:var(--series-1)"></span>polar <b id="vPol">–</b></span>
+        <span class="it" title="Nematic order: the same sum with doubled angles, so opposite directions add. 1 when all particles share an axis."><span class="chip" style="background:var(--series-2)"></span>nematic <b id="vNem">–</b></span>
+        <span class="it" title="Spatial order, 1 − S / ln(W·H), S being the entropy of where the particles sit. 0 for an even spread, 1 with all of them on one site."><span class="chip" style="background:var(--series-3)"></span>spatial <b id="vSpa">–</b></span>
+        <span class="it" title="Band order: high where the mass within four sites of each occupied site lies along one lattice axis. Sampled every 10 steps."><span class="chip" style="background:var(--series-4)"></span>band <b id="vBan">–</b></span>
+      </div>
+      <div id="chartBox">
+        <canvas id="chartCanvas" width="420" height="186"></canvas>
+        <div id="tip" class="pop"></div>
+      </div>
+      <div class="btnrow" style="margin:8px 0 0">
+        <button id="bCsv" title="Copy the chart's history as CSV: a row per step with the order parameters, the density readouts and the settings in use. Where the clipboard is unavailable it is saved as a file.">Copy CSV</button>
+        <label class="chk" title="Compute the band order, every 10 steps. Untick to skip its computation."><input type="checkbox" id="inBand" checked> band order</label>
+      </div>
+    </details>
+    <details class="card" open data-card="snapshots">
+      <summary class="hd cardHd"><span class="dragH" draggable="true" title="Drag to move this card.">⠿</span>density snapshots</summary>
+      <button id="bCapture" title="Pause and keep a picture of the state shown, on the log scale, with its exact lattice. Snapshots stay until the page closes.">Capture snapshot</button>
       <div id="densitySnaps"></div>
     </details>
-    <details class="card" open id="snapCard">
-      <summary class="hd cardHd">saved settings</summary>
+    <details class="card" open id="snapCard" data-card="settings">
+      <summary class="hd cardHd"><span class="dragH" draggable="true" title="Drag to move this card.">⠿</span>saved settings</summary>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <input type="text" id="snapName" placeholder="name" maxlength="60">
-        <textarea id="snapDesc" rows="2" placeholder="description"></textarea>
-        <div class="btnrow"><button id="bSnapSave" class="primary">save current settings</button></div>
+        <input type="text" id="snapName" placeholder="name" maxlength="60" aria-label="name">
+        <textarea id="snapDesc" rows="2" placeholder="description" aria-label="description"></textarea>
+        <div class="btnrow"><button id="bSnapSave" class="primary" title="Save the model and physics settings under this name, in this browser.">Save settings</button></div>
       </div>
       <div id="snapList"></div>
-      <p class="note" id="snapStore" style="display:none;margin:8px 0 0">Browser storage is unavailable here, so these recipes last only until the page closes. Use export .json to keep them.</p>
+      <p class="note" id="snapStore" style="display:none;margin:8px 0 0">Browser storage is unavailable here, so these settings last only until the page closes. Use Export to keep them.</p>
       <div class="btnrow" style="margin-top:10px">
-        <button id="bSnapExp">export .json</button>
-        <button id="bSnapImp">import .json</button>
+        <button id="bSnapExp" title="Download every saved setting as one .json file.">Export</button>
+        <button id="bSnapImp" title="Add the settings of a .json file, an exported list or a single copied setting.">Import</button>
         <input type="file" id="snapFile" accept=".json,application/json" style="display:none">
       </div>
     </details>
   </div>
 </div>
+</div>
+<div id="hint" class="pop"></div>
 
 <script id="engineSrc">
 "use strict";
@@ -1103,8 +1173,8 @@ function css(v){ return getComputedStyle(document.documentElement).getPropertyVa
    blocks (the worker block documents the messages). If no worker can be created, or
    it fails to answer, the same worker code runs on the main thread through a
    MessageChannel, so the Lab works everywhere; only the smoothness on big lattices
-   is lost. `sim` is a MIRROR of the worker's state: the latest tick, measures and
-   RNG state, plus a copy of the lattice for drawing (`src`, `occ`, taken at tick
+   is lost. `sim` is a MIRROR of the worker's state: the latest step, measures and
+   RNG state, plus a copy of the lattice for drawing (`src`, `occ`, taken at step
    `frameT`), all refreshed by the worker's replies. Two pairs of lattice buffers
    alternate between the two sides (one displayed, one being filled); they are
    transferred, never copied through the message. */
@@ -1332,7 +1402,7 @@ function onHostMessage(r){
 
 /* ---------------- replay: true rewind and view-only scrubbing ---------------- */
 function replayRange(){ return sim?sim.range:[0,0]; }
-/* True rewind to buffered tick k: the worker restores lattice AND generator state,
+/* True rewind to buffered step k: the worker restores lattice AND generator state,
    finishJump() then truncates the history. The physics controls are not part of the
    saved state and stay as they are: stepping on reproduces the original trajectory only
    with the settings those steps originally had; other settings make a deliberate branch. */
@@ -1352,7 +1422,7 @@ function finishJump(k){
   hist.bt.length=blen; hist.bv.length=blen;
   histRev++;
   sim._b=blen>0?hist.bv[blen-1]:null;
-  /* ticks beyond k are gone and may be replaced by a branch: forget any fetched slot */
+  /* steps beyond k are gone and may be replaced by a branch: forget any fetched slot */
   if(replay.slotSrc){ replay.spareBuf=replay.slotSrc; replay.slotSrc=null; }
   replay.slotK=-1; replay.slotRng=null; replay.askedK=-1; replay.streamedK=-1;
   replay.slotM=null; replay.slotRho=null; replay.slotBand=null;
@@ -1381,7 +1451,7 @@ function fwdN(n){
   if(replay.on) jumpTo(replay.k);
   queueSteps(n); phase=1;
 }
-/* the buffered post-collision lattice at `tick`, fetched from the worker on demand;
+/* the buffered post-collision lattice of step `tick`, fetched from the worker on demand;
    until it arrives this returns the last fetched slot, or null */
 function replaySlot(tick){
   if(replay.slotK!==tick&&replay.askedK!==tick) requestSlot(tick);
@@ -1399,8 +1469,8 @@ function onSlot(r){
     replay.slotSrc=r.src; replay.slotRng=r.rng; replay.slotK=r.k; replay.streamedK=-1;
     replay.slotM=r.m; replay.slotRho=r.rho; replay.slotBand=r.band;
   } else {
-    /* the tick asked for is no longer buffered (a batch in flight evicted it). If the
-       selection still points at it, move it into the buffered range; a tick in range yet
+    /* the step asked for is no longer buffered (a batch in flight evicted it). If the
+       selection still points at it, move it into the buffered range; a step in range yet
        missing is asked for only once. A selection moved elsewhere meanwhile is fetched below. */
     const failed=replay.askedK;
     replay.spareBuf=r.src; replay.askedK=-1;
@@ -1415,18 +1485,18 @@ function onSlot(r){
 }
 function updateBufLabel(){
   const [a,b]=replayRange();
-  if(bufFlashT===null) $("lblBuf").textContent=(b-a)+" ticks";
+  if(bufFlashT===null) $("lblBuf").textContent=(b-a)+" steps";
   const r=$("inReplay"); r.min=a; r.max=b; if(!replay.on) r.value=b;
 }
 function enterReplay(v){
   replay.on=true; playing=false; $("bPlay").textContent="Play";
   clearQueue();
-  $("bdgReplay").style.display="inline-block";
+  $("bdgReplay").style.display="inline-block"; $("lblHist").style.display="none";   /* the badge takes the label's place */
   setReplayT(v);
 }
 function exitReplay(){
   replay.on=false; replay.k=-1; replay.streamedK=-1; replay.askedK=-1;
-  $("bdgReplay").style.display="none";
+  $("bdgReplay").style.display="none"; $("lblHist").style.display="";
   const [,b]=replayRange(); $("inReplay").value=b;
   needTrailClear=true;
 }
@@ -1492,8 +1562,9 @@ window.addEventListener("resize",fitCanvas);
 /* ---------------- field rendering (offscreen image) ---------------- */
 const off=document.createElement("canvas");
 let offCtx=null, offImg=null, offU32=null;
+const DSTOPS=[[8,12,28],[22,48,94],[42,120,214],[125,184,240],[255,255,255]];   /* the density colours, dark to white */
 const DLUT=(()=>{
-  const stops=[[8,12,28],[22,48,94],[42,120,214],[125,184,240],[255,255,255]];
+  const stops=DSTOPS;
   const L=new Uint32Array(256);
   for(let q=0;q<256;q++){
     const t=q/255*(stops.length-1), a=Math.min(stops.length-2,Math.floor(t)), f=t-a;
@@ -2083,7 +2154,7 @@ let lastPKey="", lastPArr=null, lastFKey="", lastFArr=null;
 /* the field view's picture depends on these and on the array drawn */
 function fieldKey(){
   return epoch+"|"+sim.frameT+"|"+(replay.on?replay.slotK:-2)+"|"+view.x+"|"+view.y+"|"+view.zoom+"|"+cvs.width+"|"+cvs.height+"|"+
-         $("inView").value+"|"+$("inRhoMax").value+"|"+$("inRhoAuto").checked+"|"+rhoEvery()+"|"+
+         $("inView").value+"|"+($("inRhoAuto").checked?"":$("inRhoMax").value)+"|"+$("inRhoAuto").checked+"|"+rhoEvery()+"|"+   /* following the peak, the box only shows the ceiling in use */
          $("inOver").value+"|"+$("inBlock").value+"|"+$("inSmooth").value;
 }
 function particleKey(f,isRaw){
@@ -2119,18 +2190,17 @@ function draw(){
 
 /* Density diagnostics are display-only. The worker supplies them for both the live
    state and each fetched replay slot. */
+let shownRho=null;
 function updateDensityReadout(){
-  let tick,m;
-  if(replay.on&&replay.slotK>=0){
-    tick=replay.slotK; m=replay.slotRho;
-  } else { tick=sim.t; m=sim._rho; }
-  if(!m) return;
-  $("densityReadout").textContent=`Streamed t=${tick} · mean ${m.mean.toFixed(3)} particles/site · peak ${m.max} · peak / N ${(100*m.fraction).toFixed(2)}% · effective occupied area ${m.effectiveArea.toFixed(1)} sites`;
-  const log=P.mode!=="particles" && $("inView").value==="countlog";
-  const every=rhoEvery();
-  $("densityScale").textContent=!log?"Density readout uses exact site counts; soft rendering only interpolates pixels.":
-    $("inRhoAuto").checked?`Log colour scale: 0 → ${lastCeil} particles/site (follows the peak, ${every===1?"every step":`every ${every} steps`}). Colours are not comparable across steps or runs.`:
-    `Log colour scale: 0 → ${Math.max(1,+$("inRhoMax").value||100)} particles/site (white at or above ceiling). Colour saturation is not a density plateau.`;
+  const m=replay.on&&replay.slotK>=0?replay.slotRho:sim._rho;
+  if(m&&m!==shownRho){
+    shownRho=m;
+    $("rdMean").textContent=m.mean.toFixed(3);
+    $("rdPeak").textContent=m.max;
+    $("rdFrac").textContent=(100*m.fraction).toFixed(2)+"%";
+    $("rdArea").textContent=m.effectiveArea.toFixed(1);
+  }
+  updateScale();
 }
 $("bCapture").addEventListener("click",()=>{
   playing=false; $("bPlay").textContent="Play";
@@ -2147,23 +2217,35 @@ $("bCapture").addEventListener("click",()=>{
   const m=densityStats(arr), settings={...cur,model:sim.model,size:sim.W,dens:sim.dens,seed:sim.initialSeed,alpha:alphaNow};
   const runName=`${sim.model}-${sim.W}x${sim.H}-seed${sim.initialSeed}`;
   const label=snapParamLine(settings), ceiling=lastCeil, follow=$("inRhoAuto").checked;
-  const ceilingFrom=follow?`fullest site at t=${rhoAuto.t}, taken every ${rhoEvery()} steps`:"fixed";
-  const peakNote=!follow?"":rhoAuto.t===tick?" (peak)":` (peak at t=${rhoAuto.t})`;
+  const ceilingFrom=follow?`fullest site at step ${rhoAuto.t}, taken every ${rhoEvery()} steps`:"fixed";
+  const peakNote=!follow?"":rhoAuto.t===tick?" (peak)":` (peak at step ${rhoAuto.t})`;
   const out=document.createElement("canvas"); out.width=720; out.height=710;
   const c=out.getContext("2d"); c.fillStyle=BG; c.fillRect(0,0,720,710);
   c.imageSmoothingEnabled=false; c.drawImage(off,0,0,720,624);
+  /* the saved file carries its own caption; on the page the picture is shown without that
+     strip and the caption is text beside it */
+  const counts=`step ${tick} · N ${m.N} · peak ${m.max} · peak/N ${(100*m.fraction).toFixed(2)}%`;
   c.fillStyle="#fff"; c.font="12px sans-serif"; c.fillText(label,12,645);
-  c.fillText(`t=${tick} · N=${m.N} · peak=${m.max} · peak/N=${(100*m.fraction).toFixed(2)}%`,12,665);
-  c.fillText(`Log colour: 0–${ceiling} particles/site${peakNote} · exact streamed state · current physics settings`,12,685);
-  const url=out.toDataURL("image/png"), box=document.createElement("div"); box.style.marginTop="12px";
-  const img=document.createElement("img"); img.src=url; img.alt=label+` at t=${tick}`; img.style.width="100%";
-  const a=document.createElement("a"); a.href=url; a.download=`lgca-density-${runName}-alpha${alphaNow}-t${tick}.png`; a.textContent="save PNG";
-  const b=document.createElement("button"); b.textContent="save state + metadata";
+  c.fillText(counts,12,665);
+  c.fillText(`log colour scale 0–${ceiling} particles/site${peakNote} · exact streamed state · current physics settings`,12,685);
+  const url=out.toDataURL("image/png"), box=document.createElement("div"); box.className="dsnap";
+  const shot=document.createElement("div"); shot.className="shot";
+  const img=document.createElement("img"); img.src=url; img.alt=label+` at step ${tick}`; shot.appendChild(img);
+  const cap=document.createElement("div"); cap.className="cap";
+  const cap1=document.createElement("div"), cap2=document.createElement("div");
+  cap1.textContent=counts+` · scale 0–${ceiling}`; cap2.textContent=label; cap.append(cap1,cap2);
+  const a=document.createElement("a"); a.className="btn sm"; a.href=url; a.download=`lgca-density-${runName}-alpha${alphaNow}-t${tick}.png`; a.textContent="Save PNG";
+  a.title="Download this picture with its caption.";
+  const b=document.createElement("button"); b.className="sm"; b.textContent="Save state";
+  b.title="Download the exact lattice, the random stream's state, the settings and the readouts as .json.";
+  const rm=document.createElement("button"); rm.className="sm rm"; rm.textContent="Remove";
+  rm.title="Remove this snapshot from the page.";
+  rm.addEventListener("click",()=>box.remove());
   b.addEventListener("click",()=>{
     const blob=new Blob([JSON.stringify({settings,t:tick,stage:"after streaming",rng:capturedRng,colour:{mapping:"log1p",ceiling,ceilingFrom},metrics:m,occupancy:Array.from(arr),note:"Settings are current; a mid-run physics change is not a fresh fixed-parameter run."})],{type:"application/json"});
     const d=document.createElement("a"); d.href=URL.createObjectURL(blob); d.download=`lgca-state-${runName}-t${tick}.json`; d.click(); setTimeout(()=>URL.revokeObjectURL(d.href),5000);
   });
-  box.append(img,a,document.createTextNode(" "),b); $("densitySnaps").prepend(box);
+  box.append(shot,cap,a,b,rm); $("densitySnaps").prepend(box);
 });
 
 /* ---------------- chart ---------------- */
@@ -2276,30 +2358,60 @@ ccv.addEventListener("mousemove",e=>{
 ccv.addEventListener("mouseleave",()=>{ hoverT=null; $("tip").style.display="none"; drawChart(); });
 
 /* ---------------- legends ---------------- */
+/* Under the lattice: what the colours mean. The field views get a bar with its two end
+   values (the density scales from 0 to the count drawn as white, the hue scales over their
+   angles), the particle view its six direction chips. */
+const rgbCss=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
 function updateLegends(){
   const leg=$("hueLeg"), dl=$("dirLeg");
-  if(P.mode!=="particles"){
-    dl.style.display="none";
-    const mode=$("inView").value;
-    if(mode!=="nem"&&mode!=="dir"){ leg.style.display="none"; return; }
-    leg.style.display="flex";
-    const stops=[];
-    if(mode==="nem"){
-      for(let a=0;a<=180;a+=15) stops.push(`hsl(${(a*2+180)%360} 80% 55%) ${(a/180*100).toFixed(0)}%`);
-      $("hueL0").textContent="axis 0°"; $("hueL1").textContent="axis 180°";
-    } else {
-      for(let a=0;a<=360;a+=30) stops.push(`hsl(${a} 80% 55%) ${(a/360*100).toFixed(0)}%`);
-      $("hueL0").textContent="motion 0°"; $("hueL1").textContent="360°";
-    }
-    $("hueBar").style.background=`linear-gradient(90deg,${stops.join(",")})`;
-  } else {
+  scaleKey="";
+  if(P.mode==="particles"){
     leg.style.display="none";
     if(P.pcol==="dir"){
       dl.style.display="flex";
-      dl.innerHTML='<span>travel direction:</span>'+DIRCOL.map((c,k)=>
-        `<span style="display:inline-flex;align-items:center;gap:3px"><span class="chip" style="background:${c};width:9px;height:9px"></span>${DIRARR[k]}</span>`).join("");
+      dl.innerHTML='<span>direction</span>'+DIRCOL.map((c,k)=>
+        `<span style="display:inline-flex;align-items:center"><span class="chip" style="background:${c}"></span>${DIRARR[k]}</span>`).join("");
     } else dl.style.display="none";
+    return;
   }
+  dl.style.display="none"; leg.style.display="flex";
+  const mode=$("inView").value, stops=[];
+  if(mode==="nem"){
+    for(let a=0;a<=180;a+=15) stops.push(`hsl(${(a*2+180)%360} 80% 55%) ${(a/180*100).toFixed(0)}%`);
+    $("hueL0").textContent="axis 0°"; $("hueL1").textContent="180°";
+    leg.title="The hue is the angle of the local alignment axis. Brighter where the alignment is stronger.";
+  } else if(mode==="dir"){
+    for(let a=0;a<=360;a+=30) stops.push(`hsl(${a} 80% 55%) ${(a/360*100).toFixed(0)}%`);
+    $("hueL0").textContent="motion 0°"; $("hueL1").textContent="360°";
+    leg.title="The hue is the direction of the net motion. Brighter where the motion is more aligned.";
+  } else {
+    /* the colours of buildFieldImage along their own scale: the classic blue is linear in the
+       count (blue saturates at 6·dens, white at 21.3·dens); the other two run through DSTOPS */
+    if(mode==="classic") stops.push("rgb(77,77,155)","rgb(127,127,255) 28%","rgb(255,255,255)");
+    else for(const c of DSTOPS) stops.push(rgbCss(c));
+    $("hueL0").textContent="0";
+    leg.title=mode==="countlog"?"Particles per site, on a logarithmic scale. Sites at or above the right-hand value are white; empty sites are black.":
+      mode==="dens"?"Particles per site, on a square-root scale up to four times the initial mean count per site. Fuller sites are white; empty sites are black.":
+      "Particles per site in the reference program's colours, linear in the count. Sites at or above the right-hand value are white; empty sites are black.";
+  }
+  $("hueBar").style.background=`linear-gradient(90deg,${stops.join(",")})`;
+  updateScale();
+}
+/* The density bar's right-hand value, the count drawn as white: with "follow peak" the
+   fullest site's count as last taken, which the greyed ceiling box shows too; otherwise the
+   count at and above which sites are white. Checked every frame, written only on a change. */
+let scaleKey="";
+function updateScale(){
+  if(!sim||P.mode==="particles") return;
+  const mode=$("inView").value;
+  if(mode==="nem"||mode==="dir") return;
+  const follow=mode==="countlog"&&$("inRhoAuto").checked, dens=sim._dens||0.4;
+  const top=mode==="countlog"?lastCeil:+((mode==="dens"?24:21.3)*dens).toFixed(1);
+  const key=mode+"|"+follow+"|"+top;
+  if(key===scaleKey) return;
+  scaleKey=key;
+  $("hueL1").textContent=(follow?"":"≥ ")+top+" particles/site";
+  if(follow&&$("inRhoMax").value!==String(top)) $("inRhoMax").value=top;
 }
 
 /* ---------------- site inspector ----------------
@@ -2340,7 +2452,7 @@ function inspect(clientX,clientY){
   const qm=n?Math.hypot(qx,qy)/n:0;
   const axDeg=qm>1e-12?((((Math.atan2(qy,qx)/2)*57.29578)%180+180)%180).toFixed(0)+"°":"–";
   const axStr=n?qm.toFixed(2):"–";
-  sTip.innerHTML=`site (${i}, ${j}) — <b>${n}</b> particle${n===1?"":"s"}<br>`+
+  sTip.innerHTML=`site (${i}, ${j}) · <b>${n}</b> particle${n===1?"":"s"}<br>`+
     `axis <b>${axDeg}</b> · alignment <b>${axStr}</b><br>`+
     `channels [${ns.join(", ")}]<canvas id="roseCv" width="66" height="66"></canvas>`;
   sTip.style.display="block"; sTip.style.left="0px";                                        /* measured with all the room, then placed */
@@ -2462,7 +2574,7 @@ segWire("segModel","model",v=>{
 function updateAlpha(){
   $("rowAlpha").style.display=P.kernel==="power"?"contents":"none";
   const a=P.kernel==="sum"?0:P.kernel==="avg"?1:P.alpha;
-  $("alphaNote").textContent=`α = ${a} · field / Mᵅ. M counts contributing particles; an empty field is unbiased.`;
+  $("alphaNote").textContent=`field / Mᵅ with α = ${a}`;
 }
 segWire("segKernel","kernel",updateAlpha);
 function changeAlpha(value){
@@ -2513,20 +2625,32 @@ segWire("segAlign","bosonAlign");
    own defaults, also when the particle view came in between, unless they were changed since */
 let densitySetFields=false;
 for(const id of ["inView","inOver","inSmooth"]) $(id).addEventListener("change",()=>{ densitySetFields=false; });
-/* follow peak: the fixed ceiling is not in use (greyed) and the update interval is; the peak is
-   taken again at once */
+/* follow peak: the ceiling box is greyed and shows the ceiling in use (updateScale), and the
+   update interval is in use; the peak is taken again at once. Unticked, the box holds the
+   fixed ceiling again: rhoFixed, the last one typed, or the markup's 100 (a reload can bring
+   the box back holding a followed peak, which is not a fixed ceiling anyone chose). */
+let rhoFixed=$("inRhoAuto").checked?Math.max(1,+$("inRhoMax").getAttribute("value")||100):Math.max(1,+$("inRhoMax").value||100);
 function syncRhoAuto(){
   const on=$("inRhoAuto").checked;
   $("inRhoMax").disabled=on; $("inRhoEvery").disabled=!on; rhoAuto.epoch=-1;
+  if(!on) $("inRhoMax").value=rhoFixed;
+  scaleKey="";
 }
 $("inRhoAuto").addEventListener("change",syncRhoAuto);
+$("inRhoMax").addEventListener("input",()=>{ const v=+$("inRhoMax").value; if(!$("inRhoAuto").checked&&v>=1) rhoFixed=v; });
 syncRhoAuto();            // a reload may bring the box back ticked
+/* the rows that apply: the colour ceiling belongs to the log density scale, the grain to an overlay */
+function syncFieldRows(){
+  $("rowCeil").style.display=$("inView").value==="countlog"?"contents":"none";
+  $("rowGrain").style.display=$("inOver").value!=="none"?"contents":"none";
+}
+for(const id of ["inView","inOver"]) $(id).addEventListener("change",syncFieldRows);
 segWire("segMode","mode",v=>{
   $("rowsParticles").style.display=v==="particles"?"contents":"none";
   $("rowsFields").style.display=v!=="particles"?"contents":"none";
   if(v==="density"){ $("inView").value="countlog"; $("inOver").value="none"; $("inSmooth").value="crisp"; densitySetFields=true; }
   else if(v==="fields"&&densitySetFields){ $("inView").value="dens"; $("inOver").value="flux"; $("inSmooth").value="soft"; densitySetFields=false; }
-  needTrailClear=true; updateLegends();
+  needTrailClear=true; syncFieldRows(); updateLegends();
 });
 segWire("segMotion","motion",()=>{ needTrailClear=true; });
 segWire("segPCol","pcol",()=>{ updateLegends(); });
@@ -2560,7 +2684,7 @@ function frame(now){
     const shownReplay=replay.on&&replay.slotK>=0;
     const m=shownReplay?replay.slotM:sim._m;
     const b=!$("inBand").checked?null:shownReplay?replay.slotBand:sim._b;   // "–" while band is off
-    $("stT").textContent=shownReplay?`${replay.slotK} (replay)`:sim.t;
+    $("stT").textContent=shownReplay?replay.slotK:sim.t;
     $("stN").textContent=sim.nuparts;
     if(m){ $("stOcc").textContent=(100*m.occFrac).toFixed(0)+"%";
       $("vPol").textContent=m.polar.toFixed(3);
@@ -2583,7 +2707,7 @@ $("numSens").addEventListener("input",e=>{
   P.sens=v; $("inSens").value=v;
 });
 $("numSens").addEventListener("change",e=>{ e.target.value=P.sens; });
-function updateSpeedLabel(){ const v=SPEEDS[+$("inSpeed").value]; $("lblSpeed").textContent=v===Infinity?"max":v+" /s"; }
+function updateSpeedLabel(){ const v=SPEEDS[+$("inSpeed").value]; $("lblSpeed").textContent=v===Infinity?"max":v+" steps/s"; }
 $("inSpeed").addEventListener("input",updateSpeedLabel);
 $("bPlay").addEventListener("click",()=>{
   if(replay.on) jumpTo(replay.k);
@@ -2634,16 +2758,16 @@ function historyCsv(){
 $("bCsv").addEventListener("click",()=>{
   if(!sim) return;
   const out=historyCsv(), name=`lgca-${sim.model}-${sim.W}x${sim.H}-d${sim.dens}-seed${sim.seed}-t${sim.t}.csv`;
-  const done=msg=>{ $("bCsv").textContent=msg; setTimeout(()=>$("bCsv").textContent="copy data (CSV)",1400); };
+  const done=msg=>{ $("bCsv").textContent=msg; setTimeout(()=>$("bCsv").textContent="Copy CSV",1400); };
   const saveFile=()=>{
     const a=document.createElement("a");
     a.download=name;
     a.href=URL.createObjectURL(new Blob([out],{type:"text/csv"}));
     a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    done("saved .csv");
+    done("Saved .csv");
   };
   if(navigator.clipboard&&navigator.clipboard.writeText)
-    navigator.clipboard.writeText(out).then(()=>done("copied!"),saveFile);
+    navigator.clipboard.writeText(out).then(()=>done("Copied"),saveFile);
   else saveFile();
 });
 document.addEventListener("keydown",e=>{
@@ -2686,7 +2810,7 @@ function loadSnaps(){
 }
 /* Store the recipes in the browser. False when the browser refuses (storage blocked,
    private browsing or full): the recipes then last for this page session only, and a
-   note under the list says so and points to export .json. */
+   note under the list says so and points to Export. */
 function persistSnaps(){
   let ok=true;
   try{ localStorage.setItem(SNAP_KEY,JSON.stringify(snaps)); }catch(e){ ok=false; }
@@ -2737,7 +2861,7 @@ function renderSnaps(){
   const list=$("snapList"); list.textContent="";
   if(!snaps.length){
     const d=document.createElement("div"); d.className="note";
-    d.textContent="nothing saved yet.";
+    d.textContent="Nothing saved yet.";
     list.appendChild(d); return;
   }
   for(const s of snaps){
@@ -2751,20 +2875,23 @@ function renderSnaps(){
     body.appendChild(pl);
     if(s.desc){ const de=document.createElement("div"); de.className="snapDesc"; de.textContent=s.desc; body.appendChild(de); }
     const row=document.createElement("div"); row.className="btnrow";
-    const bA=document.createElement("button"); bA.textContent="apply (reset)";
+    const bA=document.createElement("button"); bA.className="sm"; bA.textContent="Apply";
+    bA.title="Use these settings and restart from step 0.";
     bA.addEventListener("click",()=>{ applySnap(s); });
-    const bC=document.createElement("button"); bC.textContent="copy JSON";
+    const bC=document.createElement("button"); bC.className="sm"; bC.textContent="Copy JSON";
+    bC.title="Copy this setting as JSON, to share it or import it elsewhere.";
     bC.addEventListener("click",()=>{
       const txt=JSON.stringify(s);
-      const ok=()=>{ bC.textContent="copied!"; setTimeout(()=>bC.textContent="copy JSON",1200); };
+      const ok=()=>{ bC.textContent="Copied"; setTimeout(()=>bC.textContent="Copy JSON",1200); };
       if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok,()=>prompt("copy:",txt));
       else prompt("copy:",txt);
     });
-    const bD=document.createElement("button"); bD.textContent="delete";
+    const bD=document.createElement("button"); bD.className="sm"; bD.textContent="Delete";
+    bD.title="Delete this saved setting. Click twice to confirm.";
     bD.addEventListener("click",()=>{
       if(bD.dataset.armed){ snaps=snaps.filter(x=>x!==s); persistSnaps(); renderSnaps(); return; }
-      bD.dataset.armed="1"; bD.textContent="sure?";
-      setTimeout(()=>{ delete bD.dataset.armed; bD.textContent="delete"; },1800);
+      bD.dataset.armed="1"; bD.textContent="Sure?";
+      setTimeout(()=>{ delete bD.dataset.armed; bD.textContent="Delete"; },1800);
     });
     row.appendChild(bA); row.appendChild(bC); row.appendChild(bD);
     body.appendChild(row);
@@ -2784,8 +2911,8 @@ $("bSnapSave").addEventListener("click",()=>{
   s.when=todayStr();
   snaps.unshift(s); const stored=persistSnaps(); renderSnaps();
   $("snapName").value=""; $("snapDesc").value="";
-  $("bSnapSave").textContent=stored?"saved ✓":"saved for this session";
-  setTimeout(()=>$("bSnapSave").textContent="save current settings",1200);
+  $("bSnapSave").textContent=stored?"Saved ✓":"Saved for this session";
+  setTimeout(()=>$("bSnapSave").textContent="Save settings",1200);
 });
 $("bSnapExp").addEventListener("click",()=>{
   const a=document.createElement("a");
@@ -2800,13 +2927,13 @@ $("snapFile").addEventListener("change",e=>{
     let a=null; try{ a=JSON.parse(txt); }catch(err){}
     /* an exported list, or one recipe as "copy JSON" gives it */
     const list=Array.isArray(a)?a:(a&&typeof a==="object")?[a]:null;
-    if(!list){ alert("Not a settings .json (expected one recipe or a list of recipes)."); return; }
+    if(!list){ alert("Not a settings file: expected one saved setting or a list of them."); return; }
     let n=0;
     for(const s of list){ const recipe=validatedSettings(s); if(recipe){ snaps.push(recipe); n++; } }
     const stored=persistSnaps(); renderSnaps();
-    $("bSnapImp").textContent=stored?`imported ${n}`:`imported ${n} for this session`;
+    $("bSnapImp").textContent=stored?`Imported ${n}`:`Imported ${n} for this session`;
     if(n<list.length) alert(`Imported ${n} settings; skipped ${list.length-n} invalid entries.`);
-    setTimeout(()=>$("bSnapImp").textContent="import .json",1500);
+    setTimeout(()=>$("bSnapImp").textContent="Import",1500);
   });
   e.target.value="";
 });
@@ -2819,53 +2946,126 @@ $("notesCard").addEventListener("toggle",()=>{
   try{ localStorage.setItem("lgcaNotesOpen",$("notesCard").open?"1":"0"); }catch(e){}
 });
 
-/* ---------------- collapsible / reorderable cards ---------------- */
-const colEl=document.querySelector(".col");
+/* ---------------- collapsible / reorderable cards ----------------
+   The cards of the two control columns fold, and move by their handle within a column or
+   to the other one. */
+const cols=[document.querySelector(".col"),document.querySelector(".colSnaps")];
 const cardKey=d=>d.dataset.card;
+const allCards=()=>cols.flatMap(c=>[...c.children]);
 function saveCards(){
   try{ localStorage.setItem("lgcaCards", JSON.stringify({
-    order:[...colEl.children].map(cardKey),
-    open:Object.fromEntries([...colEl.children].map(d=>[cardKey(d),d.open])) })); }catch(e){}
+    cols:cols.map(c=>[...c.children].map(cardKey)),
+    open:Object.fromEntries(allCards().map(d=>[cardKey(d),d.open])) })); }catch(e){}
 }
-/* The stored order and open state of the cards. Only known card names and true/false
+/* The stored places and open state of the cards. Only known card names and true/false
    values are used; anything else in the preference is ignored, so a damaged entry can
-   never stop the Lab starting. */
+   never stop the Lab starting. An older preference ({order:[…]}, from when one column held
+   the cards) orders only the first column's own cards, so the chart keeps its place beside
+   the lattice. */
 function loadCards(){
   let s=null; try{ s=JSON.parse(localStorage.getItem("lgcaCards")); }catch(e){}
   if(!s||typeof s!=="object"||Array.isArray(s)) return;
-  const cards=new Map([...colEl.children].map(d=>[cardKey(d),d]));
-  if(Array.isArray(s.order))
-    for(const k of s.order){ const d=typeof k==="string"?cards.get(k):null; if(d) colEl.appendChild(d); }
+  const cards=new Map(allCards().map(d=>[cardKey(d),d]));
+  const place=(col,list,ownOnly)=>{
+    if(!Array.isArray(list)) return;
+    for(const k of list){
+      const d=typeof k==="string"?cards.get(k):null;
+      if(d&&(!ownOnly||d.parentNode===col)) col.appendChild(d);
+    }
+  };
+  if(Array.isArray(s.cols)) cols.forEach((col,q)=>place(col,s.cols[q],false));
+  else place(cols[0],s.order,true);
   if(s.open&&typeof s.open==="object"&&!Array.isArray(s.open))
     for(const [k,d] of cards)
       if(Object.prototype.hasOwnProperty.call(s.open,k)&&typeof s.open[k]==="boolean") d.open=s.open[k];
 }
 let dragSrc=null;
-colEl.addEventListener("click",e=>{ if(e.target.closest(".dragH")) e.preventDefault(); });
-colEl.addEventListener("dragstart",e=>{
-  const h=e.target.closest(".dragH");
-  if(!h){ e.preventDefault(); return; }
-  dragSrc=h.closest("details.card");
-  dragSrc.classList.add("dragging");
-  e.dataTransfer.effectAllowed="move";
-  e.dataTransfer.setData("text/plain",cardKey(dragSrc));
+for(const col of cols){
+  col.addEventListener("click",e=>{ if(e.target.closest(".dragH")) e.preventDefault(); });
+  col.addEventListener("dragstart",e=>{
+    const el=e.target.closest?e.target:e.target.parentNode;      // dragged text starts on its text node
+    const h=el&&el.closest(".dragH");
+    if(!h){ if(!(el&&el.closest(".dsnap"))) e.preventDefault(); return; }   // only a handle moves a card; a snapshot's picture can still be dragged out of the page
+    dragSrc=h.closest("details.card");
+    dragSrc.classList.add("dragging");
+    e.dataTransfer.effectAllowed="move";
+    e.dataTransfer.setData("text/plain",cardKey(dragSrc));
+  });
+  col.addEventListener("dragover",e=>{
+    if(!dragSrc) return;
+    e.preventDefault();
+    const t=e.target.closest("details.card");
+    if(t===dragSrc) return;
+    if(!t){                                                       // below the column's last card, or an emptied column
+      const last=col.children[col.children.length-1];
+      if(!last||(last!==dragSrc&&e.clientY>last.getBoundingClientRect().bottom)) col.appendChild(dragSrc);
+      return;
+    }
+    const r=t.getBoundingClientRect();
+    col.insertBefore(dragSrc, e.clientY<r.top+r.height/2 ? t : t.nextSibling);
+  });
+  col.addEventListener("drop",e=>{ e.preventDefault(); });
+  col.addEventListener("dragend",()=>{
+    if(dragSrc) dragSrc.classList.remove("dragging");
+    dragSrc=null; saveCards(); drawChart();
+  });
+  col.addEventListener("toggle",e=>{
+    if(e.target.matches("details.card")){ saveCards(); if(cardKey(e.target)==="chart") drawChart(); }
+  },true);
+}
+
+/* ---------------- control tooltips ----------------
+   A `title` is shown in #hint, in the page's own style, once the pointer has rested on its
+   element for 0.4 s. In a grid of controls, a control without a title of its own shows its
+   row label's. The title moves to data-tip at the first hover, so the browser's tooltip does
+   not show as well; a title the script sets later replaces it the same way. Pressing a
+   button or a key, the wheel, scrolling and leaving the element hide it, and it stays away
+   until the pointer reaches another element. */
+const hint=$("hint");
+let hintEl=null, hintT=null;
+function tipOf(el){
+  if(el.title){ el.dataset.tip=el.title; el.removeAttribute("title"); }
+  return el.dataset.tip||"";
+}
+/* [the element the tip is placed under, the element that holds its text] for the element
+   under the pointer, or null */
+function hintSource(start){
+  const el=start&&(start.closest?start:start.parentNode);
+  if(!el||!el.closest) return null;
+  const own=el.closest("[title],[data-tip]");
+  if(own) return [own,own];
+  const grid=el.closest(".ctl");
+  for(let n=el;grid&&n&&n!==grid;n=n.parentNode)                 // the row's label: at most two cells before this one
+    for(let p=n.previousElementSibling,q=0;p&&q<2;p=p.previousElementSibling,q++)
+      if(p.matches("label")&&(p.title||p.dataset.tip)) return [n,p];
+  return null;
+}
+function hintHide(left){
+  clearTimeout(hintT); hintT=null; hint.style.display="none";
+  if(left) hintEl=null;
+}
+function hintShow(anchor,text){
+  if(!text||!anchor.isConnected) return;
+  hint.textContent=text; hint.style.left="0px"; hint.style.top="0px"; hint.style.display="block";   /* measured with all the room, then placed */
+  const r=anchor.getBoundingClientRect(), w=hint.offsetWidth, h=hint.offsetHeight;
+  const below=r.bottom+6+h<=window.innerHeight||r.top-6-h<0;      // under its element, or above it where the window ends
+  hint.style.left=Math.max(6,Math.min(document.documentElement.clientWidth-w-6,r.left))+"px";
+  hint.style.top=(below?r.bottom+6:r.top-6-h)+"px";
+}
+document.addEventListener("mouseover",e=>{
+  const src=hintSource(e.target);
+  if(src&&src[0]===hintEl) return;                                // still on the same element
+  hintHide(true);
+  if(!src) return;
+  const [anchor,holder]=src;
+  hintEl=anchor;
+  hintT=setTimeout(()=>{ hintT=null; if(hintEl===anchor) hintShow(anchor,tipOf(holder)); },400);
+  for(let n=anchor;n&&n.removeAttribute;n=n.parentNode) tipOf(n);  // no browser tooltip meanwhile, from this element or one around it
 });
-colEl.addEventListener("dragover",e=>{
-  if(!dragSrc) return;
-  e.preventDefault();
-  const t=e.target.closest("details.card");
-  if(!t||t===dragSrc) return;
-  const r=t.getBoundingClientRect();
-  colEl.insertBefore(dragSrc, e.clientY<r.top+r.height/2 ? t : t.nextSibling);
-});
-colEl.addEventListener("drop",e=>{ e.preventDefault(); });
-colEl.addEventListener("dragend",()=>{
-  if(dragSrc) dragSrc.classList.remove("dragging");
-  dragSrc=null; saveCards(); drawChart();
-});
-colEl.addEventListener("toggle",e=>{
-  if(e.target.matches("details.card")){ saveCards(); if(cardKey(e.target)==="chart") drawChart(); }
-},true);
+document.addEventListener("mouseout",e=>{ if(!e.relatedTarget) hintHide(true); });   // the pointer left the page
+for(const ev of ["mousedown","keydown","wheel"]) document.addEventListener(ev,()=>hintHide(false),true);
+window.addEventListener("scroll",()=>hintHide(false),true);
+window.addEventListener("blur",()=>hintHide(true));
 
 /* Console (a developer path; the page has no engine control): labEngine() names the engine
    of the current run; labEngine("wasm") or labEngine("js") chooses the engine for this page

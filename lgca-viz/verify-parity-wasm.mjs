@@ -1567,7 +1567,7 @@ async function verifyPage(glue) {
       ["$(\"inRhoAuto\").checked=true; $(\"inRhoEvery\").value=1; syncRhoAuto();", "syncRhoAuto();"]]],
     ["the speed label follows a restored slider at start",
      {before:document => { document.getElementById("inSpeed").value = "6"; }},
-     async page => assert.equal(page.$("lblSpeed").textContent, "20 /s"),         // SPEEDS[6]
+     async page => assert.equal(page.$("lblSpeed").textContent, "20 steps/s"),         // SPEEDS[6]
      ["updateSpeedLabel();\nupdateAlpha();", "updateAlpha();"]],
     ["typed sensitivity ignores negative and non-numbers, keeps values above the slider", {},
      async page => {
@@ -1594,15 +1594,35 @@ async function verifyPage(glue) {
        page.$("presetRow").children.at(-1).click(); assert(!dens.hasAttribute("max"), "boson density has a maximum after a recipe");
      },
      ["else $(\"inDens\").removeAttribute(\"max\");            // boson density has no upper limit", "else $(\"inDens\").max=6;"]],
-    ["damaged card preferences are ignored",
-     {storage:{lgcaCards:JSON.stringify({order:["chart", "view\"]", 5, "nope"], open:{chart:false, view:"yes", model:true}})}},
+    // an older preference (one column of cards): it orders the first column's own cards and
+    // leaves the chart in the second column
+    ["damaged card preferences are ignored, and an older one keeps the chart beside the lattice",
+     {storage:{lgcaCards:JSON.stringify({order:["chart", "transport", "model\"]", 5, "nope"], open:{chart:false, view:"yes", model:true}})}},
      async page => {
-       const col = page.document.querySelector(".col");
-       assert.deepEqual(col.children.map(c => c.dataset.card), ["transport", "model", "view", "chart"]);
-       assert(!col.children[3].open && col.children[2].open, "open states from a damaged preference");
+       const [first, second] = [".col", ".colSnaps"].map(c => page.document.querySelector(c));
+       assert.deepEqual(first.children.map(c => c.dataset.card), ["model", "view", "transport"]);
+       assert.deepEqual(second.children.map(c => c.dataset.card), ["chart", "snapshots", "settings"]);
+       assert(!second.children[0].open && first.children[1].open, "open states from a damaged preference");
        await page.settle(() => page.lab.sim.engine !== "", "the init reply");
      },
-     ["const d=typeof k===\"string\"?cards.get(k):null;", "const d=colEl.querySelector(`details[data-card=\"${k}\"]`);"]],
+     [["const d=typeof k===\"string\"?cards.get(k):null;", "const d=col.querySelector(`details[data-card=\"${k}\"]`);"],
+      ["else place(cols[0],s.order,true);", "else place(cols[0],s.order,false);"]]],
+    ["cards return to the column and place they were left in",
+     {storage:{lgcaCards:JSON.stringify({cols:[["view", "chart", "nope"], ["transport", 7, "snapshots"]], open:{settings:false}})}},
+     async page => {
+       const [first, second] = [".col", ".colSnaps"].map(c => page.document.querySelector(c));
+       assert.deepEqual(first.children.map(c => c.dataset.card), ["model", "view", "chart"]);
+       assert.deepEqual(second.children.map(c => c.dataset.card), ["settings", "transport", "snapshots"]);
+       assert(!second.children[0].open && first.children[2].open, "open states of the stored cards");
+       await page.settle(() => page.lab.sim.engine !== "", "the init reply");
+       // folding a card stores both columns as they are
+       second.children[1].open = false; second.children[1].dispatch("toggle");
+       assert.deepEqual(JSON.parse(page.storage.getItem("lgcaCards")),
+         {cols:[["model", "view", "chart"], ["settings", "transport", "snapshots"]],
+          open:{model:true, view:true, chart:true, settings:false, transport:false, snapshots:true}});
+     },
+     [["if(Array.isArray(s.cols)) cols.forEach((col,q)=>place(col,s.cols[q],false));", "if(Array.isArray(s.cols)) place(cols[0],s.cols[0],false);"],
+      ["cols:cols.map(c=>[...c.children].map(cardKey)),", "order:[...cols[0].children].map(cardKey),"]]],
     ["a preference that is not an object is ignored", {storage:{lgcaCards:'{"order":[],"open":true}'}},
      async page => { await page.settle(() => page.lab.sim.engine !== "", "the init reply"); },
      ["if(s.open&&typeof s.open===\"object\"&&!Array.isArray(s.open))\n    for(const [k,d] of cards)\n      if(Object.prototype.hasOwnProperty.call(s.open,k)&&typeof s.open[k]===\"boolean\") d.open=s.open[k];",
@@ -1610,7 +1630,7 @@ async function verifyPage(glue) {
     ["a recipe saved where storage refuses it says so", {refuse:true},
      async page => {
        page.$("bSnapSave").click();
-       assert.equal(page.$("bSnapSave").textContent, "saved for this session");
+       assert.equal(page.$("bSnapSave").textContent, "Saved for this session");
        assert.equal(page.$("snapStore").style.display, "", "the session-only note is hidden");
        assert.equal(page.lab.snaps.length, 1);
      },
@@ -1618,7 +1638,7 @@ async function verifyPage(glue) {
     ["a recipe saved where storage works says so", {},
      async page => {
        page.$("bSnapSave").click();
-       assert.equal(page.$("bSnapSave").textContent, "saved ✓");
+       assert.equal(page.$("bSnapSave").textContent, "Saved ✓");
        assert.equal(page.$("snapStore").style.display, "none");
        assert.equal(JSON.parse(page.storage.getItem("lgcaSettingsSnapshots")).length, 1);
      }, null],
@@ -1630,7 +1650,7 @@ async function verifyPage(glue) {
        page.$("snapFile").dispatch("change");
        await sleep(5);
        assert.equal(page.lab.snaps.length, 1); assert.equal(page.lab.snaps[0].name, "shared");
-       assert.equal(page.$("bSnapImp").textContent, "imported 1");
+       assert.equal(page.$("bSnapImp").textContent, "Imported 1");
        assert.equal(page.alerts.length, 0, page.alerts.join(" "));
      },
      ["const list=Array.isArray(a)?a:(a&&typeof a===\"object\")?[a]:null;", "const list=Array.isArray(a)?a:null;"]],
@@ -1804,14 +1824,14 @@ async function verifyPage(glue) {
        lab.sim.occ.set([1, 1, 1, 1, 1, 1], site(0, 0));
        cvs.dispatch("mousemove", at);
        const tip = page.$("siteTip");
-       assert(tip.innerHTML.startsWith("site (0, 0) — <b>6</b>"), tip.innerHTML);
+       assert(tip.innerHTML.startsWith("site (0, 0) · <b>6</b>"), tip.innerHTML);
        assert(tip.innerHTML.includes("axis <b>–</b>"), `an isotropic site shows an axis: ${tip.innerHTML}`);
        lab.sim.occ.set([9, 0, 0, 0, 0, 0], site(0, 0));
        const rc = page.rose.getContext("2d"); rc.calls = [];
        cvs.dispatch("mousemove", at);
        assert(rc.calls.some(c => c[0] === "=strokeStyle" && c[1] === CSS_VARS["--text-primary"]), "net motion not in the text colour");
        rc.calls = null;
-       assert(tip.innerHTML.startsWith("site (0, 0) — <b>9</b>"), tip.innerHTML);
+       assert(tip.innerHTML.startsWith("site (0, 0) · <b>9</b>"), tip.innerHTML);
        lab.queueSteps(1);                                            // a new frame arrives; the pointer rests
        await page.settle(() => page.idle() && lab.sim.frameT === lab.sim.t, "the new frame");
        page.tick();
@@ -1996,7 +2016,7 @@ async function verifyPage(glue) {
        assert.equal(page.lab.sim.t, page.lab.sim.range[0], "the rewind did not reach the oldest tick");
        assert.equal(page.$("lblBuf").textContent, "at history limit");
      },
-     ["if(bufFlashT===null) $(\"lblBuf\").textContent=(b-a)+\" ticks\";", "$(\"lblBuf\").textContent=(b-a)+\" ticks\";"]],
+     ["if(bufFlashT===null) $(\"lblBuf\").textContent=(b-a)+\" steps\";", "$(\"lblBuf\").textContent=(b-a)+\" steps\";"]],
     ["a failure in a run already replaced by Reset is not reported against the new run",
      {inject:"{ const step = WasmSim.prototype.step; WasmSim.prototype.step = function (s) { if (this.initialSeed === 999) throw new Error(\"engine failure on purpose\"); step.call(this, s); }; }"},
      async page => {
@@ -2094,7 +2114,7 @@ async function verifyPage(glue) {
        assert.equal(page.lab.P.alpha, 1.25);
        box.value = "3"; box.dispatch("input");
        assert.equal(page.lab.P.alpha, 1.25, "an α above 2 applied while typing");
-       assert(page.$("alphaNote").textContent.startsWith("α = 1.25 · field"), page.$("alphaNote").textContent);
+       assert(page.$("alphaNote").textContent.startsWith("field / Mᵅ with α = 1.25"), page.$("alphaNote").textContent);
      },
      ["if(a>=0&&a<=2){ P.alpha=a; $(\"inAlpha\").value=a; updateAlpha(); }", ""]],
     ["snapshot files are named by run and record the α in effect", {},

@@ -1,4 +1,4 @@
-"""Task 4 Step 1: Empirical island-shape, anisotropy, asymmetry, and profile-method comparison
+"""Empirical island-shape, anisotropy, asymmetry, and profile-method comparison
 across all macroscopic regimes in runs/islands-night-2026-10-13/out/.
 
 Physical hex coordinates matching channel velocities c_k:

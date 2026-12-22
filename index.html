@@ -9,59 +9,113 @@
 :root {
   color-scheme: light dark;
   --bg: #f4f6f8; --surface: #ffffff; --surface-2: #e9edf1;
-  --ink: #15202a; --ink-2: #46535f; --muted: #6e7b87;
-  --line: #dde2e7; --accent: #2a78d6; --accent-2: #03a0ac;
+  --ink: #15202a; --ink-2: #46535f; --muted: #76828c; --line: #dde2e7;
+  --accent: #2a78d6; --focus: #2a78d6; --link: #175fa8;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 6px;
   --shadow: 0 1px 2px rgba(21, 32, 42, 0.06), 0 0 0 1px rgba(21, 32, 42, 0.06);
-  --radius: 8px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #121518; --surface: #1b1f24; --surface-2: #262c33;
-    --ink: #eef1f4; --ink-2: #c3cad1; --muted: #8e98a2;
-    --line: #2b3239; --accent: #4c96ee; --accent-2: #33c2cf;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --ink: #eef1f4; --ink-2: #c3cad1; --muted: #8e98a2; --line: #2b3239;
+    --accent: #3987e5; --focus: #6fa8ef; --link: #8fc8fe;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
-  font-family: var(--font); font-size: 15px; line-height: 1.5;
+  font: 15px/1.5 var(--font-body); -webkit-text-size-adjust: 100%;
 }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 44px; }
-header { border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 22px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
-h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
-.sub { color: var(--ink-2); margin: 4px 0 0; font-size: 15px; max-width: 72ch; }
-.meta { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
-h2 { font-size: 17px; margin: 26px 0 10px; letter-spacing: -0.01em; }
-.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 14px; }
-.card {
-  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
-  padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
-  text-decoration: none; color: inherit; transition: transform 120ms ease, box-shadow 120ms ease;
+.wrap { max-width: 1180px; margin: auto; padding: 26px clamp(16px, 3vw, 36px) 36px; }
+h1, h2, h3, h4, p, ol, ul { margin: 0; }
+h1, h3, h4 { line-height: 1.3; letter-spacing: -0.012em; }
+h1 { font-size: 30px; letter-spacing: -0.035em; }
+h2 {
+  margin: 26px 0 10px; color: var(--ink-2); font-size: 12px;
+  font-weight: 650; letter-spacing: .075em; text-transform: uppercase;
 }
-.card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(21, 32, 42, 0.12), 0 0 0 1px var(--accent); }
-.card .tag {
-  align-self: flex-start; font-size: 11px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.06em; padding: 2px 8px; border-radius: 999px;
-  background: var(--surface-2); color: var(--accent);
+h3 { font-size: 20px; }
+h4 { font-size: 15.5px; font-weight: 650; }
+p { color: var(--ink-2); margin-top: 5px; }
+sup { line-height: 0; }
+a { color: var(--link); text-decoration: none; text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+header, .study-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 6px 20px;
 }
-.card h3 { margin: 2px 0 0; font-size: 17px; color: var(--ink); }
-.card p { margin: 0; color: var(--ink-2); font-size: 14px; flex: 1; }
-.card .go { font-size: 13.5px; font-weight: 600; color: var(--accent); margin-top: 4px; }
-.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-.fig {
-  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
-  overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column;
+header { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+header p { max-width: 78ch; }
+nav, .resources, footer {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; font-size: 14px; font-weight: 550;
 }
-.fig:hover { box-shadow: 0 4px 14px rgba(21, 32, 42, 0.12), 0 0 0 1px var(--accent); }
-.fig img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; background: #fff; display: block; border-bottom: 1px solid var(--line); }
-.fig .cap { padding: 10px 12px; font-size: 13.5px; }
-.fig .cap strong { display: block; color: var(--ink); margin-bottom: 2px; }
-.fig .cap span { color: var(--ink-2); font-size: 12.5px; }
-.links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: 14px; }
-a { color: var(--accent); }
-footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+nav { flex-shrink: 0; }
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tool, article { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
+.tool { display: block; padding: 16px 18px 18px; color: var(--ink); }
+.tool:hover, .tool:focus-visible { box-shadow: 0 0 0 1px var(--accent), var(--shadow); text-decoration: none; }
+.tool:hover h3, .tool:focus-visible h3 { color: var(--link); }
+.tag {
+  display: flex; justify-content: space-between; align-items: center;
+  color: var(--link); font-size: 12px; font-weight: 650; letter-spacing: .025em;
+}
+.tag span { font-size: 17px; line-height: 1; }
+.tool h3 { margin-top: 7px; font-size: 18px; }
+.tool p, article p { font-size: 14px; }
+article { padding: 19px 22px; }
+article + article { margin-top: 14px; }
+time { color: var(--ink-2); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.findings { display: inline-block; margin-top: 10px; font-weight: 650; }
+.results { list-style: none; counter-reset: result; padding: 0; margin-top: 14px; }
+.results li {
+  counter-increment: result;
+  display: grid; grid-template-columns: 2.5ch minmax(0, 1fr) 260px; align-items: baseline;
+  gap: 6px 14px; border-top: 1px solid var(--line); padding: 15px 0;
+}
+.results li:last-child { padding-bottom: 0; }
+.results li::before {
+  content: counter(result, decimal-leading-zero); color: var(--ink-2);
+  font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.results p { margin-top: 4px; }
+.results .resources { justify-content: flex-end; }
+article > .resources { margin-top: 12px; }
+.earlier { list-style: none; padding: 0; font-size: 14px; }
+.earlier li { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
+.earlier li + li { margin-top: 7px; }
+.earlier li > :first-child { font-weight: 600; }
+footer {
+  margin-top: 25px; border-top: 1px solid var(--line); padding-top: 15px;
+  font-size: 13px; font-weight: 500;
+}
+footer a { color: var(--ink-2); }
+@media (min-width: 960px) {
+  :is(nav, .resources, footer) a + a { position: relative; }
+  :is(nav, .resources, footer) a + a::before {
+    content: "·"; position: absolute; left: -12px; color: var(--muted); pointer-events: none;
+  }
+}
+@media (max-width: 959px) {
+  header { flex-wrap: wrap; gap: 10px; }
+  .tools { gap: 10px; }
+  .tool { padding: 14px; }
+  .tool h3 { font-size: 17px; }
+  .results li { grid-template-columns: 2.5ch minmax(0, 1fr); }
+  .results .resources { grid-column: 2; justify-content: flex-start; }
+}
+@media (max-width: 779px) {
+  .wrap { padding-block: 18px 26px; }
+  .tools { grid-template-columns: minmax(0, 1fr); }
+  .tool, article { padding: 15px; }
+  h2 { margin-top: 22px; }
+  h3 { font-size: 18px; }
+  .tool h3 { margin-top: 4px; }
+  .study-head { gap: 6px 12px; }
+  .results li { column-gap: 9px; }
+  nav, .resources, footer { gap: 8px 16px; }
+}
 </style>
 </head>
 <body>
@@ -69,63 +123,127 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line);
   <header>
     <div>
       <h1>LGCA</h1>
-      <p class="sub">Hexagonal lattice-gas cellular automaton for studying polar and nematic alignment, phase separation, and cluster morphology — running in the browser with no installation.</p>
+      <p>Hexagonal lattice-gas cellular automaton for studying collective alignment, phase separation, and cluster morphology. The C++ simulation runs directly in the browser.</p>
     </div>
-    <span class="meta">polar bosons · β = 6 · ρ = 2.4 · periodic hex lattice</span>
+    <nav aria-label="Project">
+      <a href="https://github.com/nacapule/LGCA/blob/main/docs/PHYSICS.md">Model &amp; observables</a>
+      <a href="https://github.com/nacapule/LGCA">GitHub</a>
+    </nav>
   </header>
 
-  <h2>Interactive Tools</h2>
-  <div class="tools">
-    <a class="card" href="lgca-viz/lgca-lab.html">
-      <span class="tag">Simulator</span>
-      <h3>LGCA Lab</h3>
-      <p>Run the C++ simulation directly in the browser. Vary α, β, density, alignment rule, and interaction range R = 0–9, step through replay history, inspect sites, and export CSV/PNG data.</p>
-      <span class="go">Open LGCA Lab →</span>
-    </a>
-    <a class="card" href="results/lattice-analysis-2026-12-22/edificios-viewer.html">
-      <span class="tag">3D Viewer · New</span>
-      <h3>3D Edificios &amp; Island Profiles</h3>
-      <p>Inspect 3D hexagonal occupancy skylines (linear and log height) with synchronized parallel/perpendicular peak cuts and radial ring-spread profiles across 12 curated regimes, or drop any local state-t*.bin.gz file.</p>
-      <span class="go">Open 3D Viewer →</span>
-    </a>
-    <a class="card" href="results/islands-2026-11-17/island-study.html">
-      <span class="tag">Dashboard</span>
-      <h3>Island Study Dashboard</h3>
-      <p>Explore island density and spatial entropy (ln A − S) over time up to 2.56M steps and across lattice sizes L = 60–720 for 15 values of α.</p>
-      <span class="go">Open Island Dashboard →</span>
-    </a>
-  </div>
+  <main>
+    <section>
+      <h2>Interactive tools</h2>
+      <div class="tools">
+        <a class="tool" href="lgca-viz/lgca-lab.html">
+          <span class="tag">Simulator <span aria-hidden="true">→</span></span>
+          <h3>LGCA Lab</h3>
+          <p>Run live browser simulations. Vary α, β, density, alignment rules, and interaction range (R = 0–9), replay steps, inspect sites, and export data.</p>
+        </a>
+        <a class="tool" href="results/lattice-analysis-2026-12-22/lattice-occupancy-viewer.html">
+          <span class="tag">3D Viewer <span aria-hidden="true">→</span></span>
+          <h3>Lattice Occupancy Viewer</h3>
+          <p>Inspect 3D hexagonal site occupancies with linear or log height, synchronized ‖/⊥ cuts, and radial profiles across 12 representative states.</p>
+        </a>
+        <a class="tool" href="results/islands-2026-11-17/island-study.html">
+          <span class="tag">Dashboard <span aria-hidden="true">→</span></span>
+          <h3>Island Study Dashboard</h3>
+          <p>Compare island density and spatial entropy (ln A − S) across 15 values of α, lattice sizes L = 60–720, and times up to 2.56M steps.</p>
+        </a>
+      </div>
+    </section>
 
-  <h2>Lattice Analysis Figures (Dec 2026)</h2>
-  <div class="figs">
-    <a class="fig" href="results/lattice-analysis-2026-12-22/figures/fig1_global_order_PQ.png">
-      <img src="results/lattice-analysis-2026-12-22/figures/fig1_global_order_PQ.png" alt="Global polar order P and nematic order Q across alpha and L" loading="lazy">
-      <div class="cap"><strong>1. Global Polar P &amp; Nematic Q</strong><span>Four macroscopic regimes and the α = 1, L = 90 channel-snap dissolution.</span></div>
-    </a>
-    <a class="fig" href="results/lattice-analysis-2026-12-22/figures/fig2_occupancy_detachment.png">
-      <img src="results/lattice-analysis-2026-12-22/figures/fig2_occupancy_detachment.png" alt="Site occupancy P(n,t) versus Binomial and Poisson baselines" loading="lazy">
-      <div class="cap"><strong>2. Site Occupancy P(n, t)</strong><span>Frozen condensates, bimodal escape (α = 0.78–0.88), broad clouds, and Poisson dissolution.</span></div>
-    </a>
-    <a class="fig" href="results/lattice-analysis-2026-12-22/figures/fig3_targeted_gnf.png">
-      <img src="results/lattice-analysis-2026-12-22/figures/fig3_targeted_gnf.png" alt="Number fluctuations and 2D structure factor in homogeneous polar flocks" loading="lazy">
-      <div class="cap"><strong>3. Number Fluctuations &amp; S(q)</strong><span>Normal scaling (a ≈ 0.51–0.52) in single-channel flocks; pre-instability rise as α → 0.85.</span></div>
-    </a>
-    <a class="fig" href="results/lattice-analysis-2026-12-22/figures/fig4_island_morphology_profiles.png">
-      <img src="results/lattice-analysis-2026-12-22/figures/fig4_island_morphology_profiles.png" alt="2D hex island shapes compared with 1D cuts, mirrored radial, and radial spread profiles" loading="lazy">
-      <div class="cap"><strong>4. Island Shapes &amp; Profiles</strong><span>Comet wakes, chevron clouds, and why ‖/⊥ cuts + radial spread beat mirrored half-rings.</span></div>
-    </a>
-  </div>
+    <section>
+      <h2>Research</h2>
+      <article>
+        <div class="study-head">
+          <h3>Lattice structure and collective order</h3>
+          <time datetime="2026-12">Dec 2026</time>
+        </div>
+        <p>481 fixed-density runs + 10 extensions · polar bosons, β = 6, ρ = 2.4, R = 1. Alignment is normalized by M<sup>α</sup> (α = 0 sums neighbour directions and α = 1 averages per particle).</p>
+        <a class="findings" href="https://github.com/nacapule/LGCA/blob/main/results/lattice-analysis-2026-12-22/FINDINGS.md">Read full findings →</a>
+        <ol class="results" role="list">
+          <li>
+            <div>
+              <h4>Global polar (P) and nematic (Q) order</h4>
+              <p>P and Q reveal four macroscopic regimes that local alignment hides. At α = 1 and L = 90, a channel snap turns clustered clouds into a uniform flock.</p>
+            </div>
+            <div class="resources">
+              <a href="results/lattice-analysis-2026-12-22/figures/fig1_global_order_PQ.png" aria-label="Figure 1, global polar and nematic order">Figure</a>
+              <a href="results/lattice-analysis-2026-12-22/global_order_late_summary.csv" aria-label="CSV of late global order">CSV</a>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h4>Site occupancy P(n, t) and island mass P(m, t)</h4>
+              <p>Comparing measured occupancy with Binomial and Poisson baselines distinguishes frozen condensates, actively escaping bimodal peaks (α = 0.78–0.88), stationary clouds, and dissolution toward Poisson occupancy.</p>
+            </div>
+            <div class="resources">
+              <a href="results/lattice-analysis-2026-12-22/figures/fig2_occupancy_detachment.png" aria-label="Figure 2, site occupancy and island mass">Figure</a>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h4>Number fluctuations and structure factor S(q)</h4>
+              <p>Screened homogeneous single-channel flocks show near-normal scaling (a ≈ 0.52–0.53 over ℓ ≥ 2, flat S(q)), consistent with discrete C₆ symmetry. Correlations rise as α approaches the clustering boundary.</p>
+            </div>
+            <div class="resources">
+              <a href="results/lattice-analysis-2026-12-22/figures/fig3_targeted_gnf.png" aria-label="Figure 3, number fluctuations and structure factor">Figure</a>
+              <a href="results/lattice-analysis-2026-12-22/gnf_results.json" aria-label="JSON of number fluctuations and structure factor">JSON</a>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h4>Island shapes and density profiles</h4>
+              <p>Hexagonal Voronoi analysis of 267 runs reveals comet wakes behind leading peaks and chevron clouds. Orthogonal ‖/⊥ cuts and radial spread bands preserve detail that mirrored half-rings average away.</p>
+            </div>
+            <div class="resources">
+              <a href="results/lattice-analysis-2026-12-22/figures/fig4_island_morphology_profiles.png" aria-label="Figure 4, island shapes and density profiles">Figure</a>
+              <a href="results/lattice-analysis-2026-12-22/lattice-occupancy-viewer.html">Open viewer</a>
+              <a href="results/lattice-analysis-2026-12-22/island_morphology_summary.csv" aria-label="CSV of island morphology">CSV</a>
+              <a href="results/lattice-analysis-2026-12-22/profile_method_comparison.json" aria-label="JSON comparing profile methods">JSON</a>
+            </div>
+          </li>
+        </ol>
+      </article>
 
-  <div class="links">
-    <a href="results/lattice-analysis-2026-12-22/global_order_late_summary.csv">Global order CSV</a>
-    <a href="results/lattice-analysis-2026-12-22/gnf_results.json">GNF &amp; S(q) JSON</a>
-    <a href="results/lattice-analysis-2026-12-22/island_morphology_summary.csv">Island morphology CSV</a>
-    <a href="results/islands-2026-10-06/island-study.html">October island dashboard</a>
-    <a href="https://github.com/nacapule/LGCA">GitHub repository &amp; documentation</a>
-  </div>
+      <article>
+        <div class="study-head">
+          <h3>Island density and spatial entropy</h3>
+          <time datetime="2026-11">Nov 2026</time>
+        </div>
+        <p>At fixed density, the study tracks how island density and spatial entropy scale with lattice size (L = 60–720) for up to 2.56M steps.</p>
+        <div class="resources">
+          <a href="results/islands-2026-11-17/island-study.html">Open dashboard</a>
+          <a href="results/islands-2026-11-17/island-density-vs-time.csv">Density vs. time (CSV)</a>
+          <a href="results/islands-2026-11-17/late-island-density.csv">Late densities (CSV)</a>
+          <a href="results/islands-2026-11-17/entropy-page.json">Entropy (JSON)</a>
+        </div>
+      </article>
+    </section>
+
+    <section>
+      <h2>Earlier studies</h2>
+      <ul class="earlier" role="list">
+        <li>
+          <a href="results/islands-2026-10-06/island-study.html">October island dashboard</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/nacapule/LGCA/tree/main/results/islands-2026-10-06" aria-label="October island study data">data</a>
+        </li>
+        <li>
+          <span>September density × α sweep</span>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/nacapule/LGCA/tree/main/results/density-alpha-sweep-2026-09-30">figures &amp; CSV data</a>
+        </li>
+      </ul>
+    </section>
+  </main>
 
   <footer>
-    <span>Source &amp; docs: <a href="https://github.com/nacapule/LGCA/blob/main/docs/PHYSICS.md">Model &amp; observables</a> · <a href="https://github.com/nacapule/LGCA/blob/main/native/README.md">C++ tools</a> · <a href="https://github.com/tailswalker/LGCA">Original LGCA repository</a></span>
+    <a href="https://github.com/nacapule/LGCA/blob/main/docs/PHYSICS.md">Model &amp; observables</a>
+    <a href="https://github.com/nacapule/LGCA/blob/main/native/README.md">C++ tools</a>
+    <a href="https://github.com/nacapule/LGCA/blob/main/lgca/lgca_clean-1.cpp">Reference C++</a>
+    <a href="https://github.com/tailswalker/LGCA">Original repository (tailswalker/LGCA)</a>
   </footer>
 </div>
 </body>

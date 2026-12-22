@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>LGCA Edificios &amp; Island Profiles</title>
+<title>LGCA — Lattice Occupancy Viewer</title>
 <style>
 :root {
   color-scheme: light; --par: #c74433; --perp: #2e65cc; --ring: #007f89; --highlight: #b96206;
@@ -65,10 +65,11 @@ h2 { font-size:15.5px; line-height:1.25; }
 .blk { gap:5px; }
 .lab { font-size:11.5px; letter-spacing:.055em; text-transform:uppercase; color:var(--ink-2); }
 select { min-width:0; text-overflow:ellipsis; padding:4px 5px; }
-.choose { flex:1.6 1 208px; }
-.choose select,.peaks select { flex:1; width:0; }
-.peaks { flex:1 1 174px; }
+.choose { flex:1 1 200px; }
+.choose select,.peaks select { width:100%; }
+.peaks { flex:0 0 192px; }
 .step { font-size:21px; line-height:1; min-width:26px; }
+#stateCount { min-width:6ch; color:var(--ink-2); font-size:12px; white-space:nowrap; text-align:center; }
 #radiusBox { font-size:12.5px; color:var(--ink-2); gap:4px; }
 input[type=range] { width:76px; margin:0; accent-color:var(--accent); cursor:pointer; }
 output { min-width:2ch; }
@@ -82,7 +83,7 @@ output { min-width:2ch; }
 .card { display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow); padding:8px 10px 6px; }
 .head { justify-content:space-between; gap:4px 8px; margin-bottom:4px; }
 .card .seg button,.card button.small { min-height:26px; padding:4px 8px; font-size:12.5px; }
-.scene { position:relative; height:clamp(480px,calc(100vh - 205px),780px); flex:1 0 auto; min-width:0; overflow:hidden; isolation:isolate; }
+.scene { position:relative; height:clamp(440px,calc(100vh - 245px),780px); flex:1 0 auto; min-width:0; overflow:hidden; isolation:isolate; }
 canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 #interaction { position:absolute; inset:0; touch-action:none; cursor:grab; outline-offset:-2px; }
 #interaction:active { cursor:grabbing; }
@@ -94,6 +95,7 @@ canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:non
 #threshold { position:absolute; bottom:6px; right:4px; max-width:95%; font-size:12px; background:var(--surface); color:var(--ink-2); padding:4px 9px; border-radius:12px; box-shadow:var(--shadow); }
 .summary,.caption,.hint,.inspect,.legend { font-size:12.5px; }
 .summary { gap:2px 10px; min-height:20px; }
+#observation { padding:1px 0 2px; }
 .summary b,.inspect b,.caption b,.body b { color:var(--ink); }
 .inspect { min-height:35px; border-top:1px solid var(--line); padding:5px 0 0; gap:4px 8px; }
 .inspect .actions { margin-left:auto; }
@@ -145,10 +147,28 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
 .banner { margin-bottom:10px; padding:7px 12px; border-radius:var(--radius); background:var(--surface); border-left:4px solid var(--par); display:flex; justify-content:space-between; align-items:center; gap:10px; }
 #status { position:fixed; inset:auto 12px 12px auto; z-index:45; padding:6px 10px; background:var(--ink); color:var(--surface); border-radius:6px; }
 #status:empty { display:none; }
-@media (max-width:1280px) {
+@media (min-width:1200px) {
+ .bar { align-items:flex-end; }
+ .bar > .blk { display:grid; row-gap:3px; }
+ .bar .lab { grid-column:1 / -1; }
+ .choose { grid-template-columns:minmax(0,1fr) auto auto auto; }
+ .peaks { grid-template-columns:minmax(0,1fr); }
+ .scale-group { border-left:1px solid var(--line); padding-left:12px; }
+ #radiusBox { grid-template-columns:auto auto; grid-template-rows:auto 32px; }
+ #help { margin-bottom:3px; }
+}
+@media (max-width:1320px) {
  .bar { gap:5px 8px; } .bar .seg button { padding-inline:6px; }
- .bar .lab { font-size:11px; } .choose { flex-basis:196px; } .peaks { flex-basis:156px; }
+ .bar .lab { font-size:11px; }
  input[type=range] { width:62px; } .legend { gap:3px 8px; }
+}
+@media (max-width:1199px) {
+ .choose { flex:2 1 55%; }
+ .peaks { flex:1 1 35%; }
+ .bar select { flex:1; width:0; }
+}
+@media (min-width:701px) and (max-width:1199px) {
+ .choose:has(+ #return:not([hidden])) { flex-basis:calc(55% - 150px); }
 }
 @media (max-width:1119px) {
  .workspace { grid-template-columns:1fr; }
@@ -156,7 +176,6 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
  .profiles .card { min-height:360px; }
  .scene { height:clamp(420px,58vh,650px); }
  .settings { margin-left:0; } .top .actions { margin-left:auto; }
- .choose,.peaks { flex-basis:36%; }
 }
 @media (max-width:800px) {
  .profiles { grid-template-columns:1fr; }
@@ -165,8 +184,11 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
  .scene { height:clamp(355px,58vh,510px); }
  .profiles .card { min-height:345px; }
 }
-@media (max-width:590px) {
+@media (max-width:700px) {
  .choose,.peaks { flex-basis:100%; }
+ .bar { position:static; }
+}
+@media (max-width:590px) {
  .top { gap:5px 8px; } .top .actions { margin-left:0; }
  .settings { font-size:12px; }
  .bar { justify-content:space-between; gap:5px; }
@@ -186,8 +208,8 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
 </head>
 <body>
 <header class="top">
-  <h1>LGCA Edificios &amp; Island Profiles</h1>
-  <span class="line">Compare the shape of a peak with its wake and the spread around it.</span>
+  <h1>Lattice Occupancy Viewer</h1>
+  <span class="line">Column height shows particles per site. Compare the peak with its surroundings.</span>
   <span class="settings" id="settings">polar bosons · β = 6 · ρ = 2.4 · R = 1 · hex torus</span>
   <div class="actions">
     <button id="theme" aria-label="Switch theme"></button>
@@ -199,30 +221,31 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
   <div class="bar" role="group" aria-label="Viewer controls">
     <div class="blk choose">
       <label for="state" class="lab">State</label>
-      <button class="step" id="prev" aria-label="Previous state" title="Previous state (←)">‹</button>
       <select id="state"></select>
+      <button class="step" id="prev" aria-label="Previous state" title="Previous state (←)">‹</button>
+      <span id="stateCount" aria-live="polite" title="12 saved states ordered by α. Use ← and → to step."></span>
       <button class="step" id="next" aria-label="Next state" title="Next state (→)">›</button>
     </div>
     <button id="return" hidden>Back to curated states</button>
-    <div class="blk peaks"><label for="peak" class="lab">Peak</label><select id="peak"></select></div>
-    <div class="blk"><span class="lab">Scale</span><div id="scale" class="seg" role="group" aria-label="Scale for heights and both profiles"></div></div>
-    <div class="blk"><span class="lab">Scope</span><div id="scope" class="seg" role="group" aria-label="Lattice scope"></div>
-      <label id="radiusBox" class="blk">R <input type="range" id="radius" min="6" max="45" aria-label="Peak window radius in sites"><output id="radiusValue" for="radius"></output></label>
-    </div>
-    <div class="blk"><span class="lab">Color</span><div id="color" class="seg" role="group" aria-label="Prism color"></div></div>
+    <div class="blk peaks"><label for="peak" class="lab">Island</label><select id="peak"></select></div>
+    <div class="blk scale-group"><span class="lab">Scale</span><div id="scale" class="seg" role="group" aria-label="Scale for heights and both profiles"></div></div>
+    <div class="blk"><span class="lab">Scope</span><div id="scope" class="seg" role="group" aria-label="Lattice scope"></div></div>
+    <label id="radiusBox" class="blk"><span class="lab">Radius</span><input type="range" id="radius" min="6" max="45" aria-label="Peak window radius in sites"><output id="radiusValue" for="radius"></output></label>
+    <div class="blk"><span class="lab">Color</span><div id="color" class="seg" role="group" aria-label="Site color"></div></div>
     <button id="help" aria-expanded="false" aria-controls="popover" aria-label="Help and shortcuts">?</button>
   </div>
   <div class="banner" id="error" hidden><span role="alert" id="errorText"></span><button id="dismiss">Dismiss</button></div>
   <div class="workspace">
     <section class="card">
-      <div class="head"><h2>3D Edificios</h2><div class="blk">
+      <div class="head"><h2>3D Site Occupancy</h2><div class="blk">
         <div id="camera" class="seg" role="group" aria-label="Camera angle"></div>
         <button id="reset" class="small" title="Reset the camera (R)">Reset</button>
       </div></div>
       <div id="summary" class="summary"></div>
+      <p id="observation" class="caption" hidden></p>
       <div class="scene" id="scene">
         <canvas id="ground" aria-hidden="true"></canvas>
-        <canvas id="skyline" aria-hidden="true"></canvas>
+        <canvas id="columns" aria-hidden="true"></canvas>
         <canvas id="annotations" aria-hidden="true"></canvas>
         <div id="interaction" tabindex="0" role="img" aria-label="3D hexagonal site occupancies. Drag to orbit, scroll to zoom, Shift-drag to pan. Press Enter to inspect the center."></div>
         <div class="chips" role="group" aria-label="Floor overlays">
@@ -273,10 +296,10 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
   </details>
   <details class="fold"><summary>How to read &amp; shortcuts</summary>
     <div class="body"><dl class="defs">
-      <dt>View</dt><dd>Drag to orbit, scroll or pinch to zoom, and Shift-drag or right-drag to pan. Click a building to lock its six channel counts. Center on site moves both profiles. Back to island peak restores their origin.</dd>
+      <dt>View</dt><dd>Drag to orbit, scroll or pinch to zoom, and Shift-drag or right-drag to pan. Click a site to lock its six channel counts. Center on site moves both profiles. Back to island peak restores their origin.</dd>
       <dt>Keyboard</dt><dd><kbd>←</kbd> <kbd>→</kbd> switch states. <kbd>L</kbd> switches scale, <kbd>C</kbd> switches color, <kbd>R</kbd> resets the camera. <kbd>1</kbd>–<kbd>4</kbd> select Iso, Top, Side ‖ and Side ⊥. Focus a chart to step through bins with the arrow keys. <kbd>Esc</kbd> dismisses help or a selection.</dd>
       <dt>Hex torus</dt><dd>x = i + j/2, y = −√3 j/2. Each site appears once. We fold each axial offset about the center, then inspect all nine periodic images shifted by −L, 0 or L in each coordinate. The smallest r² = Δi² + Δi Δj + Δj² gives the Voronoi minimum image.</dd>
-      <dt>Occupancy n</dt><dd>Height is proportional to n or log₁₀(1 + n), normalized to the tallest visible building. Both plots use the same transform after averaging. Their tick labels always give particles per site. Heading follows the local momentum, with gray for zero polar order. Compass colors mark the six channel directions.</dd>
+      <dt>Occupancy n</dt><dd>Column height is proportional to n or log₁₀(1 + n), scaled to the maximum occupancy in the current view. Both plots use the same transform after averaging. Their tick labels always give particles per site. Heading follows the local momentum, with gray for zero polar order. Compass colors mark the six channel directions.</dd>
       <dt>Signed cuts</dt><dd>‖ follows island motion v̂ and ⊥ points 90° counterclockwise. The inertia axis uses the long axis closest to v̂. Each point averages all sites within the chosen half-width in a one-site bin. Shading shows the middle half of strip values. Gaps mean no sampled sites. Side ‖ places positive ‖ to the right.</dd>
       <dt>Ring spread</dt><dd>Rings group distances by the nearest integer. The middle 50% (IQR), middle 80% and full range include empty sites. The dotted ceiling marks the maximum. Mirrored splits each ring at the plane perpendicular to motion, with the back on the left and front on the right. Outer bins include the full bin width. Full lattice rings end at the hexagon’s corners.</dd>
       <dt>Island motion</dt><dd>The six connected neighbors are periodic. For a wrapping island or Pᵢₛₗ ≤ 0.1, motion comes from sites within min(12, L/4) of the peak, then from the global direction if needed. The arrow always shows motion, even when cuts use inertia.</dd>
@@ -286,7 +309,7 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
   </details>
   <details class="fold"><summary>Why ‖/⊥ cuts + radial spread (empirical summary)</summary>
     <div class="body"><p>Across 267 late-time runs</p><ul>
-      <li>Compact towers have r₉₀ ≈ 2.6 sites. A ±0.5 line retains the peak, while a ±1.5 strip leaves 52–60% of its height. The wider strip smooths noisy comet wakes and clouds.</li>
+      <li>Compact piles have r₉₀ ≈ 2.6 sites. A ±0.5 line retains the peak, while a ±1.5 strip leaves 52–60% of its height. The wider strip smooths noisy comet wakes and clouds.</li>
       <li>In comets and bisector flocks, 79–80% have more mass behind the peak than ahead (median f<sub>front</sub> = 0.286). At r = 5–21, half-ring averaging dilutes a narrow wake as 1/r. Median mirrored-to-strip ratios were 0.377 for escaping piles and 0.590 for comets.</li>
       <li>Even with an empty forward line, off-axis mass appears in 90.8% of forward shells in comets, 98.7% in bisector clouds and 68.6% in antiparallel lanes. Mirrored peaks can therefore come from neighbors.</li>
       <li>Elongation (m = 2) explains more variance than front–back and lateral asymmetry (m = 1) in four of six clustered regimes. Orthogonal cuts reveal that difference. Ring spread also reveals lobes between the cuts.</li>
@@ -294,13 +317,14 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
   </details>
 </footer>
 <div class="pop" id="popover" hidden role="region" aria-label="Quick help">
-  <b>Explore the skyline</b>
-  <p>Drag to orbit. Scroll or pinch to zoom. Shift-drag or right-drag to pan. Click a building to inspect or center it.</p>
+  <b>Explore the 3D view</b>
+  <p>12 saved states ordered by α. Use ← and → to step.</p>
+  <p>Drag to orbit. Scroll or pinch to zoom. Shift-drag or right-drag to pan. Click a site to inspect or center it.</p>
   <p>Hover over a chart to locate a slice or ring on the floor. Focus the chart and use arrow keys to step through the bins.</p>
   <p><kbd>←</kbd> <kbd>→</kbd> state · <kbd>L</kbd> scale · <kbd>C</kbd> color<br><kbd>1</kbd>–<kbd>4</kbd> views · <kbd>R</kbd> reset · <kbd>Esc</kbd> close</p>
 </div>
 <div class="tip" id="tip" role="tooltip" aria-live="polite" hidden></div>
-<div id="drop" hidden>Drop state-t*.bin.gz to inspect 3D skyline &amp; profiles</div>
+<div id="drop" hidden>Drop state-t*.bin.gz to inspect site occupancy and profiles</div>
 <div id="status" role="status"></div>
 <script id="curated-data" type="application/json"><!--CURATED_DATA_JSON--></script>
 <script>
@@ -514,7 +538,7 @@ let data,meta,island,rank=0,center=0,pos,metrics,profile,axis=0,R=12;
 let locked=null,hover=null,highlight=null,prisms=[],floorDots=[],envelope=[],nRef=1,extent=12,Hmax=12;
 let cam={az:0,el:.6,zoom:1,panX:0,panY:0,preset:'iso'};
 let palette,frame,renderPending=false;
-const systemDark=matchMedia('(prefers-color-scheme: dark)'),themeKey='edificios-theme';
+const systemDark=matchMedia('(prefers-color-scheme: dark)'),themeKey='lgca-occupancy-theme';
 const css=name=>getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim();
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -594,8 +618,8 @@ function buildPrisms() {
     locked=hover=null;
     inspect();
   }
-  // Retain the tallest roof in each annulus. Its outer radius bounds the
-  // skyline at every azimuth, including when the tallest site is off-center.
+  // The tallest column and outer radius of each annulus bound the 3D view
+  // at every azimuth, even when the tallest column is off-center.
   envelope=new Float64Array(Math.ceil(extent)+1);
   prisms=ids.map(id=>{
     const t=fraction(n[id]),z=Hmax*t,ring=Math.ceil(pos.r[id]);
@@ -728,21 +752,21 @@ function painter(ctx) {
 function makeRenderer(start=0) {
   const modes=['webgl2','webgl'];
   for(let i=start;i<modes.length;i++) {
-    const canvas=$('skyline');
+    const canvas=$('columns');
     try {
       const gl=canvas.getContext(modes[i],{antialias:true,alpha:true,depth:true});
       if(!gl) continue;
       const result=glRenderer(gl,!i);
       canvas.addEventListener('webglcontextlost',event=>{
         event.preventDefault();
-        if(canvas!==$('skyline')) return;
+        if(canvas!==$('columns')) return;
         canvas.replaceWith(canvas.cloneNode(false));
         renderer=makeRenderer(i+1); renderer.upload(prisms); requestRender();
       });
       return result;
     } catch { canvas.replaceWith(canvas.cloneNode(false)); }
   }
-  return painter($('skyline').getContext('2d'));
+  return painter($('columns').getContext('2d'));
 }
 let renderer=makeRenderer();
 function projector(w,ht) {
@@ -864,8 +888,14 @@ function scaleTicks(max,pixels) {
 }
 function drawScale(ctx,f) {
   const height=clamp(f.ht*.36,106,218),x=7,y=f.ht*.54-height/2;
-  ctx.save(); ctx.font='600 12px system-ui'; ctx.fillStyle=palette['ink-2'];
-  ctx.fillText(cfg.scale==='linear'?'n · Lin':'n · Log',x-2,y-12);
+  ctx.save(); ctx.fillStyle=palette['ink-2'];
+  // Reserve two lines above the top tick on the left, opposite the compass.
+  ctx.textBaseline='bottom'; ctx.strokeStyle=palette.surface; ctx.lineWidth=3; ctx.lineJoin='round';
+  const scaleLabel=(text,offset)=>{
+    ctx.strokeText(text,x-2,y-offset); ctx.fillText(text,x-2,y-offset);
+  };
+  ctx.font='600 12px system-ui'; scaleLabel(cfg.scale==='linear'?'n · Lin':'n · Log',26);
+  ctx.font='11px system-ui'; scaleLabel('scaled to view max',11);
   if(cfg.color==='density') {
     const ramp=ctx.createLinearGradient(0,y+height,0,y);
     palette.ramp.forEach((a,i)=>ramp.addColorStop(i/6,colorText(a)));
@@ -943,10 +973,10 @@ function requestRender() {
     if(!data) return;
     const {width:w,height:ht}=$('scene').getBoundingClientRect(),dpr=window.devicePixelRatio||1;
     if(w<70 || ht<60) return;
-    for(const id of ['ground','skyline','annotations']) {
+    for(const id of ['ground','columns','annotations']) {
       const el=$(id),width=Math.round(w*dpr),height=Math.round(ht*dpr);
       if(el.width!==width || el.height!==height) { el.width=width; el.height=height; }
-      if(id!=='skyline' || renderer.mode==='2d') el.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+      if(id!=='columns' || renderer.mode==='2d') el.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
     }
     frame=projector(w,ht);
     drawFloor($('ground').getContext('2d'),frame);
@@ -984,9 +1014,9 @@ function inspect() {
   $('unlock').hidden=locked==null;
   bars.hidden=id==null;
   if(id==null) {
-    el.textContent=!data.global.N?'This lattice is empty. Load another state to inspect buildings.':
+    el.textContent=!data.global.N?'This lattice is empty. Load another state to inspect sites.':
       center!==island.peak?`Centered on (${center%data.L}, ${Math.floor(center/data.L)}) · n = ${fmt(data.n[center])}`:
-      'Drag to orbit · Scroll to zoom · Shift-drag to pan · Click a building to inspect';
+      'Drag to orbit · Scroll to zoom · Shift-drag to pan · Click a site to inspect';
     return;
   }
   const x=pos.x[id],y=pos.y[id],c=Math.cos(axis),s=Math.sin(axis);
@@ -1207,7 +1237,7 @@ for(const el of [$('cutPlot'),$('ringPlot')]) {
 /* Controls and state transitions */
 const segments={
   scale:[['linear','Linear'],['log','Log₁₀(1+n)']],
-  scope:[['peak','Peak','Peak window'],['full','Full','Full lattice']],
+  scope:[['peak','Peak window'],['full','Full lattice']],
   color:[['density','Density'],['heading','Heading']],
   axis:[['motion','Motion v̂'],['inertia','Inertia axis']],
   width:[[.5,'Line ±0.5'],[1.5,'Strip ±1.5'],[2.5,'Strip ±2.5'],[4.5,'Strip ±4.5']],
@@ -1274,7 +1304,7 @@ function populatePeaks() {
   const globalIndex=data.islands.findIndex(x=>x.nmax===data.global.nmax);
   data.islands.forEach((o,i)=>{
     if(i>=5 && i!==globalIndex && i!==rank) return;
-    const label=`#${i+1} · ${fmt(o.mass)}${i===globalIndex?' · global max':''}`;
+    const label=`#${i+1} · mass ${fmt(o.mass)}${o.nmax===data.global.nmax?' · max n':''}`;
     const option=new Option(label,String(i));
     option.title=`Peak (${o.peak_i}, ${o.peak_j}) · n = ${fmt(o.nmax)} · ${fmt(o.area)} sites`;
     sel.add(option);
@@ -1286,10 +1316,13 @@ function stateSummary() {
   $('settings').textContent=meta.id==='custom'?`local state · ρ = ${fixed(g.rho,3)} · hex torus`:settings;
   const time=meta.t==null?'':` · t = ${compact(meta.t)}`;
   const seed=meta.seed==null?'':` · seed ${meta.seed}`;
-  const title=`${meta.title} · ${meta.short}`;
+  const title=meta.id==='custom'?`Custom file · ${meta.short}`:
+    `α = ${meta.alpha} · L = ${meta.L} — ${meta.title}`;
   $('summary').innerHTML=`<b>${title}</b><span>${time.slice(3)}</span><span>P ${fixed(g.P,3)} · Q ${fixed(g.Q,3)}</span>`+
     (island?`<span>Peak (${island.peak_i}, ${island.peak_j}) · n ${fmt(island.nmax)}</span>`:'');
-  const note=meta.note?.replaceAll('\u2225','‖');
+  const note=meta.note||'';
+  $('observation').textContent=note;
+  $('observation').hidden=!note;
   $('source').textContent=`${title}${time}${seed}${note?' — '+note:''}`;
   const numbers=[['N',fmt(g.N)],['Occupied',fmt(g.occupied)],['Islands',fmt(data.islands.length)],
     ['nₘₐₓ',fmt(g.nmax)],['P',fixed(g.P,5)],['θₚ',fixed(g.theta_P*DEG)+'°'],['Q',fixed(g.Q,5)],
@@ -1298,7 +1331,7 @@ function stateSummary() {
   $('morphology').textContent=island?
     `#${rank+1} · ${m.source} motion ${fixed(m.theta*DEG,1)}° · r₅₀ ${fixed(m.r50)} · r₉₀ ${fixed(m.r90)} · σ‖ ${fixed(m.sig_par)} · σ⊥ ${fixed(m.sig_perp)} · aspect ${fixed(m.aspect)} · major axis to v̂ ${fixed(m.major_vs_v_deg,1)}° · ⟨s‖⟩/σ‖ ${fixed(m.mean_par_norm)}`:'';
   $('islands').innerHTML=data.islands.slice(0,8).map((o,i)=>
-    `<tr data-rank="${i}" class="${i===rank?'active':''}"><td><button aria-label="Jump to island ${i+1}">#${i+1}${o.nmax===g.nmax?' · global max':''}</button></td>
+    `<tr data-rank="${i}" class="${i===rank?'active':''}"><td><button aria-label="Jump to island ${i+1}">#${i+1}${o.nmax===g.nmax?' · max n':''}</button></td>
     <td>(${o.peak_i}, ${o.peak_j})</td><td>${fmt(o.mass)}</td><td>${fixed(100*o.mass/g.N,1)}%</td><td>${fmt(o.area)}</td>
     <td>${fmt(o.nmax)}</td><td>${fixed(o.P_isl,4)}</td><td>${fixed(o.theta_isl*DEG,1)}°</td><td>${o.wraps?'Yes':'No'}</td></tr>`).join('');
 }
@@ -1334,11 +1367,11 @@ $('center').onclick=()=>recenter(locked);
 $('back').onclick=()=>recenter(island?.peak);
 const groups=new Map();
 for(const state of states) {
-  if(!groups.has(state.regime)) {
+  if(!groups.has(state.group)) {
     const group=document.createElement('optgroup');
-    group.label=state.regime; groups.set(state.regime,group); $('state').append(group);
+    group.label=state.group; groups.set(state.group,group); $('state').append(group);
   }
-  groups.get(state.regime).append(new Option(`${state.title} · ${state.short}`,state.id));
+  groups.get(state.group).append(new Option(`${state.short} — ${state.title}`,state.id));
 }
 const sequence=[...$('state').options].map(o=>o.value);
 let currentId=states[0].id,requested=currentId,loadNumber=0;
@@ -1363,6 +1396,7 @@ async function loadState(source) {
     if(custom) $('state').add(new Option(`Custom file · ${meta.short}`,'custom'));
     else currentId=state.id;
     $('state').value=state.id; $('state').title=$('state').selectedOptions[0].textContent;
+    $('stateCount').textContent=custom?'Local':`${sequence.indexOf(state.id)+1} / ${sequence.length}`;
     $('return').hidden=!custom; choosePeak(0,true);
     return state.id;
   } catch(err) {
@@ -1439,7 +1473,7 @@ window.addEventListener('resize',()=>{ help(false); requestRender(); });
 
 // Return copies, never live analysis arrays or mutable renderer resources.
 const copyRows=rows=>rows?.map(row=>({...row}))??[];
-Object.defineProperty(window,'__edificios',{value:Object.freeze({
+Object.defineProperty(window,'__viewer',{value:Object.freeze({
   get stateId(){return meta?.id??null;},
   get stateIds(){return [...sequence];},
   get renderer(){return renderer.mode;},

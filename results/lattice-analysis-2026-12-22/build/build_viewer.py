@@ -1,4 +1,4 @@
-"""Assemble and check the offline Edificios viewer. Requires Python 3 and Node.js."""
+"""Assemble and check the offline Lattice Occupancy Viewer. Requires Python 3 and Node.js."""
 import json
 import re
 import subprocess
@@ -36,10 +36,10 @@ class Inspector(HTMLParser):
 
 
 def main():
-    template = (BUILD / "edificios_template.html").read_text(encoding="utf-8")
-    curated_path = STUDY / "curated_edificios.json"
+    template = (BUILD / "viewer_template.html").read_text(encoding="utf-8")
+    curated_path = STUDY / "curated_states.json"
     if not curated_path.exists():
-        curated_path = STUDY / "data/curated_edificios.json"
+        curated_path = STUDY / "data/curated_states.json"
     curated = json.loads(curated_path.read_text(encoding="utf-8"))
     if template.count(TOKEN) != 1 or not curated["states"]:
         raise ValueError("Expected one data placeholder and at least one state")
@@ -55,7 +55,7 @@ def main():
         raise ValueError("No executable scripts found")
     for script in check.scripts:
         subprocess.run(["node", "--check", "-"], input=script, text=True, check=True)
-    target = STUDY / "edificios-viewer.html"
+    target = STUDY / "lattice-occupancy-viewer.html"
     target.write_text(html, encoding="utf-8")
     print(f"{target.name} ({target.stat().st_size:,} bytes), {len(curated['states'])} states")
     print(f"0 external URLs. node --check passed for {len(check.scripts)} script(s).")

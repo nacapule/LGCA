@@ -1,4 +1,4 @@
-"""Verify scan_lattices outputs and compute Task 1 (Global P, Q, band) & Task 2 (P(n,t), P(m,t)) summaries."""
+"""Verify scan_lattices outputs and compute global order (P, Q, band) and occupancy (P(n,t), P(m,t)) summaries."""
 import csv
 import gzip
 import json
@@ -72,8 +72,10 @@ def verify_against_oracle_and_entropy(rows):
     print("[PASS] Native oracle cross-check on 7 diverse lattices (max rel err):",
           {k: f"{v:.2e}" for k, v in max_err.items()}, flush=True)
 
-    # 3. Cross-check spatial entropy S against published results/islands-2026-11-14/entropy-page.json
-    ep_path = ROOT / "results" / "islands-2026-11-14" / "entropy-page.json"
+    # 3. Cross-check spatial entropy S against published island-study entropy-page.json
+    ep_path = ROOT / "results" / "islands-2026-11-17" / "entropy-page.json"
+    if not ep_path.exists():
+        ep_path = ROOT / "results" / "islands-2026-11-14" / "entropy-page.json"
     if ep_path.exists():
         ep = json.loads(ep_path.read_text())["entries"]
         # Canonical map: prefer side-a0.8 for extended runs
@@ -193,14 +195,14 @@ def summarize_task1(runs):
         fanom = float(np.mean(seed_means["fano"]))
         tvdm = float(np.mean(seed_means["tvd_binom"]))
 
-        # Simple diagnostic label for inspection
-        if entm < 0.05 and Pm > 0.5:
+        # Diagnostic regime label calibrated to Poisson(2.4) baseline (lnA-S = 0.2334, Fano = 1.0)
+        if Pm > 0.85 and Qm > 0.75 and entm < 0.35 and fanom < 1.5:
             regime = "HOMOG-FLOCK"
-        elif entm < 0.05 and Pm <= 0.2:
+        elif entm < 0.35 and Pm <= 0.2:
             regime = "DISORDERED-GAS"
-        elif entm < 0.15 and Pm > 0.5:
-            regime = "NEAR-HOMOG-FLOCK"
-        elif Pm > 0.7 and entm >= 0.15:
+        elif Pm > 0.75 and Qm < 0.70 and entm >= 0.5:
+            regime = "BISECTOR-CLUSTER"
+        elif Pm > 0.70 and entm >= 0.35:
             regime = "POLAR-CLUSTER"
         elif Qm - Pm > 0.25:
             regime = "ANTIPARALLEL/NEM"

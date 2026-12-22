@@ -1,0 +1,140 @@
+[
+  {
+    "label": "Frozen tower \u03b1=0, L=90, t=320k",
+    "job": "both-L90-a0-d0.4-seed12345",
+    "t": 320000,
+    "L": 90,
+    "nmax": 2346,
+    "area": 16,
+    "mass": 5719,
+    "theta_deg": -120.00000000000001,
+    "extent": {
+      "front_max": 2.5,
+      "back_min": -3.5000000000000004,
+      "left_max": 1.732050807568878,
+      "right_min": -1.7320508075688776
+    },
+    "ridge_recovery_mir": 0.22597449164334507,
+    "ridge_recovery_par_perp_05": 0.28719027416083887,
+    "ridge_recovery_par_perp_15": 0.2843709594180766,
+    "outer_mass_in_par_05": 0.13525026624068157,
+    "outer_mass_in_par_15": 0.7529286474973376,
+    "outer_mass_in_par_25": 1.0,
+    "outer_mass_in_cross_15": 0.9584664536741214
+  },
+  {
+    "label": "Frozen multi-pile \u03b1=0.7, L=120, t=1M",
+    "job": "both-L120-a0.7-d0.4-seed12345",
+    "t": 1000000,
+    "L": 120,
+    "nmax": 1489,
+    "area": 33,
+    "mass": 7436,
+    "theta_deg": -120.00000000000001,
+    "extent": {
+      "front_max": 3.0000000000000004,
+      "back_min": -2.5,
+      "left_max": 4.330127018922194,
+      "right_min": -2.598076211353317
+    },
+    "ridge_recovery_mir": 0.24031077150078475,
+    "ridge_recovery_par_perp_05": 0.3103519139057842,
+    "ridge_recovery_par_perp_15": 0.22722559467420042,
+    "outer_mass_in_par_05": 0.0933572710951526,
+    "outer_mass_in_par_15": 0.46463195691202874,
+    "outer_mass_in_par_25": 0.6721723518850987,
+    "outer_mass_in_cross_15": 0.9529622980251347
+  },
+  {
+    "label": "Antiparallel lane \u03b1=0.85, L=180, t=1.28M",
+    "job": "both-L180-a0.85-d0.4-seed12345",
+    "t": 1280000,
+    "L": 180,
+    "nmax": 7943,
+    "area": 31,
+    "mass": 40233,
+    "theta_deg": 0.001233321334252099,
+    "extent": {
+      "front_max": 2.5000186410662466,
+      "back_min": -3.999999999073304,
+      "left_max": 2.5981300245464496,
+      "right_min": -1.7320938582036383
+    },
+    "ridge_recovery_mir": 0.38698982574024376,
+    "ridge_recovery_par_perp_05": 0.5966779871319767,
+    "ridge_recovery_par_perp_15": 0.5150976641166252,
+    "outer_mass_in_par_05": 0.25783132530120484,
+    "outer_mass_in_par_15": 0.9499139414802066,
+    "outer_mass_in_par_25": 0.9987091222030982,
+    "outer_mass_in_cross_15": 0.9961273666092944
+  },
+  {
+    "label": "Escaping super-pile \u03b1=0.88, L=480, t=1.28M",
+    "job": "both-L480-a0.88-d0.4-seed12345",
+    "t": 1280000,
+    "L": 480,
+    "nmax": 52502,
+    "area": 759,
+    "mass": 480512,
+    "theta_deg": -59.99916237227493,
+    "extent": {
+      "front_max": 14.000177248844686,
+      "back_min": -35.00002531773705,
+      "left_max": 15.588384169645527,
+      "right_min": -11.257913596185931
+    },
+    "ridge_recovery_mir": 0.2699033434782759,
+    "ridge_recovery_par_perp_05": 0.24553236882295465,
+    "ridge_recovery_par_perp_15": 0.22993115814967302,
+    "outer_mass_in_par_05": 0.04957720277354981,
+    "outer_mass_in_par_15": 0.27552426856079826,
+    "outer_mass_in_par_25": 0.6585616438356164,
+    "outer_mass_in_cross_15": 0.7474970404194149
+  },
+  {
+    "label": "Transitional comet \u03b1=0.88, L=120, t=1.28M",
+    "job": "both-L120-a0.88-d0.4-seed12345",
+    "t": 1280000,
+    "L": 120,
+    "nmax": 760,
+    "area": 665,
+    "mass": 16241,
+    "theta_deg": -59.98162804114013,
+    "extent": {
+      "front_max": 5.499166641084555,
+      "back_min": -30.50083150820632,
+      "left_max": 8.667949220632588,
+      "right_min": -17.315056115432863
+    },
+    "ridge_recovery_mir": 0.3706893214271336,
+    "ridge_recovery_par_perp_05": 0.5388240852484472,
+    "ridge_recovery_par_perp_15": 0.50492272254905,
+    "outer_mass_in_par_05": 0.1001992362609995,
+    "outer_mass_in_par_15": 0.3248381205379379,
+    "outer_mass_in_par_25": 0.5218329736011954,
+    "outer_mass_in_cross_15": 0.4320936410426698
+  },
+  {
+    "label": "Bisector cloud \u03b1=0.94, L=240, t=1.28M",
+    "job": "both-L240-a0.94-d0.4-seed12345",
+    "t": 1280000,
+    "L": 240,
+    "nmax": 60,
+    "area": 1983,
+    "mass": 27118,
+    "theta_deg": -148.12429108451911,
+    "extent": {
+      "front_max": 25.604973199219067,
+      "back_min": -26.130498413857758,
+      "left_max": 6.507017891097826,
+      "right_min": -50.72805761760583
+    },
+    "ridge_recovery_mir": 0.40665622200856094,
+    "ridge_recovery_par_perp_05": 0.8046977597643593,
+    "ridge_recovery_par_perp_15": 0.7431536418068272,
+    "outer_mass_in_par_05": 0.0064499291626276935,
+    "outer_mass_in_par_15": 0.020841100589068674,
+    "outer_mass_in_par_25": 0.039631645664007155,
+    "outer_mass_in_cross_15": 0.08836030124524644
+  }
+]

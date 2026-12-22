@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>LGCA — Hexagonal Lattice-Gas Cellular Automaton</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f6f8; --surface: #ffffff; --surface-2: #e9edf1;
+  --ink: #15202a; --ink-2: #46535f; --muted: #6e7b87;
+  --line: #dde2e7; --accent: #2a78d6; --accent-2: #03a0ac;
+  --shadow: 0 1px 2px rgba(21, 32, 42, 0.06), 0 0 0 1px rgba(21, 32, 42, 0.06);
+  --radius: 8px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121518; --surface: #1b1f24; --surface-2: #262c33;
+    --ink: #eef1f4; --ink-2: #c3cad1; --muted: #8e98a2;
+    --line: #2b3239; --accent: #4c96ee; --accent-2: #33c2cf;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font); font-size: 15px; line-height: 1.5;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 44px; }
+header { border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 22px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+.sub { color: var(--ink-2); margin: 4px 0 0; font-size: 15px; max-width: 72ch; }
+.meta { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
+h2 { font-size: 17px; margin: 26px 0 10px; letter-spacing: -0.01em; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 14px; }
+.card {
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+  text-decoration: none; color: inherit; transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(21, 32, 42, 0.12), 0 0 0 1px var(--accent); }
+.card .tag {
+  align-self: flex-start; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; padding: 2px 8px; border-radius: 999px;
+  background: var(--surface-2); color: var(--accent);
+}
+.card h3 { margin: 2px 0 0; font-size: 17px; color: var(--ink); }
+.card p { margin: 0; color: var(--ink-2); font-size: 14px; flex: 1; }
+.card .go { font-size: 13.5px; font-weight: 600; color: var(--accent); margin-top: 4px; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.fig {
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
+  overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column;
+}
+.fig:hover { box-shadow: 0 4px 14px rgba(21, 32, 42, 0.12), 0 0 0 1px var(--accent); }
+.fig img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; background: #fff; display: block; border-bottom: 1px solid var(--line); }
+.fig .cap { padding: 10px 12px; font-size: 13.5px; }
+.fig .cap strong { display: block; color: var(--ink); margin-bottom: 2px; }
+.fig .cap span { color: var(--ink-2); font-size: 12.5px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: 14px; }
+a { color: var(--accent); }
+footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>LGCA</h1>
+      <p class="sub">Hexagonal lattice-gas cellular automaton for studying polar and nematic alignment, phase separation, and cluster morphology — running in the browser with no installation.</p>
+    </div>
+    <span class="meta">polar bosons · β = 6 · ρ = 2.4 · periodic hex lattice</span>
+  </header>
+
+  <h2>Interactive Tools</h2>
+  <div class="tools">
+    <a class="card" href="lgca-viz/lgca-lab.html">
+      <span class="tag">Simulator</span>
+      <h3>LGCA Lab</h3>
+      <p>Run the C++ simulation directly in the browser. Vary α, β, density, alignment rule, and interaction range R = 0–9, step through replay history, inspect sites, and export CSV/PNG data.</p>
+      <span class="go">Open LGCA Lab →</span>
+    </a>
+    <a class="card" href="results/lattice-analysis-2026-12-22/edificios-viewer.html">
+      <span class="tag">3D Viewer · New</span>
+      <h3>3D Edificios &amp; Island Profiles</h3>
+      <p>Inspect 3D hexagonal occupancy skylines (linear and log height) with synchronized parallel/perpendicular peak cuts and radial ring-spread profiles across 12 curated regimes, or drop any local state-t*.bin.gz file.</p>
+      <span class="go">Open 3D Viewer →</span>
+    </a>
+    <a class="card" href="results/islands-2026-11-17/island-study.html">
+      <span class="tag">Dashboard</span>
+      <h3>Island Study Dashboard</h3>
+      <p>Explore island density and spatial entropy (ln A − S) over time up to 2.56M steps and across lattice sizes L = 60–720 for 15 values of α.</p>
+      <span class="go">Open Island Dashboard →</span>
+    </a>
+  </div>
+
+  <h2>Lattice Analysis Figures (Dec 2026)</h2>
+  <div class="figs">
+    <a class="fig" href="results/lattice-analysis-2026-12-22/figures/fig1_global_order_PQ.png">
+      <img src="results/lattice-analysis-2026-12-22/figures/fig1_global_order_PQ.png" alt="Global polar order P and nematic order Q across alpha and L" loading="lazy">
+      <div class="cap"><strong>1. Global Polar P &amp; Nematic Q</strong><span>Four macroscopic regimes and the α = 1, L = 90 channel-snap dissolution.</span></div>
+    </a>
+    <a class="fig" href="results/lattice-analysis-2026-12-22/figures/fig2_occupancy_detachment.png">
+      <img src="results/lattice-analysis-2026-12-22/figures/fig2_occupancy_detachment.png" alt="Site occupancy P(n,t) versus Binomial and Poisson baselines" loading="lazy">
+      <div class="cap"><strong>2. Site Occupancy P(n, t)</strong><span>Frozen condensates, bimodal escape (α = 0.78–0.88), broad clouds, and Poisson dissolution.</span></div>
+    </a>
+    <a class="fig" href="results/lattice-analysis-2026-12-22/figures/fig3_targeted_gnf.png">
+      <img src="results/lattice-analysis-2026-12-22/figures/fig3_targeted_gnf.png" alt="Number fluctuations and 2D structure factor in homogeneous polar flocks" loading="lazy">
+      <div class="cap"><strong>3. Number Fluctuations &amp; S(q)</strong><span>Normal scaling (a ≈ 0.51–0.52) in single-channel flocks; pre-instability rise as α → 0.85.</span></div>
+    </a>
+    <a class="fig" href="results/lattice-analysis-2026-12-22/figures/fig4_island_morphology_profiles.png">
+      <img src="results/lattice-analysis-2026-12-22/figures/fig4_island_morphology_profiles.png" alt="2D hex island shapes compared with 1D cuts, mirrored radial, and radial spread profiles" loading="lazy">
+      <div class="cap"><strong>4. Island Shapes &amp; Profiles</strong><span>Comet wakes, chevron clouds, and why ‖/⊥ cuts + radial spread beat mirrored half-rings.</span></div>
+    </a>
+  </div>
+
+  <div class="links">
+    <a href="results/lattice-analysis-2026-12-22/global_order_late_summary.csv">Global order CSV</a>
+    <a href="results/lattice-analysis-2026-12-22/gnf_results.json">GNF &amp; S(q) JSON</a>
+    <a href="results/lattice-analysis-2026-12-22/island_morphology_summary.csv">Island morphology CSV</a>
+    <a href="results/islands-2026-10-06/island-study.html">October island dashboard</a>
+    <a href="https://github.com/nacapule/LGCA">GitHub repository &amp; documentation</a>
+  </div>
+
+  <footer>
+    <span>Source &amp; docs: <a href="https://github.com/nacapule/LGCA/blob/main/docs/PHYSICS.md">Model &amp; observables</a> · <a href="https://github.com/nacapule/LGCA/blob/main/native/README.md">C++ tools</a> · <a href="https://github.com/tailswalker/LGCA">Original LGCA repository</a></span>
+  </footer>
+</div>
+</body>
+</html>

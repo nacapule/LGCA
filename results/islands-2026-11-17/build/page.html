@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LGCA Island Study</title>
 <style>
-/* Top strip, one bar of controls, then the charts at full width: for one α the island density and the
+/* Top strip, two rows of controls, then the charts at full width: for one α the island density and the
    spatial order over time, one above the other on the same step axis; or a grid of panels, one per α; or the
    late values against L. What is settled (larger box, new island, runs to their end) sits in a menu on the bar.
    Colour is N on one log scale shared by both boxes. */
@@ -37,7 +37,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { height: 100%; }
+html { height: 100%; scrollbar-gutter: stable; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.35; -webkit-text-size-adjust: 100%; min-height: 100%; }
 [hidden] { display: none !important; }
 a { color: var(--accent); }
@@ -53,28 +53,50 @@ svg.glyph { width: 26px; height: 12px; flex: none; overflow: visible; }
 .top .settings { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
 /* the bar stays in view; charts keep fixed heights and the page scrolls */
 .stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0 14px 10px; align-items: start; }
-.bar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 0 6px; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+/* Both alternatives in a slot participate in sizing, even before the first view change. */
+#rail {
+  position: sticky; top: 0; z-index: 30; display: grid; align-items: center;
+  grid-template-columns: max-content max-content minmax(0, 1fr) 318px;
+  grid-template-areas: "view time hint menu" "options options options options";
+  gap: 6px 12px; padding: 7px 0 6px; background: var(--bg); box-shadow: 0 1px 0 var(--line);
+}
+#rail [inert] { visibility: hidden; }
+#view-seg { grid-area: view; }
+#time-slot { grid-area: time; display: grid; align-items: center; min-width: 0; }
+#time-controls, #dim-step { grid-area: 1 / 1; display: flex; flex-wrap: nowrap; align-items: center; }
+#time-controls { gap: 14px; justify-content: space-between; }
+#dim-axis, #dim-lattice { flex-wrap: nowrap; }
+#alpha-hint { grid-area: hint; display: grid; align-content: center; height: 40px; line-height: 1.25; color: var(--ink-2); }
+#menuwrap { grid-area: menu; }
+#dim-alpha, #grid-controls { grid-area: options; display: grid; align-items: center; min-width: 0; min-height: 34px; }
+#dim-alpha { grid-template-columns: max-content minmax(0, 1fr); }
+#grid-controls {
+  align-self: stretch;
+  grid-template-columns: max-content 16px minmax(0, 1fr) max-content max-content;
+  grid-template-areas: "quantity help legend seeds scale"; gap: 4px 12px; font-size: 13.5px;
+}
+#grid-seg { grid-area: quantity; }
+#grid-caption { grid-area: help; }
+#grid-legend { grid-area: legend; align-self: stretch; align-content: center; }
+#grid-opts { grid-area: seeds; }
+#grid-nscale { grid-area: scale; }
 .charts { display: grid; gap: 10px; min-width: 0; }
 /* one α: the two time charts fill one screen between them, so their step axes can be read together */
-.card.time > .chart, .card.order > .chart { height: clamp(205px, calc((100vh - 262px) / 2), 460px); }
+.card.time > .chart, .card.order > .chart { height: clamp(205px, calc((100vh - 296px) / 2), 460px); }
 .card.late > .chart { height: min(max(360px, 40vh), 560px); }
 .card.lside > .chart { height: min(max(420px, 52vh), 700px); }
 .card.lright > .chart { height: min(max(380px, 46vh), 600px); }
-.card.lside .chart.split > .chart { height: min(max(380px, 46vh), 600px); }
 /* vs L on a wide screen: the two charts side by side, one screen tall */
 @media (min-width: 1100px) {
   #lview { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: stretch; }
-  #lview .card.lside > .chart { height: clamp(380px, calc(100vh - 196px), 760px); }
+  #lview .card.lside > .chart { height: clamp(380px, calc(100vh - 228px), 760px); }
   #lview .card.lright > .chart { height: auto; flex: 1 1 0; min-height: 300px; }
-  #lview .card.lside .chart.split > .chart { height: clamp(300px, calc((100vh - 220px) / 2), 600px); }
 }
 /* both boxes and several islands: one panel per island */
-.chart.split { height: auto !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 8px; }
-.card.time .chart.split > .chart { height: min(max(380px, 46vh), 600px); }
-.card.late .chart.split > .chart { height: min(max(340px, 38vh), 520px); }
+.chart.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; }
 .grid { display: grid; gap: 8px; min-width: 0; }
-.grid .cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
-.gsec { grid-column: 1 / -1; font-weight: 650; font-size: 14px; padding: 6px 2px 0; }
+.grid .cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+.mini.rule-start { grid-column-start: 1; }
 .mini { height: clamp(210px, calc((100vh - 214px) / 3), 340px); background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 4px 4px 2px; }
 .mini .chart { flex: 1 1 auto; min-height: 0; }
 .bottom { padding: 6px 14px 10px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2px 28px; border-top: 1px solid var(--line); }
@@ -82,20 +104,28 @@ svg.glyph { width: 26px; height: 12px; flex: none; overflow: visible; }
 .bottom details[open] { flex-basis: 100%; }
 @media (max-width: 900px) {
   .stage { padding: 0 12px 10px; }
-  .bar { position: static; }
   .top .settings { margin-left: 0; white-space: normal; }
   .card.time > .chart, .card.order > .chart { height: 340px; }
   .mini { height: 270px; }
 }
+/* Allow two or three stacked island panels on small screens without displacing the next chart. */
+@media (max-width: 839px) {
+  .card.time > .chart, .card.late > .chart, .card.lside > .chart { height: 448px; }
+}
+@media (max-width: 579px) {
+  .card.time > .chart, .card.late > .chart, .card.lside > .chart { height: 616px; }
+}
 
 .blk { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; min-width: 0; }
-/* the menu: the box and the island drawn, and the comparisons of October */
-.menuwrap { position: relative; margin-left: auto; display: flex; align-items: center; gap: 10px; }
+/* The summary can shrink inside the button without moving the caret or the menu. */
+.menuwrap { position: relative; min-width: 0; }
+#menu-btn { width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#menu-btn .summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .menubtn { font: inherit; font-size: 13.5px; line-height: 1.15; min-height: 34px; padding: 6px 10px 6px 12px; border-radius: 7px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-align: left; }
 .menubtn:hover, .menubtn[aria-expanded="true"] { border-color: var(--ink-2); }
 .menubtn .caret { width: 9px; height: 9px; flex: none; }
 .menubtn.changed { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; width: min(318px, calc(100vw - 24px)); max-height: calc(100vh - 70px); overflow-y: auto; background: var(--surface); border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,0.2), 0 0 0 1px var(--line); padding: 11px 12px 10px; display: grid; gap: 11px; }
+.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; width: min(318px, calc(100vw - 24px)); max-height: calc(100dvh - var(--menu-top, 100px)); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,0.2), 0 0 0 1px var(--line); padding: 11px 12px 10px; display: grid; gap: 11px; }
 .menu .blk { display: grid; gap: 5px; }
 .menu .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 .linkbtn { font: inherit; font-size: 13.5px; padding: 3px 0; border: 0; background: none; color: var(--accent); cursor: pointer; }
@@ -107,15 +137,18 @@ svg.glyph { width: 26px; height: 12px; flex: none; overflow: visible; }
 /* explanations (data-tip): on hover, on keyboard focus, or pinned by a click on a "?" */
 .pop { position: fixed; z-index: 60; max-width: min(320px, calc(100vw - 8px)); max-height: calc(100vh - 8px); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); color: var(--ink); box-shadow: 0 6px 20px rgba(0,0,0,0.18), 0 0 0 1px var(--line); border-radius: 6px; padding: 7px 10px; font-size: 13.5px; line-height: 1.4; white-space: pre-line; pointer-events: none; }
 .pop.pinned { pointer-events: auto; }
-.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--surface-2); padding: 2px; border-radius: 7px; }
+.seg { display: inline-flex; gap: 2px; background: var(--surface-2); padding: 2px; border-radius: 7px; }
 .seg button {
   font: inherit; font-size: 13.5px; line-height: 1; padding: 6px 10px; border: 0; border-radius: 5px; background: transparent; color: var(--ink-2);
   cursor: pointer; font-variant-numeric: tabular-nums; min-height: 30px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
 }
-.seg button:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.seg button[data-label] { display: block; text-align: center; }
+.seg button[data-label]::before { display: block; content: attr(data-label); font-weight: 700; height: 0; visibility: hidden; }
+.seg button:enabled:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 60%, transparent); }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-weight: 700; }
 .seg button:disabled { color: var(--muted); cursor: not-allowed; opacity: 0.6; }
-#alpha-seg button { padding-inline: 5px; }
+#alpha-seg { display: grid; grid-template-columns: repeat(27, minmax(0, 1fr)); }
+#alpha-seg button { padding-inline: 0; justify-content: center; min-width: 0; gap: 0; }
 #step-seg button { padding-inline: 7px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 /* boxes and islands: one per row; square marks for toggles, round ones for the presets */
@@ -127,34 +160,113 @@ svg.glyph { width: 26px; height: 12px; flex: none; overflow: visible; }
   background: var(--surface); color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-align: left;
 }
 .chip::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--axis); flex: none; }
-.chip:hover { border-color: var(--ink-2); color: var(--ink); }
+.chip:enabled:hover { border-color: var(--ink-2); color: var(--ink); }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .chip[aria-pressed="true"]::before { border-color: var(--bg); background: var(--bg); box-shadow: inset 0 0 0 2.5px var(--ink); }
 .chip kbd { border-color: transparent; background: transparent; color: inherit; opacity: 0.6; padding: 0; }
 .seg.view { gap: 3px; padding: 3px; border-radius: 9px; }
 .seg.view button { justify-content: center; font-size: 15px; min-height: 34px; padding: 6px 14px; border-radius: 6px; }
 .seg.view button[aria-pressed="true"] { color: var(--accent); }
-.presets .chip { color: var(--ink); }
+#presets { display: grid; }
+.chip:disabled, #lattice-select:disabled, .menu .lab.inactive { opacity: 0.55; cursor: not-allowed; }
 .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
 .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
-.check.off { opacity: 0.4; cursor: default; }
+.check.off { opacity: 0.55; cursor: not-allowed; }
 .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }
-.keys { font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .hint { font-size: 12.5px; color: var(--muted); }
-#lattice-select { font: inherit; font-size: 13.5px; min-height: 34px; padding: 4px 8px; border: 1px solid var(--axis); border-radius: 7px; color: var(--ink); background: var(--surface); }
+#lattice-select { font: inherit; font-size: 13.5px; width: 100px; min-height: 34px; padding: 4px 8px; border: 1px solid var(--axis); border-radius: 7px; color: var(--ink); background: var(--surface); }
+
+/* Compact the same slots at narrow widths. The α grid always breaks after position 14. */
+@media (max-width: 1199px) {
+  #rail { column-gap: 8px; }
+  .seg.view button { font-size: 14px; padding-inline: 10px; }
+  #step-seg button { padding-inline: 4px; }
+  #alpha-seg button { font-size: 13px; }
+  #time-controls { gap: 10px; }
+}
+@media (max-width: 1119px) {
+  #alpha-seg { grid-template-columns: repeat(14, minmax(0, 1fr)); }
+  #dim-axis, #dim-lattice { flex-direction: column; align-items: start; gap: 2px; }
+  #time-controls { justify-content: start; gap: 16px; }
+  #dim-step { flex-direction: column; align-items: start; gap: 2px; }
+  #step-seg button { font-size: 12px; padding-inline: 3px; }
+  #grid-controls { column-gap: 8px; }
+  #grid-seg button { padding-inline: 7px; }
+}
+@media (max-width: 999px) {
+  #dim-step { flex-direction: row; align-items: center; gap: 6px; }
+  #step-seg { display: grid; grid-template-columns: repeat(4, 1fr); }
+  #step-seg button { min-height: 25px; padding: 4px 3px; }
+  #view-seg button { padding-inline: 7px; }
+  #alpha-hint { font-size: 12px; height: 54px; }
+}
+@media (max-width: 859px) {
+  #rail { grid-template-columns: max-content max-content minmax(0, 1fr) 37vw; }
+}
+@media (max-width: 819px) {
+  #rail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "view hint" "time menu" "options options"; }
+  #view-seg { justify-self: start; }
+  #alpha-hint { height: 40px; text-align: right; }
+  #menuwrap { width: min(100%, 318px); justify-self: end; }
+  #grid-controls { grid-template-areas: "quantity help . scale" "legend legend seeds seeds"; grid-template-columns: max-content 16px 1fr max-content; grid-template-rows: 34px 26px; }
+  #grid-opts { justify-self: end; }
+  #grid-legend { font-size: 12.5px; gap: 2px 8px; }
+  #grid-legend .glyph { width: 20px; }
+}
+@media (max-width: 579px) {
+  #rail { grid-template-areas: "view hint" "time time" "menu menu" "options options"; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 8px; }
+  #menuwrap { width: 100%; }
+  .menu { width: 100%; }
+  #time-controls { justify-content: space-between; }
+  #dim-step { justify-content: space-between; }
+  #step-seg { flex: 1; }
+  #dim-alpha { gap: 3px; }
+  #dim-alpha .lab { gap: 2px; }
+  #alpha-seg { column-gap: 1px; }
+  #alpha-seg button { font-size: min(3.1vw, 13px); min-height: 42px; }
+  #alpha-seg .leading-zero { display: none; }
+  #grid-controls { grid-template-areas: "quantity quantity help" "scale seeds seeds" "legend legend legend"; grid-template-columns: minmax(0, 1fr) auto 16px; grid-template-rows: 34px 30px 20px; }
+  #grid-caption::after { right: -1px; } /* Stop the hit area at the icon's outer border, flush with the rail. */
+  #grid-seg { justify-self: start; }
+  #grid-nscale { margin-left: 0; }
+  #grid-opts .check { font-size: 12px; gap: 3px; }
+}
+@media (max-width: 349px) {
+  #grid-nscale svg { width: 142px; }
+  #grid-controls { column-gap: 4px; }
+  #view-seg button { padding-inline: 5px; }
+}
 
 /* chart cards */
 .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 8px 10px 6px; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.card .head { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 14px; margin: 0 0 4px; font-size: 13.5px; }
-.card .head h2 { font-size: 15.5px; font-weight: 700; margin: 0 6px 0 0; }
-.card .head .opts { margin-left: auto; }
-.card .head .seg button { min-height: 26px; padding: 4px 9px; font-size: 13px; }
+.card .head { display: grid; grid-template-columns: 260px minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; min-height: 30px; margin-bottom: 4px; font-size: 13.5px; }
+.card .head h2 { font-size: 15.5px; font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }
+.card .head .opts, .card .head .nscale { grid-column: -2; grid-row: 1; justify-self: end; }
+#time .head { grid-template-columns: 205px minmax(0, 1fr) auto; }
+#order .head { grid-template-columns: 205px 16px minmax(0, 1fr) auto; }
+#lside .head { grid-template-columns: 280px 16px minmax(0, 1fr) auto; }
+#lright .head { grid-template-columns: 255px 16px; }
 .legend { display: inline-flex; flex-wrap: wrap; gap: 3px 12px; color: var(--ink-2); }
-.legend:empty { display: none; }
 .legend .item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend .item.reserved { visibility: hidden; }
 .nscale { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); margin-left: auto; }
 .nscale svg { display: block; overflow: visible; }
 .nscale text { font-family: var(--font-body); font-size: 11.5px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+@media (min-width: 1100px) and (max-width: 1519px), (max-width: 839px) {
+  #lside .head { grid-template-columns: 280px 16px 1fr; grid-template-rows: 30px 20px; }
+  #lside-legend { grid-column: 1 / -1; }
+}
+@media (max-width: 799px) {
+  .card .head { grid-template-rows: 30px 20px; }
+  .card .head .legend { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 579px) {
+  .card .head, #time .head, #order .head, #lside .head, #lright .head { grid-template-columns: minmax(0, 1fr) 16px; grid-template-rows: 22px 30px 20px; gap: 2px 5px; }
+  .card .head h2 { font-size: 14px; }
+  .card .head .nscale, .card .head .opts { grid-row: 2; grid-column: 1 / -1; justify-self: start; margin-left: 0; }
+  .card .head .legend { grid-row: 3; font-size: 12px; gap: 4px 8px; }
+  #lright .head { grid-template-rows: 22px; }
+}
 .chart { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; }
 .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .chart text { font-family: var(--font-body); font-size: 13.5px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -189,12 +301,15 @@ table.data td.strong { font-weight: 700; }
 .tip .row .l { color: var(--ink-2); white-space: normal; }   /* wraps only on a narrow screen */
 
 /* bottom folds */
+details.fold { scroll-margin-top: calc(var(--rail-h, 0px) + 8px); }
 details.fold summary { cursor: pointer; font-size: 14px; color: var(--ink-2); padding: 3px 0; font-weight: 700; }
 details.fold summary:hover { color: var(--ink); }
 details.fold .body { padding: 4px 0 8px; font-size: 14px; color: var(--ink-2); }
 .defs { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; max-width: 120ch; }
 .defs dt { font-weight: 700; color: var(--ink); white-space: nowrap; }
 .defs dd { margin: 0; }
+#shortcuts { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+#shortcuts kbd { font-size: 12px; color: var(--ink-2); }
 @media (max-width: 600px) { .defs { grid-template-columns: 1fr; } .defs dd { margin-bottom: 4px; } }
 .findings ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; max-width: 110ch; }
 .banner { margin: 8px 14px; padding: 8px 12px; border-radius: var(--radius); background: var(--surface); border-left: 4px solid #d03b3b; color: var(--ink); font-size: 13px; }
@@ -206,31 +321,30 @@ details.fold .body { padding: 4px 0 8px; font-size: 14px; color: var(--ink-2); }
   <header class="top">
     <h1>Island study</h1>
     <span class="line">Compare density inside islands and concentration across the whole lattice.</span>
-    <span class="settings">polar bosons · β = 6 · periodic boundaries</span>
+    <span class="settings">{{settings}}</span>
   </header>
 
   <div class="stage" id="stage">
     <div class="bar" id="rail" role="group" aria-label="controls">
       <div class="seg view" id="view-seg" role="group" aria-label="view"></div>
-      <div class="blk" id="dim-alpha">
-        <span class="lab"><span style="text-transform: none; font-size: 14px">α</span> <span class="q" id="q-alpha" tabindex="0" role="button" aria-label="How alpha affects alignment" data-tip="In general, the sum for the site and its six neighbours is divided by M^α, where M counts the particles on those seven sites. At α = 0, the field sums the particle direction vectors. At α = 1, it averages them.&#10;&#10;α controls how strongly crowding can amplify alignment.">?</span></span>
-        <div class="seg" id="alpha-seg" role="group" aria-label="alpha"></div>
-        <span class="hint" id="alpha-hint"></span>
+      <div id="time-slot">
+        <div id="time-controls">
+          <div class="blk" id="dim-axis">
+            <span class="lab">Step axis</span>
+            <div class="seg" id="axis-seg" role="group" aria-label="step axis"></div>
+          </div>
+          <label class="blk" id="dim-lattice">
+            <span class="lab">Lattice size</span>
+            <select id="lattice-select"></select>
+          </label>
+        </div>
+        <div class="blk" id="dim-step" inert>
+          <span class="lab">Step <span class="q" id="q-step" tabindex="0" role="button" aria-label="How the step comparison works" data-tip="Both charts use the last quarter up to that step, so the 80k comparison looks at the last 20,000 steps. Density uses the samples in that window. Entropy uses the saved lattices in the same window. Each point averages across seeds.&#10;&#10;Pick how far into the runs to compare.">?</span></span>
+          <div class="seg" id="step-seg" role="group" aria-label="step"></div>
+        </div>
       </div>
-      <div class="blk" id="dim-step" hidden>
-        <span class="lab">Step <span class="q" id="q-step" tabindex="0" role="button" aria-label="How the step comparison works" data-tip="Both charts use the last quarter up to that step, so the 80k comparison looks at the last 20,000 steps. Density uses the samples in that window. Entropy uses the saved lattices in the same window. Each point averages across seeds.&#10;&#10;Pick how far into the runs to compare.">?</span></span>
-        <div class="seg" id="step-seg" role="group" aria-label="step"></div>
-      </div>
-      <div class="blk" id="dim-axis">
-        <span class="lab">Step axis</span>
-        <div class="seg" id="axis-seg" role="group" aria-label="step axis"></div>
-      </div>
-      <label class="blk" id="dim-lattice" hidden>
-        <span class="lab">Lattice size</span>
-        <select id="lattice-select" data-tip="Pick one size to compare α values at the same lattice size. Choose All sizes to compare the time curves across sizes."></select>
-      </label>
+      <span class="hint" id="alpha-hint" role="status"></span>
       <div class="menuwrap" id="menuwrap">
-        <span class="keys">keys <span class="q" id="q-keys" tabindex="0" role="button" aria-label="keyboard shortcuts">?</span></span>
         <button type="button" class="menubtn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menu"></button>
         <div class="menu" id="menu" hidden>
           <div class="blk" id="dim-rule">
@@ -250,9 +364,20 @@ details.fold .body { padding: 4px 0 8px; font-size: 14px; color: var(--ink-2); }
           <div class="foot"><span class="hint" id="menu-state"></span><button type="button" class="linkbtn" id="menu-reset">Reset</button></div>
         </div>
       </div>
+      <div class="blk" id="dim-alpha" inert>
+        <span class="lab"><span style="text-transform: none; font-size: 14px">α</span> <span class="q" id="q-alpha" tabindex="0" role="button" aria-label="How alpha affects alignment" data-tip="In general, the sum for the site and its six neighbours is divided by M^α, where M counts the particles on those seven sites. At α = 0, the field sums the particle direction vectors. At α = 1, it averages them.&#10;&#10;α controls how strongly crowding can amplify alignment.">?</span></span>
+        <div class="seg" id="alpha-seg" role="group" aria-label="alpha"></div>
+      </div>
+      <div id="grid-controls">
+        <div class="seg" id="grid-seg" role="group" aria-label="quantity"></div>
+        <span class="q" id="grid-caption" tabindex="0" role="button" aria-label="How to read the panels">?</span>
+        <div class="legend" id="grid-legend"></div>
+        <div class="opts" id="grid-opts"></div>
+        <div class="nscale" id="grid-nscale"></div>
+      </div>
     </div>
 
-    <div class="charts" id="charts">
+    <div class="charts" id="charts" hidden>
       <section class="card time" id="time">
         <div class="head"><h2 id="time-title">Island density over time</h2><div class="legend" id="time-legend"></div><div class="nscale" id="time-nscale"></div></div>
         <div class="chart" id="time-chart"></div>
@@ -269,8 +394,7 @@ details.fold .body { padding: 4px 0 8px; font-size: 14px; color: var(--ink-2); }
         <p class="caption" id="late-caption"></p>
       </section>
     </div>
-    <div class="grid" id="gridview" hidden>
-      <div class="card" style="padding: 6px 10px"><div class="head"><h2 id="grid-title">Island density over time, every α</h2><div class="seg" id="grid-seg" role="group" aria-label="quantity"></div><div class="legend" id="grid-legend"></div><div class="nscale" id="grid-nscale"></div></div><p class="caption" id="grid-caption"></p></div>
+    <div class="grid" id="gridview">
       <div class="cells" id="grid-cells"></div>
     </div>
     <div class="charts" id="lview" hidden>
@@ -287,9 +411,24 @@ details.fold .body { padding: 4px 0 8px; font-size: 14px; color: var(--ink-2); }
 
   <div class="bottom">
     <div id="load-error" hidden></div>
-    <details class="fold" id="numbers-fold"><summary>Chart values</summary><div class="body"><div class="tablewrap" id="late-numbers"></div></div></details>
-    <details class="fold" id="defs-fold"><summary>How to read the charts</summary><div class="body"><dl class="defs" id="defs-body"></dl></div></details>
+    <details class="fold" id="defs-fold">
+      <summary>How to read the charts</summary>
+      <div class="body">
+        <dl class="defs" id="shortcuts">
+          <dt>Keyboard shortcuts</dt>
+          <dd><kbd>?</kbd> Open this guide · <kbd>G</kbd> Switch between one α and all α · <kbd>L</kbd> Compare sizes</dd>
+          <dt>Choose a curve</dt>
+          <dd><kbd>←</kbd> <kbd>→</kbd> Change α · <kbd>Option (Alt)</kbd> + <kbd>←</kbd> <kbd>→</kbd> Change step in vs L</dd>
+          <dt>Time charts</dt>
+          <dd><kbd>X</kbd> Log or linear steps · <kbd>E</kbd> Density or entropy in all α · <kbd>R</kbd> Cycle through both, denser and larger boxes</dd>
+          <dt>Island definitions</dt>
+          <dd><kbd>1</kbd> Old · <kbd>2</kbd> New · <kbd>3</kbd> Densest</dd>
+        </dl>
+        <dl class="defs" id="defs-body"></dl>
+      </div>
+    </details>
     <details class="fold" id="findings-fold"><summary>What the runs show</summary><div class="body findings" id="findings-slot" aria-live="polite"></div></details>
+    <details class="fold" id="numbers-fold"><summary>Chart values</summary><div class="body"><div class="tablewrap" id="late-numbers"></div></div></details>
   </div>
 </div>
 
@@ -671,15 +810,24 @@ function drawLineChart(host, spec) {
   // spec.leaders: each label sits a little further right, joined to its own curve end by a thin line in the
   // curve's colour, so a label pushed away from its end does not seem to name the curve that ends beside it
   const lead = spec.leaders ? (narrow ? 8 : 14) : 0;
-  for (const e of kept) {
-    const lx = e.x + (e.mark ? 9 : 6) + lead;
+  // At 20k both sweeps can end together with 19 N labels. If the stack reaches the
+  // header, distribute those labels within the plot height, staggering them in the margin.
+  const crowded = kept.length > 1 && kept.some((e) => e.y < m.top);
+  const pitch = crowded ? ph / (kept.length - 1) : gap;
+  const stagger = crowded && pitch < 11.5 && spec.leaders;
+  for (const [i, e] of kept.entries()) {
+    if (crowded) e.y = m.top + i * pitch;
+    const lx = e.x + (stagger ? 7 + i % 2 * m.right / 2 : (e.mark ? 9 : 6) + lead);
     if (lead) gLabels.append(s("line", { class: "leader", x1: e.x + (e.mark ? 5 : 2), y1: e.y0, x2: lx - 2, y2: e.y, style: "stroke:" + e.color }));
-    gLabels.append(s("text", { class: e.muted ? "endlabel muted" : "endlabel", x: lx, y: e.y + 4, text: e.text }));
+    const label = s("text", { class: e.muted ? "endlabel muted" : "endlabel", x: lx, y: e.y + 4, text: e.text });
+    if (crowded) label.style.fontSize = (stagger ? 10.5 : Math.min(12.5, pitch - 1)) + "px";
+    if (stagger) label.setAttribute("data-fit", m.right / 2 + 1);
+    gLabels.append(label);
   }
   svg.append(gGrid, gAxes, gData, gLabels, gHover);
   host.append(svg);
-  // an axis title longer than its plot side is squeezed to fit
-  for (const t of svg.querySelectorAll("text.axis-title[data-fit]")) {
+  // Fit long axis titles and crowded end labels into their allotted space.
+  for (const t of svg.querySelectorAll("text[data-fit]")) {
     const avail = +t.getAttribute("data-fit") - 6;
     if (t.getComputedTextLength() > avail) { t.setAttribute("textLength", Math.max(10, avail)); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); }
   }
@@ -762,7 +910,7 @@ function matchedPairs(alpha) {
 
 /* ---------- state ---------- */
 const state = {
-  routes: new Set(["size"]),                  // boxes shown, at least one; at load the "Both changes" preset
+  routes: new Set(["size"]),                  // boxes shown, at least one
   rules: new Set(["busiest"]),                // islands shown, at least one
   alpha: 0.85,
   matched: false,                             // only the N present in both boxes; presets leave it alone
@@ -774,7 +922,7 @@ const state = {
   lattice: null,                              // one L in the fixed-density time plots, or all sizes
   seeds: false,                               // spatial entropy: each seed as a thin line behind the seed means
   gridShow: "density",                        // what the all-α panels show: "density" or "entropy"
-  menu: false,                                // the menu of boxes, islands and October comparisons is open
+  menu: false,
 };
 /* what the page shows at load, and what "Reset" in the menu returns to */
 const isDefaultChoice = () => sameSet(state.routes, ["size"]) && sameSet(state.rules, ["busiest"]) && state.longer && !state.matched && state.commonAlpha && state.lattice === null;
@@ -785,14 +933,12 @@ const entropyGrid = () => state.view === "grid" && state.gridShow === "entropy" 
 let model = null;
 /* a preset sets the boxes and islands; every control works as usual afterwards */
 const PRESETS = [
-  { id: "sep30", label: "Sep 30 plot", tip: "Recreate the September comparison with the old island definition in the 90 × 90 sweep. The intermediate α values now have four seeds.",
+  { id: "old", label: "Old island, 90 × 90 sweep", tip: "Use the old island definition for the density sweep on a fixed 90 × 90 lattice.",
     routes: ["density"], rules: ["old"] },
-  { id: "rule", label: "Island change", tip: "Compare all three island definitions on the same 90 × 90 runs.",
+  { id: "rule", label: "Three island definitions", tip: "Compare all three island definitions on the same 90 × 90 runs.",
     routes: ["density"], rules: ["old", "busiest", "densest"] },
-  { id: "route", label: "Count change", tip: "Compare adding particles by increasing density or lattice size. Both sweeps use the old island definition.",
+  { id: "route", label: "Density vs size sweep", tip: "Compare adding particles by increasing density or lattice size. Both sweeps use the old island definition.",
     routes: ["density", "size"], rules: ["old"] },
-  { id: "both", label: "Both changes", tip: "Show the fixed-density sweep with the new island definition. This is the default study view.",
-    routes: ["size"], rules: ["busiest"] },
 ];
 const sameSet = (set, arr) => set.size === arr.length && arr.every((x) => set.has(x));
 /* a preset shows as on while the boxes and islands match it */
@@ -808,14 +954,15 @@ const splitView = () => bothRoutes() && state.rules.size > 1;
 const commonAlphas = () => model.alphas.density.filter((a) => model.alphas.size.includes(a));
 const commonForced = () => bothRoutes() && state.matched;
 function alphasAvailable() {
-  if (state.view === "L" || !state.routes.has("density") || (entropyGrid() && !commonForced())) return model.alphas.size.slice();
+  if (state.view === "L") return model.alphas.size.filter((a) => model.entriesFor("size", a).some((e) => lateAtStep(e, state.stepL)));
+  if (!state.routes.has("density") || (entropyGrid() && !commonForced())) return model.alphas.size.slice();
   if (!state.routes.has("size")) return state.commonAlpha ? commonAlphas() : model.alphas.density.slice();
   if (state.commonAlpha || commonForced()) return commonAlphas();
   const set = new Set(activeRoutes().flatMap((r) => model.alphas[r]));
   return [...set].sort((a, b) => a - b);
 }
 const missingBoxNote = (alpha) => bothRoutes() && !model.alphas.size.includes(alpha) ? "denser box only" : null;
-const latticeFilter = () => state.routes.has("size") && !bothRoutes() ? state.lattice : null;
+const latticeFilter = () => state.view === "charts" && !state.routes.has("density") ? state.lattice : null;
 function timeEntriesFor(route, alpha) {
   const entries = model.entriesFor(route, alpha), L = latticeFilter();
   return route === "size" && L !== null ? entries.filter((entry) => entry.L === L) : entries;
@@ -826,7 +973,19 @@ function ensureAlpha() {
   if (!av.length || av.includes(state.alpha)) return;
   const from = state.alpha;
   state.alpha = av.reduce((b, a) => Math.abs(a - from) < Math.abs(b - from) ? a : b, av[0]);
-  alphaNote = "α " + from + " unavailable here";
+  alphaNote = "α " + from + " unavailable. Showing " + state.alpha + ".";
+}
+function alphaReason(a) {
+  if (state.view === "L" && model.alphas.size.includes(a)) {
+    const last = L_STEPS.filter((T) => model.entriesFor("size", a).some((e) => lateAtStep(e, T))).at(-1);
+    return "α " + a + " reaches " + fmtStep(last) + " in Larger box. Choose that step or an earlier one.";
+  }
+  const route = model.alphas.size.includes(a) ? "size" : "density";
+  const reason = "α " + a + " is available only in the " + ROUTES[route].chip + " sweep.";
+  if (state.view === "L") return reason + " Select one α to see the density sweep.";
+  if (commonForced()) return reason + " Turn off matched N and common α to include it.";
+  if (state.routes.has(route) && state.commonAlpha) return reason + " Turn off common α to include values from just one sweep.";
+  return reason;
 }
 /* line pattern = island (old dashed, new solid, densest dotted); line weight = box (denser thin with hollow
    markers, larger thick with filled markers). Buttons, legends and curves all use it. */
@@ -839,7 +998,16 @@ const boxSample = (route) => glyph({ width: BOX_SAMPLE[route].width, hollow: BOX
 const islandSample = (rule) => glyph({ dash: RULE_SAMPLE[rule].dash, width: 2 }, "currentColor");
 const timeStyle = (route, rule) => styleFor(route, rule);
 const lateStyle = (route, rule) => Object.assign(styleFor(route, rule), { markers: true });
-function renderAll() { const f = focusKey(); ensureAlpha(); ensureStep(); refreshStops(); renderRail(); renderCharts(); restoreFocus(f); }
+function renderAll() {
+  const f = focusKey();
+  hideTip(); clearTimeout(popTimer);
+  ensureStep(); ensureAlpha(); refreshStops(); renderRail(); renderCharts();
+  if (popEl) {
+    if (popEl.isConnected && !popEl.closest("[hidden], [inert]")) showPop(popEl);
+    else hidePop(true);
+  }
+  restoreFocus(f);
+}
 /* a redraw replaces the switches; the one that had keyboard focus gets it back, so Tab, Space and Enter keep their place */
 function focusKey() {
   const a = document.activeElement;
@@ -849,7 +1017,7 @@ function focusKey() {
 function restoreFocus(k) {
   if (!k || k.el.isConnected) return;
   const el = k.id ? $(k.id) : [...(($(k.host) || {}).children || [])].find((b) => b.textContent.trim() === k.text);
-  if (el && !el.closest("[hidden]")) el.focus({ preventScroll: true, focusVisible: true });
+  if (el && !el.closest("[hidden], [inert]")) el.focus({ preventScroll: true, focusVisible: true });
 }
 function renderCharts() {
   const grid = state.view === "grid", vsL = state.view === "L";
@@ -862,28 +1030,47 @@ function renderCharts() {
 function segControl(host, options, current, onPick) {
   host.replaceChildren(); host.classList.add("seg");
   for (const o of options) {
-    const b = h("button", { type: "button", "aria-pressed": String(o.value === current), disabled: o.disabled || null, "data-tip": o.title || null }, o.glyph || null, o.kbd ? h("kbd", { text: o.kbd }) : null, o.label);
+    const b = h("button", { type: "button", "aria-label": o.label, "aria-pressed": String(o.value === current), disabled: o.disabled, "data-tip": o.title || null });
+    if (host.id === "alpha-seg") {
+      if (o.label.startsWith("0.")) b.append(h("span", { class: "leading-zero", text: "0" }), o.label.slice(1));
+      else b.textContent = o.label;
+    } else {
+      b.dataset.label = o.label;
+      b.textContent = o.label;
+    }
     b.addEventListener("click", () => onPick(o.value));
     host.append(b);
   }
 }
-function chipControl(host, options, isOn, onToggle) {
+function chipControl(host, options, isOn, onToggle, reason) {
   host.replaceChildren(); host.className = "chips";
   for (const o of options) {
-    const b = h("button", { type: "button", class: "chip", "aria-pressed": String(isOn(o.value)), "data-tip": o.title || null }, o.glyph || null, o.kbd ? h("kbd", { text: o.kbd }) : null, o.label);
+    const b = h("button", { type: "button", class: "chip", "aria-pressed": String(isOn(o.value)), disabled: !!reason, "data-tip": reason || o.title }, o.glyph || null, o.kbd ? h("kbd", { text: o.kbd }) : null, o.label);
     b.addEventListener("click", () => onToggle(o.value));
     host.append(b);
   }
 }
 function toggleRoute(r) { if (state.routes.has(r)) { if (state.routes.size === 1) return; state.routes.delete(r); } else state.routes.add(r); }
 function toggleRule(r) { if (state.rules.has(r)) { if (state.rules.size === 1) return; state.rules.delete(r); } else state.rules.add(r); }
+function checkOption(host, id, label, checked, onChange, tip, reason) {
+  const cb = h("input", { type: "checkbox", id, disabled: !!reason });
+  cb.checked = checked;
+  cb.addEventListener("change", () => { onChange(cb.checked); renderAll(); });
+  host.append(h("label", { class: "check" + (reason ? " off" : ""), for: id, "data-tip": reason || tip }, cb, label));
+}
 function renderRail() {
-  // "vs L" draws the larger box only: the boxes, the presets (which choose boxes) and common α do not apply there
-  const vsL = state.view === "L", noIsland = entropyGrid();
-  $("dim-presets").hidden = vsL; $("dim-route").hidden = vsL; $("dim-step").hidden = !vsL; $("dim-axis").hidden = vsL; $("dim-rule").hidden = noIsland;
-  $("dim-alpha").hidden = state.view === "grid";
-  $("dim-lattice").hidden = vsL || !state.routes.has("size") || bothRoutes();
-  $("lattice-select").value = state.lattice === null ? "" : String(state.lattice);
+  const vsL = state.view === "L", grid = state.view === "grid", noIsland = entropyGrid();
+  $("time-controls").inert = vsL; $("dim-step").inert = !vsL;
+  $("dim-alpha").inert = grid; $("grid-controls").inert = !grid;
+  const lattice = $("lattice-select"), denser = !state.routes.has("size");
+  const fixed = grid ? "All α shows every size in the selected sweep. Select one α with Larger box to filter by size."
+    : denser ? "The denser sweep uses a fixed 90 × 90 lattice."
+    : bothRoutes() ? "Both sweeps are shown. Select Larger box alone to filter by size." : "";
+  lattice.disabled = !!fixed;
+  lattice.value = denser && !grid ? "90" : String(latticeFilter() ?? "");
+  const size90 = lattice.querySelector('[value="90"]');
+  if (size90) size90.textContent = denser ? "90" : "L = 90";
+  $("dim-lattice").dataset.tip = lattice.dataset.tip = fixed || "Keep one lattice size as you change α, or compare all sizes together.";
   segControl($("axis-seg"), [{ value: "log", label: "log", title: "Give early steps more room to see how islands form. Step 0 is shown on the linear axis." },
     { value: "linear", label: "linear", title: "Give equal step intervals equal width to see how runs change late in time." }], state.axis, (v) => { state.axis = v; renderAll(); });
   // the menu: its button names the boxes and islands drawn, and is outlined when they are not the ones at load
@@ -892,55 +1079,56 @@ function renderRail() {
     // the entropy has the larger box only: with both boxes chosen it names that, as the caption does
     const boxes = noIsland ? (bothRoutes() ? "larger box only" : "larger box") : bothRoutes() ? "both boxes" : ROUTES[activeRoutes()[0]].short;
     const btn = $("menu-btn"), same = isDefaultChoice();
-    btn.replaceChildren((vsL ? "" : boxes) + (vsL || noIsland ? "" : " · ") + (noIsland ? "" : islands) + (!vsL && state.routes.has("size") && !state.longer ? " · to step 20k" : ""),
+    const summary = (vsL ? "" : boxes) + (vsL || noIsland ? "" : " · ") + (noIsland ? "" : islands) + (!vsL && state.routes.has("size") && !state.longer ? " · to step 20k" : "");
+    btn.replaceChildren(h("span", { class: "summary", text: summary }),
       s("svg", { class: "caret", viewBox: "0 0 10 10", "aria-hidden": "true" }, s("path", { d: "M1.5 3.2 5 6.8 8.5 3.2", fill: "none", style: "stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round" })));
-    btn.setAttribute("aria-expanded", String(state.menu)); btn.classList.toggle("changed", !same);
-    btn.dataset.tip = state.menu ? "" : noIsland ? "Open the comparison settings. Spatial entropy describes the whole lattice in the larger-box sweep."
-      : vsL ? "Open to change which island definitions are shown." : "Open to choose the sweeps, island definitions and comparison presets.";
-    $("menu").hidden = !state.menu;
+    btn.classList.toggle("changed", !same);
+    btn.dataset.tip = summary + "\n" + (noIsland ? "Spatial entropy describes the whole lattice in the larger-box sweep."
+      : vsL ? "Open to change which island definitions are shown." : "Open to choose the sweeps, island definitions and comparison presets.");
     $("menu-reset").disabled = same; $("menu-state").textContent = same ? "default view" : "";
+    $("menu-reset").dataset.tip = same ? "The default comparison settings are already selected." : "Restore the larger box, new island, all sizes and full run length.";
   }
-  $("q-keys").dataset.tip = "← →   α\nG   one α / all α\nL   vs L"
-    + (vsL ? "\nOption (Alt) + ← / →   step" : "\nX   step axis: log / linear\nE   all α: island density / spatial entropy\nR   box: both, denser, larger")
-    + (noIsland ? "" : "\n1 2 3   islands: old, new, densest");
-  if (vsL) segControl($("step-seg"), L_STEPS.map((T) => ({ value: T, label: fmtStep(T), disabled: !stepHasLines(T), title: stepHasLines(T) ? null : "A size comparison needs at least two lattices that reached this step at the same α." })), state.stepL, (T) => { state.stepL = T; renderAll(); });
-  chipControl($("presets"), PRESETS.map((p) => ({ value: p.id, label: p.label, title: p.tip })), (id) => presetOn(PRESETS.find((p) => p.id === id)), applyPreset);
+  segControl($("step-seg"), L_STEPS.map((T) => ({ value: T, label: fmtStep(T), disabled: !stepHasLines(T), title: stepHasLines(T) ? null : "A size comparison needs at least two lattices that reached this step at the same α." })), state.stepL, (T) => { state.stepL = T; renderAll(); });
+
+  const boxReason = vsL ? "The size comparison uses only the Larger box sweep. Choose a time view to change sweeps." : "";
+  const ruleReason = noIsland ? "Spatial entropy measures the whole lattice. Choose island density to compare island definitions." : "";
+  const presetReason = boxReason || ruleReason;
+  for (const [id, reason] of [["dim-rule", ruleReason], ["dim-route", boxReason], ["dim-presets", presetReason]]) {
+    const lab = $(id).querySelector(".lab");
+    lab.classList.toggle("inactive", !!reason);
+    lab.dataset.tip = reason;
+  }
+  chipControl($("presets"), PRESETS.map((p) => ({ value: p.id, label: p.label, title: p.tip })), (id) => presetOn(PRESETS.find((p) => p.id === id)), applyPreset, presetReason);
   // boxes
   $("q-route").dataset.tip = "The 90 × 90 sweep increases the density at fixed size. The larger-box sweep increases the size at fixed density.\n\nChoose how to add particles. Thin lines and hollow markers mark the first sweep. Thick lines and filled markers mark the second.";
   const routeOpts = ROUTE_ORDER.map((r) => ({ value: r, label: ROUTES[r].chip, title: ROUTES[r].def, glyph: boxSample(r) }));
-  chipControl($("route-picks"), routeOpts, (r) => state.routes.has(r), (r) => { toggleRoute(r); renderAll(); });
+  chipControl($("route-picks"), routeOpts, (r) => state.routes.has(r), (r) => { toggleRoute(r); renderAll(); }, boxReason);
   const opts = $("route-opts"); opts.replaceChildren();
-  {
-    const both = bothRoutes();
-    const cb = h("input", { type: "checkbox", id: "opt-matched", disabled: both ? null : true }); cb.checked = state.matched;   // kept, greyed, with one box
-    cb.addEventListener("change", () => { state.matched = cb.checked; renderAll(); });
-    opts.append(h("label", { class: "check" + (both ? "" : " off"), for: "opt-matched", "data-tip": "Show settings with similar total particle counts in the two sweeps. The larger count can be up to 1.25 times the smaller. This option requires both sweeps." }, cb, "matched N"));
-  }
-  {
-    const larger = state.routes.has("size");
-    const cb = h("input", { type: "checkbox", id: "opt-longer", disabled: larger ? null : true }); cb.checked = state.longer;
-    cb.addEventListener("change", () => { state.longer = cb.checked; renderAll(); });
-    opts.append(h("label", { class: "check" + (larger ? "" : " off"), for: "opt-longer", "data-tip": "Turn this on to follow the larger-box runs to their ends. Turn it off to compare both sweeps through 20,000 steps. For late density versus N, the longer runs are compared over a shared window that ends with the shortest run at that α." }, cb, "longer runs"));
-  }
+  checkOption(opts, "opt-matched", "matched N", state.matched, (v) => { state.matched = v; },
+    "Show settings with similar total particle counts in the two sweeps. The larger count can be up to 1.25 times the smaller.",
+    boxReason || (!bothRoutes() && "Select both sweeps to match particle counts."));
+  checkOption(opts, "opt-longer", "longer runs", state.longer, (v) => { state.longer = v; },
+    "Follow the larger-box runs to their ends. Turn this off to compare both sweeps through 20,000 steps. For late density versus N, the shared window ends with the shortest run at that α.",
+    boxReason || (denser && "The Denser 90×90 runs end at step 20,000. Select Larger box for longer runs."));
   // islands
   $("q-rule").dataset.tip = "Choose which group of sites to measure. Island density is the average number of particles per site within that group.\n\nWhen comparing definitions, dashed lines show old, solid lines show new, and dotted lines show densest.";
   const ruleOpts = RULE_ORDER.map((r, i) => ({ value: r, label: RULES[r].chip, kbd: String(i + 1), title: RULES[r].def + (RULES[r].caveat ? "\n" + RULES[r].caveat : ""), glyph: islandSample(r) }));
-  chipControl($("rule-picks"), ruleOpts, (r) => state.rules.has(r), (r) => { toggleRule(r); renderAll(); });
-  // α
-  const av = alphasAvailable();
-  segControl($("alpha-seg"), av.map((a) => ({ value: a, label: String(a) })), state.alpha, (a) => { state.alpha = a; renderAll(); });
-  const ao = $("alpha-opts"); ao.replaceChildren(); ao.hidden = vsL || !state.routes.has("density");
-  {
-    const forced = commonForced(), ca = commonAlphas();
-    const cb = h("input", { type: "checkbox", id: "opt-common", disabled: forced ? true : null }); cb.checked = forced || state.commonAlpha;
-    cb.addEventListener("change", () => { state.commonAlpha = cb.checked; renderAll(); });
-    ao.append(h("label", { class: "check" + (forced ? " off" : ""), for: "opt-common", "data-tip": "Show the " + ca.length + " α values present in both sweeps (" + ca.join(", ") + ")." + (forced ? "\nMatched N requires this option." : "") }, cb, "common α"));
-  }
+  chipControl($("rule-picks"), ruleOpts, (r) => state.rules.has(r), (r) => { toggleRule(r); renderAll(); }, ruleReason);
+  // Keep the union in numerical order regardless of which subset can be selected.
+  const av = alphasAvailable(), all = uniq([...model.alphas.size, ...model.alphas.density]);
+  segControl($("alpha-seg"), all.map((a) => ({ value: a, label: String(a), disabled: !av.includes(a),
+    title: av.includes(a) ? null : alphaReason(a) })), state.alpha, (a) => { state.alpha = a; renderAll(); });
+  const ao = $("alpha-opts"); ao.replaceChildren();
+  const forced = commonForced(), ca = commonAlphas();
+  checkOption(ao, "opt-common", "common α", forced || state.commonAlpha, (v) => { state.commonAlpha = v; },
+    "Show the " + ca.length + " α values present in both sweeps (" + ca.join(", ") + ").",
+    boxReason || (forced && "Matched N requires α values present in both sweeps.") ||
+    (noIsland && "Spatial entropy uses only the larger-box sweep.") ||
+    (!state.routes.has("density") && "Select Denser 90×90 to limit that sweep to α values shared with Larger box."));
   $("alpha-hint").textContent = alphaNote;
   segControl($("view-seg"), [{ value: "charts", label: "one α", title: "Follow density and entropy over time for the selected α. The last chart compares late density across particle counts." },
     { value: "grid", label: "all α", title: "Compare time curves across α values, with one panel per α. Switch between density and entropy." },
     { value: "L", label: "vs L", title: "Compare lattice sizes at a common step. Density is on the left. Spatial entropy across α is on the right." }], state.view, (v) => { state.view = v; renderAll(); });
-  if (popEl && !popEl.isConnected) hidePop(true);   // its control was just redrawn
 }
 /* ---------- the N colour bar ---------- */
 function renderNScale(host, shownN) {
@@ -1076,15 +1264,14 @@ function entropySeriesFor(alpha) {
   }
   return { series: [...singles, ...means], shownN };
 }
-function seedsCheck(host, id) {
+function seedsCheck(host, id, reason) {
   host.replaceChildren();
-  const cb = h("input", { type: "checkbox", id }); cb.checked = state.seeds;
-  cb.addEventListener("change", () => { state.seeds = cb.checked; renderAll(); });
-  host.append(h("label", { class: "check", for: id, "data-tip": "Draw each run as a thin line behind the average. This shows when runs with the same settings behave differently." }, cb, "single seeds"));
+  checkOption(host, id, "single seeds", state.seeds, (v) => { state.seeds = v; },
+    "Draw each run as a thin line behind the average. This shows when runs with the same settings behave differently.", reason);
 }
 function entropyLegend(host) {
-  host.replaceChildren(h("span", { class: "item" }, glyph({ width: 2.8 }, "var(--ink-2)"), "seed mean"));
-  if (state.seeds) host.append(h("span", { class: "item" }, glyph({ width: 0.9 }, "var(--ink-2)"), "single seeds"));
+  host.replaceChildren(h("span", { class: "item" }, glyph({ width: 2.8 }, "var(--ink-2)"), "seed mean"),
+    h("span", { class: state.seeds ? "item" : "item reserved" }, glyph({ width: 0.9 }, "var(--ink-2)"), "single seeds"));
 }
 const entropyRefs = (short) => ENT_EVEN == null ? [] : [{ y: ENT_EVEN, label: (short ? "random start: " : "random start (step 0): ") + ENT_EVEN.toFixed(3) }];
 function renderEntropy() {
@@ -1109,9 +1296,8 @@ function renderGrid() {
   cells.replaceChildren();
   segControl($("grid-seg"), [{ value: "density", label: "island density", title: "See how crowded the selected island is over time." },
     { value: "entropy", label: "spatial entropy", disabled: !larger, title: larger ? ENT_TIP : "Select Larger box to see how particles concentrate across the whole lattice." }], ent ? "entropy" : "density", (v) => { state.gridShow = v; renderAll(); });
-  $("grid-title").textContent = (ent ? "Spatial entropy" : "Island density") + " · every α";
-  // the checkbox comes first, so the "single seeds" legend item it adds appears after it and does not push it along
-  if (ent) { const lg = $("grid-legend"); entropyLegend(lg); const box = h("span", { class: "item" }); lg.prepend(box); seedsCheck(box, "opt-seeds-grid"); } else styleLegend($("grid-legend"), false);
+  if (ent) entropyLegend($("grid-legend")); else styleLegend($("grid-legend"), false);
+  seedsCheck($("grid-opts"), "opt-seeds-grid", ent ? "" : "Choose spatial entropy in the larger-box sweep to see individual seeds.");
   // the island density sets the step axis in both cases, so switching the quantity keeps every panel's axis
   const dens = split ? rules.flatMap((r) => av.map((a) => Object.assign({ alpha: a, rule: r }, timeSeriesFor(a, [r])))) : av.map((a) => Object.assign({ alpha: a, rule: null }, timeSeriesFor(a, rules)));
   const panels = ent ? av.map((a) => Object.assign({ alpha: a, rule: null }, entropySeriesFor(a))) : dens;
@@ -1120,9 +1306,10 @@ function renderGrid() {
   // place every panel first, so each is measured at its final size, then draw
   let lastRule = null;
   for (const p of panels) {
-    if (split && p.rule !== lastRule) { cells.append(h("div", { class: "gsec", text: RULES[p.rule].chip })); lastRule = p.rule; }
     p.host = h("div", { class: "chart" });
     const mini = h("div", { class: "mini", "aria-label": "alpha " + p.alpha + (p.rule ? " " + RULES[p.rule].label : "") }, p.host);
+    // Each panel already names its rule. Start each set on a new row without an extra heading.
+    if (split && p.rule !== lastRule) { mini.classList.add("rule-start"); lastRule = p.rule; }
     mini.addEventListener("dblclick", () => { state.alpha = p.alpha; state.view = "charts"; renderAll(); });
     cells.append(mini);
   }
@@ -1134,9 +1321,7 @@ function renderGrid() {
   });
   const details = ent ? ["Higher means more concentrated", bothRoutes() ? "larger box only" : "Larger-box sweep", bothRoutes() && state.matched ? "matched N" : null]
     : [timeCaption(panels.flatMap((p) => p.series))];
-  const cap = $("grid-caption");
-  cap.textContent = [...details, "Double-click a panel for one α"].filter(Boolean).join(" · ");
-  cap.dataset.tip = ent ? ENT_TIP : cap.textContent;
+  $("grid-caption").dataset.tip = [...details, "Double-click a panel for one α"].filter(Boolean).join(" · ") + (ent ? "\n\n" + ENT_TIP : "");
 }
 
 /* ---------- late island density against N ---------- */
@@ -1377,8 +1562,6 @@ function renderVsL() {
     aria: "spatial entropy against alpha at step " + T + ", one line per box side", emptyText: "No saved lattices in the last quarter up to step " + T.toLocaleString("en-US") + ".",
   });
 
-  if (popEl === $("q-lside") || popEl === $("q-lright")) showPop(popEl);
-
   // ----- the same values as tables, in the bottom fold
   const numbers = $("late-numbers"); numbers.replaceChildren();
   const tbl = h("table", { class: "data" }, h("thead", {}, h("tr", {}, h("th", { text: "α" }), h("th", { class: "l", text: "island" }), sides.map((L) => h("th", { text: "L " + L })),
@@ -1450,7 +1633,7 @@ function placePop(el) {
   pop.style.left = x + "px"; pop.style.top = y + "px";
 }
 function showPop(el) {
-  const text = el.dataset.tip; if (!text) return;
+  const text = el.dataset.tip; if (!text || !el.isConnected || el.closest("[inert], [hidden]") || (el === $("menu-btn") && state.menu)) return;
   popEl = el; pop.textContent = text; pop.hidden = false; placePop(el);
 }
 function hidePop(force) {
@@ -1495,6 +1678,14 @@ function onKey(ev) {
   const k = ev.key;
   const arrow = k === "ArrowLeft" || k === "ArrowRight";
   if (ev.altKey && (state.view !== "L" || !arrow)) return;
+  if (k === "?") {
+    ev.preventDefault(); hidePop(true); hideTip(); setMenu(false);
+    const guide = $("defs-fold"); guide.open = true;
+    guide.style.setProperty("--rail-h", $("rail").offsetHeight + "px");
+    guide.querySelector("summary").focus({ preventScroll: true });
+    guide.scrollIntoView({ block: "start" });
+    return;
+  }
   if (arrow) {
     const selection = ev.altKey ? "stepL" : "alpha";
     const values = ev.altKey ? L_STEPS.filter(stepHasLines) : alphasAvailable();
@@ -1512,8 +1703,20 @@ function onKey(ev) {
   else if ((k === "e" || k === "E") && state.view === "grid" && state.routes.has("size")) { state.gridShow = state.gridShow === "entropy" ? "density" : "entropy"; renderAll(); }
 }
 /* the menu: its button opens and closes it; a click outside or Esc closes it; it stays open while its switches are used */
-function setMenu(open, refocus) { if (state.menu === open) return; state.menu = open; renderRail(); if (refocus) $("menu-btn").focus(); }
+function sizeMenu() {
+  if (state.menu) $("menu").style.setProperty("--menu-top", Math.ceil($("menuwrap").getBoundingClientRect().bottom) + 14 + "px");
+}
+function setMenu(open, refocus) {
+  if (state.menu === open) return;
+  state.menu = open;
+  $("menu-btn").setAttribute("aria-expanded", String(open));
+  $("menu").hidden = !open;
+  sizeMenu();
+  if (refocus) $("menu-btn").focus();
+}
 function wireMenu() {
+  window.addEventListener("resize", sizeMenu);
+  window.addEventListener("scroll", sizeMenu);
   $("menu-btn").addEventListener("click", () => { hidePop(true); setMenu(!state.menu); });
   $("menu-reset").addEventListener("click", () => { resetChoice(); renderAll(); });
   document.addEventListener("pointerdown", (ev) => { if (state.menu && !$("menuwrap").contains(ev.target) && !pop.contains(ev.target)) setMenu(false); });

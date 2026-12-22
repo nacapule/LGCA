@@ -43,25 +43,34 @@
   .ctl{display:grid;grid-template-columns:104px minmax(0,1fr) 64px;gap:6px 10px;align-items:center}
   .ctl label{color:var(--text-secondary);font-size:12px}
   .ctl .full{grid-column:2/4}
+  /* Both panels size the same slot, even when only one is available to the user. */
+  .viewPanels{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr)}
+  .viewPanels>.ctl{grid-area:1/1;align-content:start}
+  .viewPanels>[inert]{visibility:hidden;pointer-events:none}
   input[type=range]{accent-color:var(--accent)}
   .ctl input[type=range]{width:100%}
   input[type=number],input[type=text],select,textarea{background:var(--surface-1);color:var(--text-primary);
        border:1px solid var(--border);border-radius:5px;padding:3px 6px;font-size:12px;font-family:inherit}
   .ctl input[type=number],.ctl select{width:100%}
-  input:disabled{opacity:.45;cursor:not-allowed}
+  :disabled{cursor:not-allowed}
+  input:disabled,.presets button:disabled{opacity:.5}
+  /* The row wrappers use display:contents, so dim each grid cell once. */
+  .inactive>*{opacity:.55;filter:grayscale(1)}
+  .inactive .chk input:disabled{opacity:1}
   .note{color:var(--text-muted);font-size:11px}
   .chk{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-secondary);white-space:nowrap}
   .chk input[type=checkbox]{margin:0}
   .ctl .chk input[type=number]{width:46px}
+  #rowCeil>.chk{flex-wrap:wrap}
   .btnrow{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center}
   button,a.btn{display:inline-block;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);
        border-radius:6px;padding:4px 10px;font-family:inherit;font-size:13px;line-height:1.35;cursor:pointer;text-decoration:none}
-  button:hover,a.btn:hover{border-color:var(--accent)}
+  button:enabled:hover,a.btn:hover{border-color:var(--accent)}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   button.reset{background:var(--reset-bg);border-color:var(--reset-bd);color:var(--reset-fg)}
   button.reset:hover{border-color:var(--reset-fg)}
   button.sm,a.sm{font-size:11px;padding:2px 8px}
-  /* Segmented controls fill their cell like the other fields: the options share the frame */
+  /* Only the colours change on selection, so the segments keep their widths. */
   .seg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--surface-1)}
   .seg button{flex:1 1 auto;border:none;border-radius:0;padding:4px 6px;font-size:12px;background:transparent;white-space:nowrap}
   .seg button+button{border-left:1px solid var(--border)}
@@ -77,7 +86,19 @@
   .grp>*:hover,.grp>*:focus{position:relative;z-index:1}
   .grp input[type=number]{width:48px;font-size:13px;line-height:1.35;padding:4px 6px}
   #lblSpeed{white-space:nowrap}
+  #bDice{font-size:12px;padding:2px 4px;white-space:nowrap}
+  /* A long typed exponent can use the empty label column before it wraps. */
+  #alphaNote{grid-column:1/-1;display:flex;white-space:nowrap}
+  #alphaNote::before{content:"";flex:0 1 114px}
+  /* Reserve the longer label in each pair of model-specific presets. */
   .presets button{font-size:12px;padding:3px 8px}
+  .presets button:nth-child(2){min-width:8em}
+  .presets button:nth-child(3){min-width:5.75em}
+  #bCsv{min-width:7.25em}
+  #bSnapSave{min-width:13em}
+  #bSnapImp{min-width:9em}
+  .snapBody .btnrow button:nth-child(2){min-width:7em}
+  .snapBody .btnrow button:last-child{min-width:5em}
   .stats{display:flex;gap:2px 16px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--text-secondary)}
   .stats+.stats{margin-top:3px}
   .stats b{color:var(--text-primary);font-weight:600;font-variant-numeric:tabular-nums}
@@ -106,13 +127,16 @@
   summary.cardHd::after{content:"▸";margin-left:auto;color:var(--text-muted);font-size:11px}
   details[open]>summary.cardHd::after{content:"▾"}
   details.card[open]>summary.cardHd{margin-bottom:10px}
-  .dragH{cursor:grab;color:var(--text-muted);user-select:none;font-size:13px}
+  .dragH{cursor:grab;color:var(--text-secondary);user-select:none;font-size:13px;opacity:.4}
+  .cardHd:hover .dragH,.cardHd:focus-visible .dragH{opacity:1}
   details.card.dragging{opacity:0.45}
   /* What the colours mean, under the lattice: a bar with its two end values, or the six
      direction chips */
-  #hueLeg{display:none;align-items:center;gap:8px;font-size:11px;color:var(--text-secondary);margin-top:10px}
+  .stageLegend{display:grid;margin-top:10px;min-height:16px;font-size:11px;color:var(--text-secondary)}
+  #hueLeg,#dirLeg{grid-area:1/1;display:flex;align-items:center;gap:8px}
+  #hueLeg{white-space:nowrap}
   #hueBar{height:10px;flex:0 1 300px;border-radius:5px;border:1px solid var(--border)}
-  #dirLeg{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--text-secondary);margin-top:10px;flex-wrap:wrap}
+  #dirLeg{gap:10px;flex-wrap:wrap}
   #dirLeg .chip{width:9px;height:9px;margin-right:3px}
   #replayRow{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:11px;color:var(--text-muted)}
   #replayRow input[type=range]{flex:1;accent-color:var(--series-4)}
@@ -207,8 +231,10 @@
       <span title="Share of all particles that sit on the fullest site.">peak/N <b id="rdFrac">–</b></span>
       <span title="Effective occupied area, N² / Σ n², in sites: the number of sites the particles would cover if spread evenly. It falls as they concentrate.">effective area <b id="rdArea">–</b></span>
     </div>
-    <div id="hueLeg"><span id="hueL0">0</span><div id="hueBar"></div><span id="hueL1"></span></div>
-    <div id="dirLeg"></div>
+    <div class="stageLegend">
+      <div id="hueLeg"><span id="hueL0">0</span><div id="hueBar"></div><span id="hueL1"></span></div>
+      <div id="dirLeg"></div>
+    </div>
   </div>
 
   <details class="card" id="notesCard">
@@ -286,7 +312,7 @@
         <span class="note" title="It takes effect on Reset.">on reset</span>
         <label for="inSeed" title="Seed of the random stream. The same seed and settings give the same run. It takes effect on Reset.">seed</label>
         <input type="number" id="inSeed" step="1" value="12345">
-        <button id="bDice" title="Draw a random seed and reset." aria-label="random seed" style="padding:2px 6px">🎲</button>
+        <button id="bDice" title="Draw a random seed and reset." aria-label="random seed">random</button>
         <label title="How the alignment field scales with the particles that built it. The field is divided by Mᵅ, M being their number: sum is α = 0 (the reference program), average is α = 1, power takes any α from 0 to 2. An empty field gives no bias.">kernel</label>
         <span class="seg full" id="segKernel">
           <button data-v="sum">sum (C++)</button>
@@ -302,7 +328,7 @@
             <button id="bAlphaUp" class="sm" aria-label="Increase alpha by 0.1" title="Raise α by 0.1.">+0.1</button>
           </span>
         </span>
-        <span></span><span class="full note" id="alphaNote">field / Mᵅ with α = 0.8</span>
+        <span class="note" id="alphaNote">field / Mᵅ with α = 0.8</span>
         <span id="rowBosonField" style="display:contents">
           <label id="interactionRangeLabel" for="inInteractionRange" title="Maximum distance in lattice hops. Every site within this range contributes once, including the centre. Particles still move one hop per step.">interaction range</label>
           <select id="inInteractionRange" class="full" title="0: the site itself, as in the reference program. 1: the site and its six neighbours. Higher values include every surrounding ring up to that distance.">
@@ -310,12 +336,12 @@
             <option value="3">3</option><option value="4">4</option><option value="5">5</option>
             <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
           </select>
-          <span id="rowBosonAlign" style="display:contents">
+        </span>
+        <span id="rowBosonAlign" style="display:contents">
           <label title="nematic: particles align with an axis, so opposite directions count as aligned (the reference program). polar: particles align with a direction.">alignment</label>
           <span class="seg full" id="segAlign">
             <button data-v="nematic">nematic (C++)</button>
             <button data-v="polar" class="on">polar</button>
-          </span>
           </span>
         </span>
       </div>
@@ -334,7 +360,8 @@
           <button data-v="density" class="on">density</button>
           <button data-v="fields">other fields</button>
         </span>
-        <span id="rowsParticles" style="display:none">
+        <div class="viewPanels">
+        <span id="rowsParticles" class="ctl" inert>
           <label title="interpolated: each particle slides towards its next site between steps, for display only. raw states: the lattice at whole steps.">motion</label>
           <span class="seg full" id="segMotion">
             <button data-v="interp" class="on">interpolated</button>
@@ -354,7 +381,7 @@
           <label for="inGuides" title="Faint lattice lines and site dots, drawn once the view is zoomed in far enough and trails are off.">guides</label>
           <span class="full"><label class="chk"><input type="checkbox" id="inGuides" checked> when zoomed in</label></span>
         </span>
-        <span id="rowsFields" style="display:contents">
+        <span id="rowsFields" class="ctl">
           <label for="inView" title="density, log scale: particle count per site on a logarithmic scale up to the colour ceiling. density, relative: a square-root scale up to four times the initial mean count per site. density, C++ colours: the reference program's blue scale. alignment axis and net motion: the hue is the angle, the brightness its strength.">colour by</label>
           <select id="inView" class="full">
             <option value="countlog" selected>density, log scale</option>
@@ -364,11 +391,14 @@
             <option value="dir">net motion</option>
           </select>
           <span id="rowCeil" style="display:contents">
-            <label for="inRhoMax" title="Particle count per site drawn as white on the log scale. Fuller sites are white too, so a white patch is not a density plateau.">colour ceiling</label>
+            <label for="inRhoMax" title="Particle count per site drawn as white on the log scale. Fuller sites are white too, so a white patch is not a density plateau. Untick follow peak to set a fixed ceiling.">colour ceiling</label>
             <input type="number" id="inRhoMax" min="1" value="100" step="10" disabled>
             <span></span>
             <span></span>
-            <span class="full chk" title="The ceiling becomes the count of the fullest site, taken again every N steps. A colour then does not mean the same count at another step or in another run; for comparisons use a fixed ceiling."><label class="chk"><input type="checkbox" id="inRhoAuto" checked> follow peak</label> every <input type="number" id="inRhoEvery" min="1" value="1" step="1" aria-label="steps between ceiling updates"> steps</span>
+            <span class="full chk" title="The ceiling becomes the count of the fullest site, taken again every N steps. A colour then does not mean the same count at another step or in another run; for comparisons use a fixed ceiling.">
+              <label class="chk"><input type="checkbox" id="inRhoAuto" checked> follow peak</label>
+              <span class="chk" title="Tick follow peak to update the ceiling at this interval.">every <input type="number" id="inRhoEvery" min="1" value="1" step="1" aria-label="steps between ceiling updates"> steps</span>
+            </span>
           </span>
           <label for="inOver" title="axis bars: the local alignment axis of each block of sites. motion arrows: the net motion of each block. Both fade where the alignment is weak.">overlay</label>
           <select id="inOver" class="full">
@@ -376,13 +406,14 @@
             <option value="flux">motion arrows</option>
             <option value="none" selected>none</option>
           </select>
-          <span id="rowGrain" style="display:none">
+          <span id="rowGrain" style="display:contents">
             <label for="inBlock" title="Side of the overlay's blocks, in sites.">overlay grain</label>
             <select id="inBlock" class="full"><option>2</option><option selected>4</option><option>8</option></select>
           </span>
           <label for="inSmooth" title="crisp: each site is one block of colour. soft: neighbouring sites blend on screen. The readouts and the site inspector use exact counts either way.">render</label>
           <select id="inSmooth" class="full"><option value="soft">soft</option><option value="crisp" selected>crisp</option></select>
         </span>
+        </div>
         <span></span>
         <span class="full btnrow"><button id="bView" title="Show the whole lattice at zoom 1. Scroll to zoom, drag to pan, double-click to reset. Key: 0.">Reset view</button></span>
       </div>
@@ -405,7 +436,7 @@
       </div>
       <div class="btnrow" style="margin:8px 0 0">
         <button id="bCsv" title="Copy the chart's history as CSV: a row per step with the order parameters, the density readouts and the settings in use. Where the clipboard is unavailable it is saved as a file.">Copy CSV</button>
-        <label class="chk" title="Compute the band order, every 10 steps. Untick to skip its computation."><input type="checkbox" id="inBand" checked> band order</label>
+        <label class="chk" title="Compute the band order, every 10 steps. Untick to skip its computation. Slower on large lattices."><input type="checkbox" id="inBand" checked> band order</label>
       </div>
     </details>
     <details class="card" open data-card="snapshots">
@@ -2362,19 +2393,14 @@ ccv.addEventListener("mouseleave",()=>{ hoverT=null; $("tip").style.display="non
    values (the density scales from 0 to the count drawn as white, the hue scales over their
    angles), the particle view its six direction chips. */
 const rgbCss=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+$("dirLeg").innerHTML='<span>direction</span>'+DIRCOL.map((c,k)=>
+  `<span style="display:inline-flex;align-items:center"><span class="chip" style="background:${c}"></span>${DIRARR[k]}</span>`).join("");
 function updateLegends(){
-  const leg=$("hueLeg"), dl=$("dirLeg");
+  const leg=$("hueLeg"), particles=P.mode==="particles";
   scaleKey="";
-  if(P.mode==="particles"){
-    leg.style.display="none";
-    if(P.pcol==="dir"){
-      dl.style.display="flex";
-      dl.innerHTML='<span>direction</span>'+DIRCOL.map((c,k)=>
-        `<span style="display:inline-flex;align-items:center"><span class="chip" style="background:${c}"></span>${DIRARR[k]}</span>`).join("");
-    } else dl.style.display="none";
-    return;
-  }
-  dl.style.display="none"; leg.style.display="flex";
+  leg.style.visibility=particles?"hidden":"visible";
+  $("dirLeg").style.visibility=particles&&P.pcol==="dir"?"visible":"hidden";
+  if(particles) return;
   const mode=$("inView").value, stops=[];
   if(mode==="nem"){
     for(let a=0;a<=180;a+=15) stops.push(`hsl(${(a*2+180)%360} 80% 55%) ${(a/180*100).toFixed(0)}%`);
@@ -2541,9 +2567,10 @@ function buildPresets(){
     });
     row.appendChild(b);
   }
-  if(P.model==="boson") for(const a of [0,0.5,1]){
+  for(const a of [0,0.5,1]){
     const b=document.createElement("button"); b.textContent=`polar neighbours · α ${a}`;
-    b.title=`Sets the whole study setup: boson, 180 × 180, density 0.4, sensitivity 6, seed 12345, power α ${a}, neighbours only, polar; then shows the density view, paused.`;
+    b.disabled=P.model!=="boson";
+    b.title=b.disabled?"Applies to bosons.":`Sets the whole study setup: boson, 180 × 180, density 0.4, sensitivity 6, seed 12345, power α ${a}, neighbours only, polar; then shows the density view, paused.`;
     b.addEventListener("click",()=>{
       playing=false; $("bPlay").textContent="Play";
       applySnap({model:"boson",size:180,dens:0.4,sens:6,seed:12345,kernel:"power",alpha:a,bosonField:"neigh",bosonAlign:"polar"});
@@ -2553,18 +2580,23 @@ function buildPresets(){
 }
 
 /* ---------------- segmented controls ---------------- */
+function disableRow(id,disabled,reason){
+  const row=$(id);
+  row.classList.toggle("inactive",disabled);
+  if(disabled) row.dataset.tip=reason; else delete row.dataset.tip;
+  for(const control of row.querySelectorAll("button,input,select")) control.disabled=disabled;
+}
 function segWire(id,key,cb,guard){
   const seg=$(id);
   seg.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    if(b.disabled) return;
     if(guard&&!guard(b.dataset.v)) return;
-    seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
-    P[key]=b.dataset.v;
+    setSeg(id,key,b.dataset.v);
     if(cb) cb(b.dataset.v);
   }));
 }
 segWire("segModel","model",v=>{
   const fer=v==="fermion";
-  $("rowBosonField").style.display=fer?"none":"contents";
   if(fer){ if(+$("inDens").value>=1) $("inDens").value=0.2; $("inDens").max=0.95; }
   else $("inDens").removeAttribute("max");            // boson density has no upper limit
   const d={fermion:[0.8,0.2],boson:[OPENING.sens,OPENING.dens]}[v];
@@ -2572,7 +2604,7 @@ segWire("segModel","model",v=>{
   showInteractionRange(); buildPresets(); reset();
 },v=>v!=="boson"||P.model==="boson"||confirmInteractionRange(P.interactionRange));
 function updateAlpha(){
-  $("rowAlpha").style.display=P.kernel==="power"?"contents":"none";
+  disableRow("rowAlpha",P.kernel!=="power","Applies to the power α kernel.");
   const a=P.kernel==="sum"?0:P.kernel==="avg"?1:P.alpha;
   $("alphaNote").textContent=`field / Mᵅ with α = ${a}`;
 }
@@ -2595,10 +2627,9 @@ function confirmInteractionRange(r){
 }
 function showInteractionRange(){
   const fermion=P.model==="fermion";
-  // A retained high boson range stays editable before switching models, so Cancel
-  // on that switch never forces an expensive run just to reveal the range selector.
-  $("rowBosonField").style.display=fermion&&!(P.interactionRange>2)?"none":"contents";
-  $("rowBosonAlign").style.display=fermion?"none":"contents";
+  // After cancelling a switch to bosons, a high range can still be lowered here.
+  disableRow("rowBosonField",fermion&&!(P.interactionRange>2),"Applies to bosons.");
+  disableRow("rowBosonAlign",fermion,"Applies to bosons.");
   $("interactionRangeLabel").textContent=fermion?"boson range":"interaction range";
   $("interactionRangeLabel").title=fermion?"Used when switching to boson. Fermions always interact with their six neighbours.":
     "Maximum distance in lattice hops. Every site within this range contributes once, including the centre. Particles still move one hop per step.";
@@ -2624,16 +2655,24 @@ segWire("segAlign","bosonAlign");
 /* the density view sets the field controls for itself; "other fields" then starts from its
    own defaults, also when the particle view came in between, unless they were changed since */
 let densitySetFields=false;
-for(const id of ["inView","inOver","inSmooth"]) $(id).addEventListener("change",()=>{ densitySetFields=false; });
+for(const id of ["inView","inOver","inSmooth"]) $(id).addEventListener("change",()=>{
+  densitySetFields=false;
+  const colour=$("inView").value;
+  // The two field modes share a panel. Reflect a manual choice without applying a preset.
+  if(P.mode==="density"&&(colour==="nem"||colour==="dir"||$("inOver").value!=="none"))
+    setSeg("segMode","mode","fields");
+  syncFieldRows();
+  if(id==="inView") updateLegends();
+});
 /* follow peak: the ceiling box is greyed and shows the ceiling in use (updateScale), and the
    update interval is in use; the peak is taken again at once. Unticked, the box holds the
    fixed ceiling again: rhoFixed, the last one typed, or the markup's 100 (a reload can bring
    the box back holding a followed peak, which is not a fixed ceiling anyone chose). */
 let rhoFixed=$("inRhoAuto").checked?Math.max(1,+$("inRhoMax").getAttribute("value")||100):Math.max(1,+$("inRhoMax").value||100);
 function syncRhoAuto(){
-  const on=$("inRhoAuto").checked;
-  $("inRhoMax").disabled=on; $("inRhoEvery").disabled=!on; rhoAuto.epoch=-1;
-  if(!on) $("inRhoMax").value=rhoFixed;
+  syncFieldRows();
+  rhoAuto.epoch=-1;
+  if(!$("inRhoAuto").checked) $("inRhoMax").value=rhoFixed;
   scaleKey="";
 }
 $("inRhoAuto").addEventListener("change",syncRhoAuto);
@@ -2641,13 +2680,15 @@ $("inRhoMax").addEventListener("input",()=>{ const v=+$("inRhoMax").value; if(!$
 syncRhoAuto();            // a reload may bring the box back ticked
 /* the rows that apply: the colour ceiling belongs to the log density scale, the grain to an overlay */
 function syncFieldRows(){
-  $("rowCeil").style.display=$("inView").value==="countlog"?"contents":"none";
-  $("rowGrain").style.display=$("inOver").value!=="none"?"contents":"none";
+  const log=$("inView").value==="countlog", follow=$("inRhoAuto").checked;
+  disableRow("rowCeil",!log,"Applies to density, log scale.");
+  $("inRhoMax").disabled=!log||follow;
+  $("inRhoEvery").disabled=!log||!follow;
+  disableRow("rowGrain",$("inOver").value==="none","Applies when an overlay is selected.");
 }
-for(const id of ["inView","inOver"]) $(id).addEventListener("change",syncFieldRows);
 segWire("segMode","mode",v=>{
-  $("rowsParticles").style.display=v==="particles"?"contents":"none";
-  $("rowsFields").style.display=v!=="particles"?"contents":"none";
+  $("rowsParticles").inert=v!=="particles";
+  $("rowsFields").inert=v==="particles";
   if(v==="density"){ $("inView").value="countlog"; $("inOver").value="none"; $("inSmooth").value="crisp"; densitySetFields=true; }
   else if(v==="fields"&&densitySetFields){ $("inView").value="dens"; $("inOver").value="flux"; $("inSmooth").value="soft"; densitySetFields=false; }
   needTrailClear=true; syncFieldRows(); updateLegends();
@@ -2729,7 +2770,6 @@ $("bLive").addEventListener("click",()=>{ exitReplay(); });
 $("inReplay").addEventListener("input",e=>{
   enterReplay(+e.target.value); drawChart();
 });
-$("inView").addEventListener("change",updateLegends);
 $("inBand").addEventListener("change",()=>{
   if(sim&&$("inBand").checked) sim._b=null;     // no stale value: "–" until the next sample
   if(replay.on){ replay.askedK=-1; requestSlot(replay.k); }
@@ -2840,7 +2880,6 @@ function applySnap(s){
   if(s.model==="boson"&&!confirmInteractionRange(s.interactionRange)) return false;
   setSeg("segModel","model",s.model);
   const fer=s.model==="fermion";
-  $("rowBosonField").style.display=fer?"none":"contents";
   if(fer) $("inDens").max=0.95; else $("inDens").removeAttribute("max");
   buildPresets();
   if(![...$("inSize").options].some(o=>+o.value===+s.size)){
@@ -2930,8 +2969,8 @@ $("snapFile").addEventListener("change",e=>{
     if(!list){ alert("Not a settings file: expected one saved setting or a list of them."); return; }
     let n=0;
     for(const s of list){ const recipe=validatedSettings(s); if(recipe){ snaps.push(recipe); n++; } }
-    const stored=persistSnaps(); renderSnaps();
-    $("bSnapImp").textContent=stored?`Imported ${n}`:`Imported ${n} for this session`;
+    persistSnaps(); renderSnaps();   // snapStore carries the session-only warning beside Import
+    $("bSnapImp").textContent=`Imported ${n}`;
     if(n<list.length) alert(`Imported ${n} settings; skipped ${list.length-n} invalid entries.`);
     setTimeout(()=>$("bSnapImp").textContent="Import",1500);
   });
@@ -3032,6 +3071,8 @@ function tipOf(el){
 function hintSource(start){
   const el=start&&(start.closest?start:start.parentNode);
   if(!el||!el.closest) return null;
+  const inactive=el.closest(".inactive");
+  if(inactive) return [el,inactive];    // anchor on the cell because display:contents has no box
   const own=el.closest("[title],[data-tip]");
   if(own) return [own,own];
   const grid=el.closest(".ctl");

@@ -1710,8 +1710,12 @@ async function verifyPage(glue) {
        assert.deepEqual(lab.P, params, "cancelling the model switch changed live settings");
        assert.deepEqual(lab.currentSettings(), settings, "cancelling the model switch changed recipe controls");
        assert(fermion.classList.contains("on") && !boson.classList.contains("on"), "cancelling changed the selected model");
-       assert.equal(page.$("rowBosonField").style.display, "contents", "the retained high range cannot be lowered before switching");
-       assert.equal(page.$("rowBosonAlign").style.display, "none", "fermion mode exposes boson alignment");
+       const range = page.$("inInteractionRange"), align = page.$("segAlign").querySelectorAll("button");
+       assert.equal(range.disabled, false, "the retained high range cannot be lowered before switching");
+       assert.deepEqual(align.map(b => b.disabled), [true, true], "fermion mode enables boson alignment");
+       page.$("segAlign").querySelector('[data-v="nematic"]').click();  // the stand-in dispatches even on disabled buttons
+       assert.equal(lab.P.bosonAlign, "polar", "a disabled button changed the retained alignment");
+       assert.equal(page.$("segAlign").querySelector(".on").dataset.v, "polar");
        assert.equal(page.$("interactionRangeLabel").textContent, "boson range", "the retained range is not identified as boson-only");
        assert.equal(lab.epoch, epoch, "cancelling reset the current run");
        assert.equal(lab.sim, sim, "cancelling replaced the current run");
@@ -1721,6 +1725,7 @@ async function verifyPage(glue) {
        assert.equal(page.confirmations.length, 2, "the accepted model switch did not request confirmation");
        assert.equal(lab.P.model, "boson");
        assert.equal(lab.P.interactionRange, 9, "the accepted model switch changed the saved range");
+       assert.deepEqual(align.map(b => b.disabled), [false, false]);
        assert(boson.classList.contains("on") && !fermion.classList.contains("on"), "the accepted model is not selected");
        assert(lab.epoch > epoch && lab.sim !== sim, "accepting did not start a new run");
        await page.settle(() => lab.sim.model === "boson" && lab.sim.frameT === 1 && page.idle(), "the accepted boson run");
@@ -1730,16 +1735,19 @@ async function verifyPage(glue) {
        await page.settle(() => lab.sim.model === "fermion" && lab.sim.frameT === 1 && page.idle(), "back in fermion mode");
        page.confirmResult = false; boson.click();
        const cancelledEpoch=lab.epoch, cancelledSim=lab.sim, prompts=page.confirmations.length;
-       assert.equal(page.$("rowBosonField").style.display, "contents", "Cancel hides the recovery control");
-       page.$("inInteractionRange").value="1"; page.$("inInteractionRange").dispatch("change");
+       assert.equal(range.disabled, false, "Cancel disables the recovery control");
+       range.value="1"; range.dispatch("change");
        assert.equal(lab.P.model, "fermion");
+       assert.equal(range.disabled, true, "a lowered boson range stays editable in fermion mode");
+       assert.deepEqual(align.map(b => b.disabled), [true, true]);
        assert.equal(lab.epoch, cancelledEpoch, "lowering the pending boson range reset the fermion run");
        assert.equal(lab.sim, cancelledSim);
        boson.click();
        assert.equal(page.confirmations.length, prompts, "the lowered range still requires confirmation");
        await page.settle(() => lab.sim.model === "boson" && lab.sim.frameT === 1 && page.idle(), "boson mode at a lower range");
+       assert.equal(range.disabled, false);
        assert(lab.hist.cfg.every(cfg => cfg.interactionRange === 1));
-     }, null],
+     }, ["if(b.disabled) return;", ""]],
     ["cancelling a large-range recipe preserves every setting and the current run", {},
      async page => {
        await page.settle(() => page.lab.sim.engine !== "", "the init reply");
@@ -2102,10 +2110,72 @@ async function verifyPage(glue) {
        assert.equal(page.$("inView").value, "nem", "a choice made in other fields was not kept");
        view("density"); view("particles"); view("fields");
        assert.deepEqual(fields(), ["dens", "flux", "soft"], "density, particles, then other fields");
-       view("density"); page.$("inView").value = "dir"; page.$("inView").dispatch("change"); view("fields");
-       assert.equal(page.$("inView").value, "dir", "a choice made in the density view was not kept");
+       view("density"); page.$("inView").value = "dir"; page.$("inView").dispatch("change");
+       assert.equal(seg.querySelector(".on").dataset.v, "fields", "the highlight did not follow the colour choice");
+       view("fields");
+       assert.deepEqual(fields(), ["dir", "none", "crisp"], "a choice made in the density view was not kept");
      },
      ["else if(v===\"fields\"&&densitySetFields)", "else if(false)"]],
+    ["manual field choices move the highlight without applying a preset or switching back", {},
+     async page => {
+       const {lab, $} = page, seg = $("segMode");
+       const change = (id, value) => { $(id).value = value; $(id).dispatch("change"); };
+       const check = (mode, colour, overlay) => {
+         assert.equal(lab.P.mode, mode);
+         assert.deepEqual(seg.querySelectorAll(".on").map(b => b.dataset.v), [mode]);
+         assert.deepEqual(["inView", "inOver", "inSmooth"].map(id => $(id).value), [colour, overlay, "crisp"]);
+       };
+       for (const colour of ["dens", "classic", "countlog"]) {
+         change("inView", colour); check("density", colour, "none");
+       }
+       for (const colour of ["dir", "nem"]) {
+         seg.querySelector('[data-v="density"]').click();
+         change("inView", colour); check("fields", colour, "none");
+         change("inView", "countlog"); check("fields", "countlog", "none");
+       }
+       for (const overlay of ["flux", "axis"]) {
+         seg.querySelector('[data-v="density"]').click();
+         change("inOver", overlay); check("fields", "countlog", overlay);
+         change("inOver", "none"); check("fields", "countlog", "none");
+       }
+     },
+     ['setSeg("segMode","mode","fields");', 'P.mode="fields";']],
+    ["the view panels alternate in place and the ceiling and overlay controls keep their values", {},
+     async page => {
+       const {$} = page, view = v => $("segMode").querySelector(`[data-v="${v}"]`).click();
+       const disabled = () => ["inRhoMax", "inRhoAuto", "inRhoEvery", "inBlock"].map(id => $(id).disabled);
+       const panels = () => [$("rowsParticles").inert, $("rowsFields").inert];
+       assert.deepEqual(panels(), [true, false]);
+       assert.deepEqual(disabled(), [true, false, false, true]);
+       $("inRhoEvery").value = "7";
+       $("inRhoAuto").checked = false; $("inRhoAuto").dispatch("change");
+       $("inRhoMax").value = "42"; $("inRhoMax").dispatch("input");
+       assert.deepEqual(disabled(), [false, false, true, true]);
+       view("particles"); assert.deepEqual(panels(), [false, true]);
+       view("fields"); assert.deepEqual(panels(), [true, false]);
+       assert.deepEqual(disabled(), [true, true, true, false]);
+       $("inBlock").value = "8";
+       view("density");
+       assert.deepEqual(disabled(), [false, false, true, true]);
+       assert.deepEqual(["inRhoMax", "inRhoEvery", "inBlock"].map(id => $(id).value), ["42", "7", "8"]);
+       $("inRhoAuto").checked = true; $("inRhoAuto").dispatch("change");
+       view("fields"); assert.deepEqual(disabled(), [true, true, true, false]);
+     },
+     [['$("inRhoMax").disabled=!log||follow;', '$("inRhoMax").disabled=follow;'],
+      ['$("rowsFields").inert=v==="particles";', '$("rowsFields").inert=false;']]],
+    ["fixed kernels disable the power controls and keep the chosen exponent", {},
+     async page => {
+       const {$, lab} = page;
+       $("numAlpha").value = "1.25"; $("numAlpha").dispatch("input");
+       for (const [kernel, effective] of [["sum", 0], ["avg", 1], ["power", 1.25]]) {
+         $("segKernel").querySelector(`[data-v="${kernel}"]`).click();
+         for (const id of ["inAlpha", "numAlpha", "bAlphaDown", "bAlphaUp"])
+           assert.equal($(id).disabled, kernel !== "power", `${kernel}: ${id}`);
+         assert.deepEqual([lab.P.alpha, $("inAlpha").value, $("numAlpha").value], [1.25, "1.25", "1.25"]);
+         assert.equal($("alphaNote").textContent, `field / Mᵅ with α = ${effective}`);
+       }
+     },
+     ['disableRow("rowAlpha",P.kernel!=="power",', 'disableRow("rowAlpha",false,']],
     ["a typed α applies while typing when it is between 0 and 2", {},
      async page => {
        page.$("segKernel").querySelector('[data-v="power"]').click();

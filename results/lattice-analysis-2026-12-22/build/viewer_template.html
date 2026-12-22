@@ -49,17 +49,25 @@ button,select { font:inherit; color:var(--ink); cursor:pointer; background:var(-
 button:hover,select:hover { border-color:var(--ink-2); }
 button:disabled { cursor:default; opacity:.5; }
 .top,.bar,.blk,.head,.legend,.bottom,.row,.summary,.inspect,.actions { display:flex; align-items:center; flex-wrap:wrap; min-width:0; gap:5px 9px; }
-.top { padding:8px 14px; border-bottom:1px solid var(--line); gap:5px 16px; }
+.top { display:grid; grid-template-columns:auto minmax(0,1fr) auto; padding:8px 14px; border-bottom:1px solid var(--line); gap:3px 16px; }
 h1,h2,p { margin:0; }
 h1 { font-size:19px; letter-spacing:-.01em; }
 h2 { font-size:15.5px; line-height:1.25; }
 .line,.caption,.hint,.summary,.legend,.inspect,.body { color:var(--ink-2); }
-.settings { color:var(--muted); font-size:13px; margin-left:auto; }
+.settings { grid-column:1 / 3; color:var(--ink-2); font-size:13px; }
 .actions { gap:5px; }
-#theme,#help,.step { padding:0; min-width:32px; display:grid; place-items:center; }
-#theme svg { width:17px; height:17px; }
-#load { font-weight:600; }
-#load svg { vertical-align:-3px; margin-right:5px; }
+.menu-wrap { position:relative; grid-column:3; grid-row:1 / 3; z-index:40; }
+#menuButton { border-color:var(--line); padding-inline:12px; }
+#menuButton:hover,#menuButton[aria-expanded=true] { border-color:var(--axis); }
+#menu { position:absolute; right:0; top:calc(100% + 5px); padding:5px; width:min(252px,calc(100vw - 24px)); max-height:calc(100vh - 80px); overflow:auto; background:var(--surface); box-shadow:0 6px 24px rgba(0,0,0,.16),0 0 0 1px var(--line); border-radius:9px; }
+#menu button { display:block; width:100%; border:0; text-align:left; padding:6px 10px; }
+#menu button:is(:hover,:focus) { background:var(--surface-2); outline-offset:-2px; }
+#menu [role=group] { border-block:1px solid var(--line); margin:4px 0; padding:5px 0; }
+#menu [role=menuitemradio]::before { content:"✓"; display:inline-block; width:20px; visibility:hidden; }
+#menu [aria-checked=true]::before { visibility:visible; }
+#menu .lab,#folderHint { display:block; padding:2px 10px; }
+#folderHint { font-size:12px; color:var(--ink-2); }
+.step { padding:0; display:grid; place-items:center; }
 .stage { padding:0 14px 10px; }
 .bar { position:sticky; top:0; z-index:30; padding:7px 0; background:var(--bg); box-shadow:0 1px 0 var(--line); gap:6px 12px; margin-bottom:10px; }
 .blk { gap:5px; }
@@ -69,13 +77,16 @@ select { min-width:0; text-overflow:ellipsis; padding:4px 5px; }
 .choose select,.peaks select { width:100%; }
 .peaks { flex:0 0 192px; }
 .step { font-size:21px; line-height:1; min-width:26px; }
-#stateCount { min-width:6ch; color:var(--ink-2); font-size:12px; white-space:nowrap; text-align:center; }
+#stateCount { width:7ch; color:var(--ink-2); font-size:12px; white-space:nowrap; text-align:center; }
 #radiusBox { font-size:12.5px; color:var(--ink-2); gap:4px; }
 input[type=range] { width:76px; margin:0; accent-color:var(--accent); cursor:pointer; }
-output { min-width:2ch; }
-#help { border-radius:50%; font-weight:600; min-height:26px; min-width:26px; }
+#radiusBox:has(:disabled) { opacity:.55; cursor:help; }
+#radius:disabled { cursor:help; }
+#radius { height:20px; }
+#radiusValue { width:2.5ch; }
 .seg { display:inline-flex; flex-wrap:wrap; align-items:center; gap:2px; background:var(--surface-2); padding:2px; border-radius:7px; }
 .seg button { min-height:28px; border:0; background:transparent; color:var(--ink-2); border-radius:5px; padding:5px 9px; white-space:nowrap; line-height:1.1; }
+.seg button::before { content:attr(data-label); display:block; font-weight:700; height:0; visibility:hidden; overflow:hidden; }
 .seg button:hover { color:var(--ink); background:color-mix(in srgb,var(--surface) 60%,transparent); }
 .seg button[aria-pressed=true] { background:var(--surface); color:var(--ink); box-shadow:var(--shadow); font-weight:700; }
 .workspace,.profiles { display:grid; grid-template-columns:minmax(0,58fr) minmax(0,42fr); gap:10px; }
@@ -94,12 +105,32 @@ canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:non
 .chip[aria-pressed=true]::before { background:var(--ink-2); border-color:var(--ink-2); }
 #threshold { position:absolute; bottom:6px; right:4px; max-width:95%; font-size:12px; background:var(--surface); color:var(--ink-2); padding:4px 9px; border-radius:12px; box-shadow:var(--shadow); }
 .summary,.caption,.hint,.inspect,.legend { font-size:12.5px; }
-.summary { gap:2px 10px; min-height:20px; }
-#observation { padding:1px 0 2px; }
+.summary { display:grid; position:relative; grid-template-columns:15ch minmax(0,1fr) 76px 112px 159px; gap:2px 7px; line-height:21px; }
+.summary > :is(span,b),#contextText,#inspect,.settings { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#evolution { cursor:help; text-decoration:underline dotted var(--axis); text-underline-offset:3px; }
+#basisTip { position:absolute; display:none; top:100%; left:0; z-index:10; }
+#evolution:is(:hover,:focus) + #basisTip { display:block; }
+#observation { display:flex; align-items:center; height:36px; flex:none; padding:0; }
+#localBar,#selectors,#scrub { display:flex; align-items:center; min-width:0; gap:5px; white-space:nowrap; }
+#localBar { display:grid; grid-template-columns:minmax(0,1fr) max(256px,39%); width:100%; gap:8px; }
+#selectors { justify-content:flex-end; }
+#selectors:empty { display:none; }
+#selectors:empty + #scrub { grid-column:1 / -1; }
+#selectors label { display:flex; align-items:center; min-width:0; gap:3px; }
+#selectors select { font-size:12px; padding:2px; min-height:27px; width:60px; }
+#selectors [data-param=L] { width:53px; }
+#selectors [data-param=seed] { width:86px; }
+#selectors [data-param=path] { width:92px; }
+#scrub { flex:1; }
+#scrub .step { min-height:27px; }
+#checkpoint { flex:1; min-width:32px; }
+#timeReadout { width:17ch; font-size:12px; text-align:right; }
 .summary b,.inspect b,.caption b,.body b { color:var(--ink); }
-.inspect { min-height:35px; border-top:1px solid var(--line); padding:5px 0 0; gap:4px 8px; }
-.inspect .actions { margin-left:auto; }
-.inspect:has(#bars:not([hidden])) #inspect { border-radius:6px; background:var(--surface-2); padding:4px 7px; }
+.inspect { display:grid; grid-template-columns:minmax(0,1fr) 40px auto; min-height:35px; border-top:1px solid var(--line); padding:5px 0 0; gap:4px 8px; }
+.inspect .actions { flex-wrap:nowrap; }
+.inspect [aria-hidden=true] { visibility:hidden; }
+#inspect { border-radius:6px; padding:4px 7px; height:27px; line-height:19px; }
+.inspect:has(#bars[aria-hidden=false]) #inspect { background:var(--surface-2); }
 #bars { display:flex; align-items:end; gap:2px; height:20px; }
 #bars i { display:block; width:5px; border-radius:1px; }
 .row { justify-content:space-between; gap:4px 8px; }
@@ -109,6 +140,8 @@ canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:non
 .legend .band { width:13px; height:10px; border:1px solid color-mix(in srgb,var(--ring) 40%,transparent); background:color-mix(in srgb,var(--ring) var(--fill),transparent); }
 .legend i.dashed { border-top-style:dashed; }
 .legend i.ghost { border-top-style:dotted; }
+#cutIQR i { background:linear-gradient(135deg,var(--par) 50%,var(--perp) 50%); opacity:.45; border:0; }
+#cutIQR.dim { opacity:.45; }
 .par { color:var(--par); }
 .perp { color:var(--perp); }
 .chart { position:relative; flex:1 1 0; min-height:136px; min-width:0; touch-action:pan-y; cursor:crosshair; }
@@ -119,16 +152,18 @@ canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:non
 .chart .cross { stroke:var(--ink-2); stroke-dasharray:3 3; }
 .chart .title { font-size:12.5px; fill:var(--ink); }
 .caption { padding-top:3px; }
-.tip,.pop { position:fixed; z-index:60; max-width:min(332px,calc(100vw - 16px)); padding:8px 11px; background:var(--surface); color:var(--ink); border-radius:6px; box-shadow:0 6px 20px rgba(0,0,0,.18),0 0 0 1px var(--line); font-size:13px; line-height:1.5; }
-.tip { pointer-events:none; }
-.pop { max-height:calc(100vh - 20px); overflow:auto; }
-.pop p { margin-top:5px; }
+#asymmetry,#ringCaption { line-height:18px; height:39px; flex:none; }
+#asymmetry sub,#inspect sub { line-height:0; }
+.tip { position:fixed; z-index:60; max-width:min(332px,calc(100vw - 16px)); padding:8px 11px; background:var(--surface); color:var(--ink); border-radius:6px; box-shadow:0 6px 20px rgba(0,0,0,.18),0 0 0 1px var(--line); font-size:13px; line-height:1.5; pointer-events:none; }
 .bottom { align-items:flex-start; gap:2px 28px; border-top:1px solid var(--line); padding:6px 14px 16px; }
 .fold { min-width:0; }
 .fold[open] { flex-basis:100%; }
 .fold summary { cursor:pointer; font-size:14px; color:var(--ink-2); padding:3px 0; font-weight:700; }
 .fold summary:hover { color:var(--ink); }
 .body { padding:4px 0 8px; }
+#source { overflow-wrap:anywhere; }
+#basis { margin-top:4px; }
+#reading { scroll-margin-top:120px; }
 .defs { margin:0; display:grid; grid-template-columns:max-content 1fr; gap:5px 14px; max-width:116ch; }
 .defs dt { font-weight:700; color:var(--ink); }
 .defs dd { margin:0; }
@@ -144,7 +179,7 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
 #numbers { display:flex; flex-wrap:wrap; gap:4px 16px; margin:7px 0; }
 #numbers span { white-space:nowrap; }
 #drop { position:fixed; inset:0; z-index:100; display:grid; place-items:center; text-align:center; background:color-mix(in srgb,var(--surface) 90%,transparent); border:4px dashed var(--focus); font-size:20px; padding:12px; pointer-events:none; }
-.banner { margin-bottom:10px; padding:7px 12px; border-radius:var(--radius); background:var(--surface); border-left:4px solid var(--par); display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.banner { position:fixed; z-index:45; inset:auto 12px 12px auto; max-width:calc(100vw - 24px); padding:7px 12px; border-radius:var(--radius); box-shadow:var(--shadow); background:var(--surface); border-left:4px solid var(--par); display:flex; justify-content:space-between; align-items:center; gap:10px; }
 #status { position:fixed; inset:auto 12px 12px auto; z-index:45; padding:6px 10px; background:var(--ink); color:var(--surface); border-radius:6px; }
 #status:empty { display:none; }
 @media (min-width:1200px) {
@@ -155,7 +190,6 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
  .peaks { grid-template-columns:minmax(0,1fr); }
  .scale-group { border-left:1px solid var(--line); padding-left:12px; }
  #radiusBox { grid-template-columns:auto auto; grid-template-rows:auto 32px; }
- #help { margin-bottom:3px; }
 }
 @media (max-width:1320px) {
  .bar { gap:5px 8px; } .bar .seg button { padding-inline:6px; }
@@ -167,15 +201,15 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
  .peaks { flex:1 1 35%; }
  .bar select { flex:1; width:0; }
 }
-@media (min-width:701px) and (max-width:1199px) {
- .choose:has(+ #return:not([hidden])) { flex-basis:calc(55% - 150px); }
-}
 @media (max-width:1119px) {
  .workspace { grid-template-columns:1fr; }
  .profiles { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto; }
  .profiles .card { min-height:360px; }
  .scene { height:clamp(420px,58vh,650px); }
- .settings { margin-left:0; } .top .actions { margin-left:auto; }
+ .top { grid-template-columns:minmax(0,1fr) auto; }
+ .top .line { grid-row:2; }
+ .settings { grid-row:3; }
+ .menu-wrap { grid-column:2; grid-row:1 / 3; }
 }
 @media (max-width:800px) {
  .profiles { grid-template-columns:1fr; }
@@ -187,10 +221,22 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
 @media (max-width:700px) {
  .choose,.peaks { flex-basis:100%; }
  .bar { position:static; }
+ .summary { grid-template-columns:15ch minmax(0,1fr) 75px; }
+ #summaryOrder { grid-row:2; grid-column:1 / 3; }
+ #summaryPeak { grid-row:2; grid-column:2 / 4; justify-self:end; width:min(159px,100%); }
+ #observation { height:65px; }
+ #contextText { white-space:normal; line-height:18px; max-height:54px; overflow-wrap:anywhere; }
+ #localBar { display:flex; flex-direction:column; align-items:stretch; gap:4px; }
+ #selectors select { flex:1; }
+ .inspect { grid-template-columns:minmax(0,1fr) 40px; }
+ .inspect .actions { grid-column:1 / -1; justify-content:end; }
+ #reading { scroll-margin-top:8px; }
 }
 @media (max-width:590px) {
- .top { gap:5px 8px; } .top .actions { margin-left:0; }
- .settings { font-size:12px; }
+ .top { gap:5px 8px; }
+ .top .line { grid-column:1 / 3; }
+ .menu-wrap { grid-row:1; }
+ .settings { font-size:12px; white-space:normal; line-height:16px; height:48px; }
  .bar { justify-content:space-between; gap:5px; }
  .bar button,.bar select { font-size:12px; }
  .bar .lab { font-size:10.5px; }
@@ -199,6 +245,12 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
  .defs { grid-template-columns:1fr; } .defs dd { margin-bottom:5px; }
  .profiles .card { min-height:365px; } .legend,.caption { font-size:12px; }
  .scene { height:clamp(330px,50vh,460px); } .summary { font-size:12px; }
+ .inspect .actions button.small { font-size:11.5px; padding-inline:5px; }
+}
+@media (max-width:370px) {
+ #ringCaption,#asymmetry { height:57px; }
+ .inspect .actions { gap:2px; }
+ .inspect .actions button.small { padding-inline:3px; font-size:11px; }
 }
 @media (max-height:520px) { .bar { position:static; } }
 @media (prefers-reduced-motion:no-preference) {
@@ -210,11 +262,24 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
 <header class="top">
   <h1>Lattice Occupancy Viewer</h1>
   <span class="line">Column height shows particles per site. Compare the peak with its surroundings.</span>
-  <span class="settings" id="settings">polar bosons · β = 6 · ρ = 2.4 · R = 1 · hex torus</span>
-  <div class="actions">
-    <button id="theme" aria-label="Switch theme"></button>
-    <button id="load"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M2 10v4h12v-4M8 11V2m-4 4 4-4 4 4"/></svg>Load .bin.gz</button>
-    <input id="file" type="file" accept=".bin,.gz,.bin.gz" hidden>
+  <span class="settings" id="settings"></span>
+  <div class="menu-wrap">
+    <button id="menuButton" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">Menu ▾</button>
+    <div id="menu" role="menu" aria-labelledby="menuButton" hidden>
+      <button id="openFolder" role="menuitem" tabindex="-1" aria-describedby="folderHint">Open folder…</button>
+      <span id="folderHint" hidden>The browser lists files locally. Choosing a single run folder is fastest.</span>
+      <button id="openFile" role="menuitem" tabindex="-1">Open snapshot file…</button>
+      <div role="group" aria-labelledby="themeLabel">
+        <span id="themeLabel" class="lab">Theme</span>
+        <button role="menuitemradio" data-mode="system" tabindex="-1">System</button>
+        <button role="menuitemradio" data-mode="light" tabindex="-1">Light</button>
+        <button role="menuitemradio" data-mode="dark" tabindex="-1">Dark</button>
+      </div>
+      <button id="defaults" role="menuitem" tabindex="-1">Reset to state defaults</button>
+      <button id="shortcuts" role="menuitem" tabindex="-1">Help &amp; shortcuts</button>
+    </div>
+    <input id="file" type="file" accept=".bin,.bin.gz,.gz" hidden>
+    <input id="folder" type="file" webkitdirectory multiple hidden>
   </div>
 </header>
 <main class="stage">
@@ -226,13 +291,11 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
       <span id="stateCount" aria-live="polite" title="12 saved states ordered by α. Use ← and → to step."></span>
       <button class="step" id="next" aria-label="Next state" title="Next state (→)">›</button>
     </div>
-    <button id="return" hidden>Back to curated states</button>
     <div class="blk peaks"><label for="peak" class="lab">Island</label><select id="peak"></select></div>
     <div class="blk scale-group"><span class="lab">Scale</span><div id="scale" class="seg" role="group" aria-label="Scale for heights and both profiles"></div></div>
     <div class="blk"><span class="lab">Scope</span><div id="scope" class="seg" role="group" aria-label="Lattice scope"></div></div>
     <label id="radiusBox" class="blk"><span class="lab">Radius</span><input type="range" id="radius" min="6" max="45" aria-label="Peak window radius in sites"><output id="radiusValue" for="radius"></output></label>
     <div class="blk"><span class="lab">Color</span><div id="color" class="seg" role="group" aria-label="Site color"></div></div>
-    <button id="help" aria-expanded="false" aria-controls="popover" aria-label="Help and shortcuts">?</button>
   </div>
   <div class="banner" id="error" hidden><span role="alert" id="errorText"></span><button id="dismiss">Dismiss</button></div>
   <div class="workspace">
@@ -241,8 +304,24 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
         <div id="camera" class="seg" role="group" aria-label="Camera angle"></div>
         <button id="reset" class="small" title="Reset the camera (R)">Reset</button>
       </div></div>
-      <div id="summary" class="summary"></div>
-      <p id="observation" class="caption" hidden></p>
+      <div id="summary" class="summary">
+        <span id="evolution" tabindex="0" aria-describedby="basisTip"></span>
+        <div class="tip" id="basisTip" role="tooltip"></div>
+        <b id="summaryTitle"></b><span id="summaryTime"></span>
+        <span id="summaryOrder"></span><span id="summaryPeak"></span>
+      </div>
+      <div id="observation" class="caption">
+        <span id="contextText"></span>
+        <div id="localBar" hidden>
+          <div id="selectors"></div>
+          <div id="scrub">
+            <button id="earlier" class="step" aria-label="Earlier checkpoint" title="Earlier checkpoint (,)">‹</button>
+            <input type="range" min="0" step="1" id="checkpoint" aria-label="Checkpoint time">
+            <button id="later" class="step" aria-label="Later checkpoint" title="Later checkpoint (.)">›</button>
+            <output for="checkpoint" id="timeReadout"></output>
+          </div>
+        </div>
+      </div>
       <div class="scene" id="scene">
         <canvas id="ground" aria-hidden="true"></canvas>
         <canvas id="columns" aria-hidden="true"></canvas>
@@ -251,15 +330,15 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
         <div class="chips" role="group" aria-label="Floor overlays">
           <button class="chip" id="showCuts" aria-pressed="true">Cuts</button>
           <button class="chip" id="showRings" aria-pressed="true">Rings</button>
-          <button class="chip" id="showV" aria-pressed="true" aria-label="Motion arrow">v̂</button>
+          <button class="chip" id="showV" aria-pressed="true" aria-label="Motion arrow">Motion</button>
         </div>
         <div id="threshold" hidden></div>
       </div>
-      <div class="inspect"><span id="inspect"></span><span id="bars" role="img" hidden></span>
+      <div class="inspect"><span id="inspect"></span><span id="bars" role="img" aria-hidden="true"></span>
         <div class="actions">
-          <button class="small" id="center" hidden>Center on site</button>
-          <button class="small" id="unlock" hidden>Unlock</button>
-          <button class="small" id="back" hidden>Back to island peak</button>
+          <button class="small" id="center" disabled aria-hidden="true">Center on site</button>
+          <button class="small" id="unlock" disabled aria-hidden="true">Unlock</button>
+          <button class="small" id="back" disabled aria-hidden="true">Back to island peak</button>
         </div>
       </div>
     </section>
@@ -267,7 +346,7 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
       <section class="card">
         <div class="head"><h2 id="cutsTitle">1D Cuts through Peak</h2><div id="axis" class="seg" role="group" aria-label="Cut axis"></div></div>
         <div class="row">
-          <div class="legend"><span class="par"><i></i>‖ Along</span><span class="perp"><i></i>⊥ Across</span></div>
+          <div class="legend"><span class="par"><i></i>‖ Along</span><span class="perp"><i></i>⊥ Across</span><span id="cutIQR" title="Middle 50% of strip values, shown for widths above ±0.5"><i class="band"></i>IQR</span></div>
           <div id="width" class="seg" role="group" aria-label="Strip half-width in sites"></div>
         </div>
         <div id="cutPlot" class="chart" tabindex="0" role="img" aria-label="Parallel and perpendicular occupancy profiles. Use left and right arrows to inspect bins."></div>
@@ -287,27 +366,28 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
   </div>
 </main>
 <footer class="bottom">
-  <details class="fold"><summary>State &amp; islands table</summary>
-    <div class="body"><p id="source"></p><div id="numbers"></div><p id="morphology"></p>
+  <details class="fold"><summary>State &amp; islands</summary>
+    <div class="body"><p id="source"></p><p id="basis"></p><div id="numbers"></div><p id="morphology"></p>
       <div class="tablewrap"><table aria-label="Largest islands by mass"><thead><tr>
         <th>Island</th><th>Peak (i, j)</th><th>Mass</th><th>Share</th><th>Area</th><th>nₘₐₓ</th><th>Pᵢₛₗ</th><th>θᵢₛₗ</th><th>Wraps</th>
       </tr></thead><tbody id="islands"></tbody></table></div>
     </div>
   </details>
-  <details class="fold"><summary>How to read &amp; shortcuts</summary>
+  <details id="reading" class="fold"><summary>How to read &amp; shortcuts</summary>
     <div class="body"><dl class="defs">
       <dt>View</dt><dd>Drag to orbit, scroll or pinch to zoom, and Shift-drag or right-drag to pan. Click a site to lock its six channel counts. Center on site moves both profiles. Back to island peak restores their origin.</dd>
-      <dt>Keyboard</dt><dd><kbd>←</kbd> <kbd>→</kbd> switch states. <kbd>L</kbd> switches scale, <kbd>C</kbd> switches color, <kbd>R</kbd> resets the camera. <kbd>1</kbd>–<kbd>4</kbd> select Iso, Top, Side ‖ and Side ⊥. Focus a chart to step through bins with the arrow keys. <kbd>Esc</kbd> dismisses help or a selection.</dd>
+      <dt>Keyboard</dt><dd><kbd>←</kbd> <kbd>→</kbd> switch states. <kbd>,</kbd> <kbd>.</kbd> step through local checkpoints. <kbd>L</kbd> switches scale, <kbd>C</kbd> switches color, <kbd>R</kbd> resets the camera. <kbd>1</kbd>–<kbd>4</kbd> select Iso, Top, Side ‖ and Side ⊥. Focus a chart to step through bins with the arrow keys. <kbd>?</kbd> opens this guide. <kbd>Esc</kbd> dismisses the menu or a selection.</dd>
+      <dt>Compare states</dt><dd>Scope, radius and strip width follow each state until you change them. Menu → Reset to state defaults restores all three. Hover over or focus the evolution label for the evidence behind it. The nominal density ρ is six times the input per channel. N/L² is the density measured in this snapshot.</dd>
       <dt>Hex torus</dt><dd>x = i + j/2, y = −√3 j/2. Each site appears once. We fold each axial offset about the center, then inspect all nine periodic images shifted by −L, 0 or L in each coordinate. The smallest r² = Δi² + Δi Δj + Δj² gives the Voronoi minimum image.</dd>
       <dt>Occupancy n</dt><dd>Column height is proportional to n or log₁₀(1 + n), scaled to the maximum occupancy in the current view. Both plots use the same transform after averaging. Their tick labels always give particles per site. Heading follows the local momentum, with gray for zero polar order. Compass colors mark the six channel directions.</dd>
       <dt>Signed cuts</dt><dd>‖ follows island motion v̂ and ⊥ points 90° counterclockwise. The inertia axis uses the long axis closest to v̂. Each point averages all sites within the chosen half-width in a one-site bin. Shading shows the middle half of strip values. Gaps mean no sampled sites. Side ‖ places positive ‖ to the right.</dd>
       <dt>Ring spread</dt><dd>Rings group distances by the nearest integer. The middle 50% (IQR), middle 80% and full range include empty sites. The dotted ceiling marks the maximum. Mirrored splits each ring at the plane perpendicular to motion, with the back on the left and front on the right. Outer bins include the full bin width. Full lattice rings end at the hexagon’s corners.</dd>
       <dt>Island motion</dt><dd>The six connected neighbors are periodic. For a wrapping island or Pᵢₛₗ ≤ 0.1, motion comes from sites within min(12, L/4) of the peak, then from the global direction if needed. The arrow always shows motion, even when cuts use inertia.</dd>
       <dt>Shape</dt><dd>r₅₀ and r₉₀ enclose 50% and 90% of the mass about the peak. f<sub>front</sub> is the fraction ahead, excluding the dividing line. σ‖/σ⊥ compares mass-weighted widths along and across motion. Shape uses connected unwrapped sites, or the local disk r ≤ 0.45L for a wrapping island. These measurements stay anchored to the island peak when inspecting another site.</dd>
-      <dt>Local files</dt><dd>Drop a square state-t*.bin.gz or raw .bin here. Each site has six nonnegative little-endian signed 32-bit counts in channel order, with i varying fastest. Files stay in this browser.</dd>
+      <dt>Local files</dt><dd>Use Menu → Open folder… to browse a run or runs up to two folders below it. Start at the last checkpoint and change runs to compare the nearest saved time. Select a curated state or use the state arrows to return. You can also open or drop one square .bin.gz or .bin file. Each site has six nonnegative little-endian signed 32-bit counts in channel order, with i varying fastest. Files stay in this browser.</dd>
     </dl></div>
   </details>
-  <details class="fold"><summary>Why ‖/⊥ cuts + radial spread (empirical summary)</summary>
+  <details class="fold"><summary>Evidence for the cut and ring options (267 runs)</summary>
     <div class="body"><p>Across 267 late-time runs</p><ul>
       <li>Compact piles have r₉₀ ≈ 2.6 sites. A ±0.5 line retains the peak, while a ±1.5 strip leaves 52–60% of its height. The wider strip smooths noisy comet wakes and clouds.</li>
       <li>In comets and bisector flocks, 79–80% have more mass behind the peak than ahead (median f<sub>front</sub> = 0.286). At r = 5–21, half-ring averaging dilutes a narrow wake as 1/r. Median mirrored-to-strip ratios were 0.377 for escaping piles and 0.590 for comets.</li>
@@ -316,15 +396,8 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
     </ul></div>
   </details>
 </footer>
-<div class="pop" id="popover" hidden role="region" aria-label="Quick help">
-  <b>Explore the 3D view</b>
-  <p>12 saved states ordered by α. Use ← and → to step.</p>
-  <p>Drag to orbit. Scroll or pinch to zoom. Shift-drag or right-drag to pan. Click a site to inspect or center it.</p>
-  <p>Hover over a chart to locate a slice or ring on the floor. Focus the chart and use arrow keys to step through the bins.</p>
-  <p><kbd>←</kbd> <kbd>→</kbd> state · <kbd>L</kbd> scale · <kbd>C</kbd> color<br><kbd>1</kbd>–<kbd>4</kbd> views · <kbd>R</kbd> reset · <kbd>Esc</kbd> close</p>
-</div>
 <div class="tip" id="tip" role="tooltip" aria-live="polite" hidden></div>
-<div id="drop" hidden>Drop state-t*.bin.gz to inspect site occupancy and profiles</div>
+<div id="drop" hidden>Drop a .bin or .bin.gz file to inspect site occupancy and profiles</div>
 <div id="status" role="status"></div>
 <script id="curated-data" type="application/json"><!--CURATED_DATA_JSON--></script>
 <script>
@@ -517,21 +590,14 @@ function profiles(d,pos,axis,motion,R,halfW) {
   const signed=(a,i)=>summarize(a,i-R);
   return {par:par.map(signed),perp:perp.map(signed),rings:rings.map(summarize),mirrored:mir.map(signed)};
 }
-function metadata(name,L) {
-  const job=name.match(/both-L(\d+)-a([\d.]+)-d([\d.]+)-seed(\d+)/i), time=name.match(/state-t(\d+)\.bin/i);
-  const meta={id:'custom',title:'Custom file',L,short:`${L}×${L}`};
-  if(job) Object.assign(meta,{alpha:+job[2],seed:+job[4],density:+job[3],short:`α=${+job[2]} · ${L}×${L}`});
-  if(time) meta.t=+time[1];
-  return meta;
-}
-
 /* Shared display state. Analysis changes only when the state, origin or sampling changes. */
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US');
 const fixed=(n,k=2)=>n==null?'—':n.toFixed(k).replace(/^-0\.00$/,'0.00');
 const compact=n=>n>=1e6?+(n/1e6).toPrecision(3)+'M':n>=1e4?+(n/1e3).toPrecision(3)+'k':String(+n.toPrecision(4));
 const signed=n=>String(n).replace('-','−');
 const states=JSON.parse($('curated-data').textContent).states;
-const settings=$('settings').textContent;
+let overrides={}, stateView;
+const statusLabels={arrested:'Arrested',evolving:'Still evolving',steady:'Steady',transition:'Mid-transition'};
 const cfg={scale:'linear',scope:'peak',radius:12,color:'density',axis:'motion',width:.5,radialMode:'radial',
   showCuts:true,showRings:true,showV:true};
 let data,meta,island,rank=0,center=0,pos,metrics,profile,axis=0,R=12;
@@ -544,10 +610,12 @@ const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const colorText=(a,f=1)=>'rgb('+a.map(x=>clamp(Math.round(x*f),0,255)).join(',')+')';
 function setTheme(request) {
-  const system=systemDark.matches?'dark':'light', dark=(request||system)==='dark';
   const root=document.documentElement;
-  if(request && request!==system) root.dataset.theme=request;
+  if(request==='light'||request==='dark') root.dataset.theme=request;
   else delete root.dataset.theme;
+  const dark=root.dataset.theme?root.dataset.theme==='dark':systemDark.matches;
+  for(const item of $('menu').querySelectorAll('[data-mode]'))
+    item.setAttribute('aria-checked',String(item.dataset.mode===(root.dataset.theme||'system')));
   try {
     if(root.dataset.theme) localStorage.setItem(themeKey,request);
     else localStorage.removeItem(themeKey);
@@ -556,18 +624,12 @@ function setTheme(request) {
     headings:(dark?['#ff846a','#ffc450','#8bda70','#3bd3d4','#77a7ff','#e096f4']:
       ['#db4738','#de940b','#62a536','#009eaa','#3665ca','#aa4bbb']).map(rgb)};
   for(const k of ['surface','ink','ink-2','line','axis','par','perp','ring','highlight','surface-2']) palette[k]=css(k);
-  $('theme').title=`Switch to ${dark?'light':'dark'} theme`;
-  $('theme').setAttribute('aria-label',$('theme').title);
-  $('theme').innerHTML=`<svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none" aria-hidden="true">${dark?
-    '<circle cx="10" cy="10" r="4"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.6 3.6 5 5m10 10 1.4 1.4M3.6 16.4 5 15M15 5l1.4-1.4"/>':
-    '<path d="M17 12A7.6 7.6 0 0 1 8 3a7.6 7.6 0 1 0 9 9Z"/>'}</svg>`;
   if(data) { buildPrisms(); inspect(); drawCharts(); }
 }
 let storedTheme;
 try { storedTheme=localStorage.getItem(themeKey); } catch {}
 setTheme(['dark','light'].includes(storedTheme)?storedTheme:null);
 systemDark.addEventListener('change',()=>setTheme(document.documentElement.dataset.theme));
-$('theme').onclick=()=>setTheme(palette.dark?'light':'dark');
 const mapped=n=>cfg.scale==='linear'?n:Math.log10(1+n);
 const fraction=n=>mapped(n)/mapped(nRef||1);
 function direction(id) {
@@ -1009,18 +1071,24 @@ function pick(px,py,f=frame) {
 }
 function inspect() {
   const id=locked??hover,el=$('inspect'),bars=$('bars');
-  $('back').hidden=center===(island?.peak??0);
-  $('center').hidden=locked==null || locked===center;
-  $('unlock').hidden=locked==null;
-  bars.hidden=id==null;
+  function action(name,hidden) {
+    $(name).disabled=hidden;
+    $(name).setAttribute('aria-hidden',String(hidden));
+  }
+  action('back',center===(island?.peak??0));
+  action('center',locked==null || locked===center);
+  action('unlock',locked==null);
+  bars.setAttribute('aria-hidden',String(id==null));
   if(id==null) {
     el.textContent=!data.global.N?'This lattice is empty. Load another state to inspect sites.':
       center!==island.peak?`Centered on (${center%data.L}, ${Math.floor(center/data.L)}) · n = ${fmt(data.n[center])}`:
       'Drag to orbit · Scroll to zoom · Shift-drag to pan · Click a site to inspect';
+    el.title=el.textContent;
     return;
   }
   const x=pos.x[id],y=pos.y[id],c=Math.cos(axis),s=Math.sin(axis);
   el.innerHTML=`<b>${locked!==null?'Locked · ':''}(${id%data.L}, ${Math.floor(id/data.L)})</b> n <b>${fmt(data.n[id])}</b> r ${fixed(pos.r[id],1)} s‖ ${fixed(x*c+y*s,1)} s⊥ ${fixed(-x*s+y*c,1)} p<sub>loc</sub> ${fixed(direction(id).p)}`;
+  el.title=el.textContent;
   const counts=Array.from(data.occ.subarray(id*6,id*6+6)),max=Math.max(...counts,1);
   bars.title=counts.map((n,i)=>`${60*i}° = ${fmt(n)}`).join(' · ');
   bars.setAttribute('aria-label',bars.title);
@@ -1251,7 +1319,7 @@ function pressed(name,value) {
 for(const [name,choices] of Object.entries(segments)) {
   for(const [value,label,title] of choices) {
     const btn=document.createElement('button');
-    btn.dataset.value=value;
+    btn.dataset.value=value; btn.dataset.label=label;
     btn.textContent=label;
     if(title) btn.title=title;
     btn.onclick=()=>name==='camera'?preset(value):setMode(name,value);
@@ -1261,7 +1329,9 @@ for(const [name,choices] of Object.entries(segments)) {
 function syncControls() {
   for(const k of Object.keys(segments)) pressed(k,k==='camera'?cam.preset:cfg[k]);
   for(const k of ['showCuts','showRings','showV']) $(k).setAttribute('aria-pressed',String(cfg[k]));
-  $('radiusBox').hidden=cfg.scope==='full';
+  $('radius').disabled=cfg.scope==='full';
+  $('radiusBox').title=cfg.scope==='full'?'Applies to Peak window':'';
+  $('cutIQR').classList.toggle('dim',cfg.width===.5);
   $('radius').value=cfg.radius; $('radiusValue').textContent=cfg.radius;
 }
 function updateProfiles() {
@@ -1271,7 +1341,7 @@ function updateProfiles() {
   $('cutsTitle').textContent=center===(island?.peak??0)?'1D Cuts through Peak':'1D Cuts through Site';
   const f=metrics;
   $('asymmetry').innerHTML=island?
-    `${island.wraps?'Local disk':'Island'} · f<sub>front</sub> <b>${fixed(f.f_front,3)}</b> · σ‖/σ⊥ <b>${fixed(f.par_perp_ratio)}</b> · r₉₀ <b>${fixed(f.r90,1)}</b>${cfg.width>.5?' · Shading = IQR':''}`:
+    `${island.wraps?'Local disk':'Island'} · f<sub>front</sub> <b>${fixed(f.f_front,3)}</b> · σ‖/σ⊥ <b>${fixed(f.par_perp_ratio)}</b> · r₉₀ <b>${fixed(f.r90,1)}</b>`:
     'No occupied sites';
   drawCharts(); inspect(); requestRender();
 }
@@ -1285,6 +1355,7 @@ function setMode(name,value) {
     if(!option) throw Error('Unknown viewer mode');
     value=option[0];
   }
+  if(['scope','radius','width'].includes(name)) overrides[name]=value;
   if(value===cfg[name]) return;
   cfg[name]=value; syncControls(); hideTip();
   if(['scope','radius','width','axis'].includes(name)) updateProfiles();
@@ -1311,19 +1382,30 @@ function populatePeaks() {
   });
   sel.value=String(rank); sel.title=sel.selectedOptions[0]?.textContent||'';
 }
+const display=value=>value??'unknown';
+const timeLabel=t=>t==null?'unknown':t>=1e6&&t%1000===0?t/1e6+'M':t>=1000&&t%10===0?t/1000+'k':String(t);
+function settingsLine(p,measured) {
+  const model=p.model?`${p.align??'unknown alignment'} ${p.model}s`:'unknown model';
+  const fields=[model,`β = ${display(p.beta)}`,`α = ${display(p.alpha)}`,`L = ${p.L}`,`seed ${display(p.seed)}`,
+    `R = ${display(p.R)}`,p.geometry,`nominal ρ = ${display(p.rho)}`];
+  if(p.rho!==measured) fields.push(`N/L² = ${fixed(measured,4)}`);
+  return fields.join(' · ');
+}
 function stateSummary() {
-  const g=data.global,m=metrics;
-  $('settings').textContent=meta.id==='custom'?`local state · ρ = ${fixed(g.rho,3)} · hex torus`:settings;
-  const time=meta.t==null?'':` · t = ${compact(meta.t)}`;
-  const seed=meta.seed==null?'':` · seed ${meta.seed}`;
-  const title=meta.id==='custom'?`Custom file · ${meta.short}`:
-    `α = ${meta.alpha} · L = ${meta.L} — ${meta.title}`;
-  $('summary').innerHTML=`<b>${title}</b><span>${time.slice(3)}</span><span>P ${fixed(g.P,3)} · Q ${fixed(g.Q,3)}</span>`+
-    (island?`<span>Peak (${island.peak_i}, ${island.peak_j}) · n ${fmt(island.nmax)}</span>`:'');
-  const note=meta.note||'';
-  $('observation').textContent=note;
-  $('observation').hidden=!note;
-  $('source').textContent=`${title}${time}${seed}${note?' — '+note:''}`;
+  const g=data.global,m=metrics,p=meta.params;
+  $('settings').textContent=settingsLine(p,g.rho);
+  $('settings').title=$('settings').textContent;
+  const label=statusLabels[meta.status?.kind]||'Unclassified';
+  const basis=meta.status?`${meta.status.window} · ${meta.status.basis}`:'Local snapshots have no curated evolution assessment.';
+  $('evolution').textContent=label;
+  $('basisTip').textContent=basis;
+  $('basis').textContent=`${label} · ${basis}`;
+  $('summaryTitle').textContent=meta.title;
+  $('summaryTime').textContent=`t = ${timeLabel(meta.t)}`;
+  $('summaryOrder').textContent=`P ${fixed(g.P,3)} · Q ${fixed(g.Q,3)}`;
+  $('summaryPeak').textContent=island?`Peak (${island.peak_i}, ${island.peak_j}) · n ${fmt(island.nmax)}`:'No peak';
+  for(const id of ['summaryTitle','summaryTime','summaryPeak']) $(id).title=$(id).textContent;
+  $('source').textContent=`${meta.path||meta.title} · ${settingsLine(p,g.rho)} · t = ${timeLabel(meta.t)}${meta.note?' — '+meta.note:''}`;
   const numbers=[['N',fmt(g.N)],['Occupied',fmt(g.occupied)],['Islands',fmt(data.islands.length)],
     ['nₘₐₓ',fmt(g.nmax)],['P',fixed(g.P,5)],['θₚ',fixed(g.theta_P*DEG)+'°'],['Q',fixed(g.Q,5)],
     ['S',fixed(g.S,4)],['ln A − S',fixed(g.lnA_minus_S,4)],['Fano',fixed(g.fano,3)],['p₀',fixed(g.p0,4)]];
@@ -1335,6 +1417,15 @@ function stateSummary() {
     <td>(${o.peak_i}, ${o.peak_j})</td><td>${fmt(o.mass)}</td><td>${fixed(100*o.mass/g.N,1)}%</td><td>${fmt(o.area)}</td>
     <td>${fmt(o.nmax)}</td><td>${fixed(o.P_isl,4)}</td><td>${fixed(o.theta_isl*DEG,1)}°</td><td>${o.wraps?'Yes':'No'}</td></tr>`).join('');
 }
+function applyView() {
+  cfg.scope=overrides.scope??stateView.scope;
+  cfg.radius=clamp(overrides.radius??stateView.radius,+$('radius').min,+$('radius').max);
+  cfg.width=overrides.width??stateView.cutW;
+}
+function resetDefaults() {
+  if(!data) return;
+  overrides={}; applyView(); syncControls(); updateProfiles(); buildPrisms();
+}
 function choosePeak(index,initial=false) {
   if(!data || (!data.islands[index] && data.islands.length)) return;
   rank=index; island=data.islands[index]; center=island?.peak??0;
@@ -1342,9 +1433,8 @@ function choosePeak(index,initial=false) {
   if(initial) {
     const max=Math.max(1,Math.min(60,Math.floor(data.L/2)));
     $('radius').max=max; $('radius').min=Math.min(6,max);
-    cfg.scope=meta.defaultScope||'peak';
-    cfg.radius=clamp(meta.defaultRadius??Math.max(12,Math.ceil(metrics.r90*1.8)+4),+$('radius').min,max);
-    cfg.width=meta.defaultCutW??(metrics.r90<=5 ? .5 : 1.5);
+    stateView=meta.view||{scope:'peak',radius:Math.max(12,Math.ceil(metrics.r90*1.8)+4),cutW:metrics.r90<=5 ? .5 : 1.5};
+    applyView();
     cfg.axis='motion';
   }
   hover=locked=null; populatePeaks(); stateSummary(); updateProfiles();
@@ -1365,62 +1455,312 @@ $('islands').onclick=e=>{
 $('unlock').onclick=()=>{ hover=locked=null; inspect(); requestRender(); };
 $('center').onclick=()=>recenter(locked);
 $('back').onclick=()=>recenter(island?.peak);
-const groups=new Map();
-for(const state of states) {
-  if(!groups.has(state.group)) {
-    const group=document.createElement('optgroup');
-    group.label=state.group; groups.set(state.group,group); $('state').append(group);
+function stateGroups(items) {
+  const groups=new Map(),counts=new Map();
+  const key=s=>[s.params.alpha,s.params.L,s.t].join('/');
+  const varyBeta=new Set(items.map(s=>s.params.beta)).size>1;
+  for(const s of items) {
+    if(!groups.has(s.group)) groups.set(s.group,[]);
+    groups.get(s.group).push(s);
+    counts.set(key(s),(counts.get(key(s))||0)+1);
   }
-  groups.get(state.group).append(new Option(`${state.short} — ${state.title}`,state.id));
+  return [...groups].map(([base,members])=>{
+    const alphas=members.map(s=>s.params.alpha),lo=Math.min(...alphas),hi=Math.max(...alphas);
+    const label=`${base} · α = ${lo}${lo===hi?'':'–'+hi}`;
+    const options=members.map(s=>{
+      const {alpha,L,seed,beta}=s.params;
+      const prefix=varyBeta?`β = ${beta} · `:'';
+      const suffix=counts.get(key(s))>1?` · seed ${seed}`:'';
+      return [`${prefix}α = ${alpha} · L = ${L} · t = ${timeLabel(s.t)}${suffix} — ${s.title}`,s.id];
+    });
+    return {label,options};
+  });
+}
+for(const {label,options} of stateGroups(states)) {
+  const group=document.createElement('optgroup');
+  group.label=label;
+  for(const [text,id] of options) group.append(new Option(text,id));
+  $('state').append(group);
 }
 const sequence=[...$('state').options].map(o=>o.value);
+/* Both folder backends produce the same run index. Only the selected run
+   needs a checkpoint list, and only its selected checkpoint needs bytes. */
+const dimensions={beta:'β',alpha:'α',L:'L',seed:'seed'};
+const snapshotName=name=>/\.bin(?:\.gz)?$/i.test(name);
+function parseName(path) {
+  const values={geometry:'hex torus'};
+  const aliases={a:'alpha',alpha:'alpha',α:'alpha',l:'L',d:'dens',dens:'dens',rho:'rho',ρ:'rho',
+    beta:'beta',β:'beta',sens:'beta',seed:'seed',t:'t'};
+  const tokens=/(?:^|[\/_ -])(alpha|a|α|l|dens|d|rho|ρ|beta|β|sens|seed|t)[=_-]?(\d+(?:\.\d+)?|\.\d+)([km]?)(?=$|[\/_ .-])/gi;
+  for(const [,key,num,unit] of path.matchAll(tokens)) {
+    const value=Number(num)*({k:1e3,m:1e6}[unit.toLowerCase()]||1);
+    if(Number.isFinite(value)) values[aliases[key.toLowerCase()]]=value;
+  }
+  const field=path.match(/(?:^|\/)(both|site)[-_]/i)?.[1].toLowerCase();
+  if(field) values.R=field==='both'?1:0;
+  if(values.dens!=null) values.rho=+(6*values.dens).toFixed(6);
+  else if(values.rho!=null) values.dens=values.rho/6;
+  return values;
+}
+async function traceParams(handle) {
+  if(!handle) return {};
+  try {
+    const text=await (await handle.getFile()).slice(0,8192).text();
+    // A trace's rows can be megabytes long. Parse only its leading job object.
+    const start=/"job"\s*:\s*(?=\{)/.exec(text);
+    if(!start) return {};
+    const header=text.slice(start.index+start[0].length);
+    let job;
+    for(const end of header.matchAll(/\}/g)) {
+      try { job=JSON.parse(header.slice(0,end.index+1)); break; } catch {}
+    }
+    if(!job) return {};
+    const params={};
+    for(const [key,value] of Object.entries({beta:job.sens??job.beta,dens:job.dens,
+      R:job.interactionRange??({both:1,site:0})[job.field],alpha:job.alpha,L:job.size,seed:job.seed})) {
+      if(Number.isFinite(value)) params[key]=value;
+    }
+    if(params.dens!=null) params.rho=+(6*params.dens).toFixed(6);
+    // Native sweep jobs with the legacy field setting are polar boson runs.
+    if(typeof job.model==='string') params.model=job.model;
+    else if(['both','site'].includes(job.field)) params.model='boson';
+    const align=job.align??job.alignment;
+    if(typeof align==='string') params.align=align;
+    else if(params.model==='boson' && job.field) params.align='polar';
+    return params;
+  } catch { return {}; } // A missing or unreadable trace still permits direct inspection.
+}
+function runEntry(path,files,dir) {
+  const name=files?.find(f=>snapshotName(f.name))?.name||'';
+  const params=parseName(path+'/'+name);
+  return {path,params,files,dir};
+}
+function indexFiles(files) {
+  const folders=new Map();
+  for(const file of files) {
+    if(!snapshotName(file.name) && file.name!=='trace.json') continue;
+    const parts=(file.webkitRelativePath||file.name).split('/');
+    parts.pop();
+    if(parts.length>3) continue; // selected root, then at most sweep/run
+    const path=parts.join('/');
+    if(!folders.has(path)) folders.set(path,[]);
+    folders.get(path).push({name:file.name,getFile:()=>file});
+  }
+  const runs=[];
+  for(const [path,entries] of folders)
+    if(entries.some(f=>snapshotName(f.name))) runs.push(runEntry(path,entries));
+  return runs;
+}
+async function* children(dir) {
+  if(dir.values) yield* dir.values();
+  else for await(const [,handle] of dir.entries()) yield handle;
+}
+async function indexDirectory(root) {
+  const runs=[];
+  async function visit(dir,path,depth) {
+    const p=parseName(dir.name);
+    if(depth>0 && p.L!=null && p.alpha!=null && p.seed!=null) {
+      runs.push(runEntry(path,null,dir));
+      return;
+    }
+    const files=[];
+    for await(const child of children(dir)) {
+      if(child.kind==='directory') {
+        if(depth<2) await visit(child,path+'/'+child.name,depth+1);
+      }
+      else if(snapshotName(child.name)||child.name==='trace.json') files.push(child);
+    }
+    if(files.some(f=>snapshotName(f.name))) runs.push(runEntry(path,files));
+  }
+  await visit(root,root.name,0);
+  return runs;
+}
+async function openRun(run) {
+  if(run.points) return run.points.length;
+  const files=run.files||[];
+  if(!run.files) for await(const item of children(run.dir))
+    if(item.kind==='file' && (snapshotName(item.name)||item.name==='trace.json')) files.push(item);
+  const points=files.filter(f=>snapshotName(f.name)).map(handle=>({handle,t:parseName(handle.name).t}));
+  points.sort((a,b)=>(a.t??-1)-(b.t??-1)||a.handle.name.localeCompare(b.handle.name));
+  if(points.length) {
+    run.trace=await traceParams(files.find(f=>f.name==='trace.json'));
+    run.params={...parseName(run.path+'/'+points[0].handle.name),...run.trace};
+  }
+  run.points=points;
+  return points.length;
+}
+const noRuns='No snapshots found. Choose a run folder containing .bin or .bin.gz files, or one of its two parent folders.';
+async function folderSelection(source) {
+  let {runs,run,index,t}=source;
+  if(!runs) {
+    runs=source.root?await indexDirectory(source.root):indexFiles(source.files);
+    runs.sort((a,b)=>a.path.localeCompare(b.path,'en',{numeric:true}));
+    // An unfinished named run may have no saved checkpoints yet.
+    while(runs.length && !(await openRun(runs[0]))) runs.shift();
+    run=runs[0];
+  }
+  if(!run) throw Error(noRuns);
+  if(!(await openRun(run))) {
+    const invalid=runs.indexOf(run);
+    if(invalid>=0) runs.splice(invalid,1);
+    throw Error('That run has no saved checkpoints. Choose another run.');
+  }
+  const points=run.points;
+  if(index==null) {
+    index=points.length-1;
+    if(t!=null) {
+      let distance=Infinity;
+      points.forEach((point,i)=>{
+        const delta=Math.abs(point.t-t);
+        if(delta<distance) { distance=delta; index=i; }
+      });
+    }
+  }
+  const point=points[index];
+  return {file:await point.handle.getFile(),local:{runs,run,index},t:point.t};
+}
+function localState(file,local,t) {
+  const path=local?local.run.path+'/'+file.name:file.webkitRelativePath||file.path||file.name;
+  const params={...parseName(path),...local?.run.trace};
+  return {id:'custom',title:local?'Local run':'Local snapshot',t:t??params.t,params,path,local};
+}
+const localBar=$('localBar'),contextText=$('contextText');
+const scrubber=$('checkpoint'),readout=$('timeReadout'),earlier=$('earlier'),later=$('later');
+const selectors=$('selectors');
+function runSelectors({run,runs}) {
+  const active=document.activeElement?.dataset.param;
+  selectors.replaceChildren();
+  function add(key,label,options,value,selectRun) {
+    const wrap=document.createElement('label'),select=document.createElement('select');
+    select.dataset.param=key;
+    select.setAttribute('aria-label',label);
+    for(const [text,id] of options) select.add(new Option(text,String(id)));
+    select.value=String(value);
+    select.title=select.selectedOptions[0]?.textContent||'';
+    select.onchange=()=>loadState({runs,run:selectRun(select.value),t:meta.t});
+    wrap.append(label,select); selectors.append(wrap);
+    if(key===active) select.focus({preventScroll:true});
+  }
+  const fields=Object.keys(dimensions);
+  // An unread trace is not evidence of a second parameter value.
+  const varying=fields.filter(key=>new Set(runs.map(r=>r.params[key]).filter(Number.isFinite)).size>1);
+  // Different sweeps can repeat the same parameters. Keep both paths reachable.
+  const matches=runs.filter(r=>varying.every(k=>r.params[k]===run.params[k]));
+  if(matches.length>1) {
+    const names=matches.map(r=>r.path.split('/').at(-1));
+    const repeated=names.every(name=>name===names[0]);
+    add('path','Run',matches.map((r,i)=>[repeated?r.path.split('/').at(-2):names[i],i]),
+      matches.indexOf(run),value=>matches[+value]);
+  }
+  for(const key of varying) {
+    const values=[...new Set(runs.map(r=>r.params[key]))].sort((a,b)=>a-b);
+    add(key,dimensions[key],values.map(v=>[display(v),display(v)]),display(run.params[key]),value=>{
+      // Preserve the other selections when available in a sparse sweep.
+      let choices=runs.filter(r=>String(display(r.params[key]))===value);
+      for(const k of varying) {
+        const same=choices.filter(r=>r.params[k]===run.params[k]);
+        if(same.length) choices=same;
+      }
+      return choices[0];
+    });
+  }
+}
+function renderContext(previous) {
+  const {local}=meta;
+  if(!local) {
+    contextText.textContent=meta.note||meta.path;
+    contextText.title=contextText.textContent;
+    $('observation').replaceChildren(contextText);
+    selectors.replaceChildren();
+    return;
+  }
+  if(!localBar.isConnected) {
+    localBar.hidden=false;
+    $('observation').replaceChildren(localBar);
+  }
+  if(local.run!==previous?.run) runSelectors(local);
+  const {run,index}=local,count=run.points.length;
+  scrubber.max=count-1; scrubber.value=index; scrubber.disabled=count===1;
+  earlier.disabled=index===0; later.disabled=index===count-1;
+  readout.textContent=`t = ${timeLabel(meta.t)} · ${index+1}/${count}`;
+  scrubber.setAttribute('aria-valuetext',readout.textContent);
+  localBar.title=meta.path;
+}
+function seek(index) {
+  const local=meta?.local;
+  if(!local || index<0 || index>=local.run.points.length) return;
+  scrubber.value=index;
+  return loadState({...local,index});
+}
+scrubber.oninput=()=>seek(+scrubber.value);
+earlier.onclick=()=>seek(+scrubber.value-1);
+later.onclick=()=>seek(+scrubber.value+1);
+
 let currentId=states[0].id,requested=currentId,loadNumber=0;
+function showError(message) {
+  $('errorText').textContent=message;
+  $('error').hidden=false;
+}
 async function loadState(source) {
   const ticket=++loadNumber,custom=typeof source!=='string';
   $('error').hidden=true; $('status').textContent='Reading lattice…'; hideTip();
   requested=custom?currentId:source;
   try {
     let state,buffer;
-    if(custom) buffer=await source.arrayBuffer();
-    else {
+    if(custom) {
+      const {file,local,t}=source.arrayBuffer?{file:source}:await folderSelection(source);
+      if(ticket!==loadNumber) return;
+      state=localState(file,local,t);
+      buffer=await file.arrayBuffer();
+    } else {
       state=states.find(s=>s.id===source);
       if(!state) throw Error('Unknown state. Pick a state from the menu.');
-      buffer=Uint8Array.from(atob(state.binGzB64),c=>c.charCodeAt(0)).buffer;
+      buffer=Uint8Array.from(atob(state.file.binGzB64),c=>c.charCodeAt(0)).buffer;
     }
+    if(ticket!==loadNumber) return;
     const next=await decode(buffer);
     if(ticket!==loadNumber) return;
-    if(custom) state=metadata(source.webkitRelativePath||source.path||source.name||'',next.L);
-    if(next.L!==state.L) throw Error('This saved state has the wrong lattice size. Select a different state.');
+    if(state.params.L!=null && next.L!==state.params.L)
+      throw Error('This snapshot does not match the stated lattice size. Select a different state.');
+    if(custom) state.params.L=next.L;
+    const previous=meta?.local;
     data=next; meta=state;
-    $('state').querySelector('option[value="custom"]')?.remove();
-    if(custom) $('state').add(new Option(`Custom file · ${meta.short}`,'custom'));
-    else currentId=state.id;
+    const localOption=$('state').querySelector('option[value="custom"]');
+    if(custom) {
+      if(!localOption) $('state').add(new Option('Local','custom'));
+    } else {
+      localOption?.remove();
+      currentId=state.id;
+    }
     $('state').value=state.id; $('state').title=$('state').selectedOptions[0].textContent;
     $('stateCount').textContent=custom?'Local':`${sequence.indexOf(state.id)+1} / ${sequence.length}`;
-    $('return').hidden=!custom; choosePeak(0,true);
+    renderContext(previous); choosePeak(0,true);
     return state.id;
   } catch(err) {
     if(ticket!==loadNumber) return;
     requested=currentId; $('state').value=meta?.id??currentId;
-    $('errorText').textContent=err.name==='Error'?err.message:'Could not read the file. Try another saved .bin or .bin.gz state.';
-    $('error').hidden=false;
-    $('error').scrollIntoView({block:'nearest'});
+    if(meta?.local) renderContext();
+    showError(err.name==='Error'?err.message:'Could not read the file. Try another saved .bin or .bin.gz state.');
   } finally {
     if(ticket===loadNumber) $('status').textContent='';
   }
 }
 function step(delta) {
+  if(meta?.id==='custom') return loadState(currentId);
   const index=sequence.indexOf(requested);
   return loadState(sequence[(index+delta+sequence.length)%sequence.length]);
 }
 $('prev').onclick=()=>step(-1); $('next').onclick=()=>step(1);
 $('state').onchange=e=>loadState(e.target.value);
-$('return').onclick=()=>loadState(currentId);
-$('load').onclick=()=>$('file').click();
 $('file').onchange=e=>{
   const file=e.target.files[0];
   if(file) loadState(file);
   e.target.value='';
+};
+$('folder').onchange=e=>{
+  const files=Array.from(e.target.files);
+  e.target.value='';
+  if(files.length) loadState({files});
 };
 $('dismiss').onclick=()=>$('error').hidden=true;
 let dragDepth=0;
@@ -1432,31 +1772,81 @@ window.addEventListener('dragover',e=>{ e.preventDefault(); e.dataTransfer.dropE
 window.addEventListener('dragleave',()=>{ if(--dragDepth<=0) { dragDepth=0; $('drop').hidden=true; } });
 window.addEventListener('drop',e=>{
   e.preventDefault(); dragDepth=0; $('drop').hidden=true;
-  const file=e.dataTransfer.files[0]; if(file) loadState(file);
+  const file=e.dataTransfer.files[0];
+  if(!file && !Array.from(e.dataTransfer.types).includes('Files')) return;
+  if(file && snapshotName(file.name) && file.size) loadState(file);
+  else showError('For folders, use Menu → Open folder… or drop one .bin or .bin.gz snapshot.');
 });
-function help(on) {
-  const pop=$('popover'),button=$('help');
-  pop.hidden=!on; button.setAttribute('aria-expanded',String(on));
-  if(!on) return;
-  const rect=button.getBoundingClientRect();
-  pop.style.left=clamp(rect.right-pop.offsetWidth,8,innerWidth-pop.offsetWidth-8)+'px';
-  pop.style.top=clamp(rect.bottom+8,8,innerHeight-pop.offsetHeight-8)+'px';
+
+/* One keyboard-accessible menu. The theme choices stay open for comparison. */
+const menu=$('menu'),menuButton=$('menuButton'),items=[...menu.querySelectorAll('button')];
+function openMenu(index=0) {
+  $('folderHint').hidden=typeof window.showDirectoryPicker==='function' && location.protocol!=='file:';
+  menu.hidden=false; menuButton.setAttribute('aria-expanded','true');
+  items.at(index).focus({preventScroll:true});
 }
-$('help').onclick=()=>help($('popover').hidden);
+function closeMenu(restore=false) {
+  if(menu.hidden) return;
+  menu.hidden=true; menuButton.setAttribute('aria-expanded','false');
+  if(restore) menuButton.focus({preventScroll:true});
+}
+menuButton.onclick=()=>menu.hidden?openMenu():closeMenu(true);
+menuButton.onkeydown=e=>{
+  if(['ArrowDown','ArrowUp'].includes(e.key)) {
+    e.preventDefault(); openMenu(e.key==='ArrowUp'?-1:0);
+  }
+};
+menu.onkeydown=e=>{
+  const i=items.indexOf(document.activeElement);
+  const next={ArrowDown:(i+1)%items.length,ArrowUp:(i+items.length-1)%items.length,Home:0,End:items.length-1}[e.key];
+  if(next!=null) { e.preventDefault(); items[next].focus(); }
+  if(e.key==='Tab') closeMenu(true);
+};
 document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('#help,#popover')) help(false);
+  if(!e.target.closest('.menu-wrap')) closeMenu();
 });
-window.addEventListener('scroll',()=>{ hideTip(); help(false); },{passive:true});
+document.addEventListener('focusin',e=>{
+  if(!e.target.closest('.menu-wrap')) closeMenu();
+});
+for(const item of items) if(item.dataset.mode) item.onclick=()=>setTheme(item.dataset.mode);
+$('openFolder').onclick=async()=>{
+  closeMenu(true);
+  if(typeof window.showDirectoryPicker==='function') {
+    try {
+      const root=await window.showDirectoryPicker();
+      return loadState({root});
+    } catch(err) {
+      if(err.name==='AbortError') return;
+    }
+  }
+  $('folder').click();
+};
+$('openFile').onclick=()=>{ closeMenu(true); $('file').click(); };
+$('defaults').onclick=()=>{ closeMenu(true); resetDefaults(); };
+function showHelp() {
+  closeMenu();
+  $('reading').open=true;
+  $('reading').querySelector('summary').focus({preventScroll:true});
+  $('reading').scrollIntoView({block:'start'});
+}
+$('shortcuts').onclick=showHelp;
+window.addEventListener('scroll',hideTip,{passive:true});
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape') {
-    if(!$('popover').hidden) { help(false); $('help').focus(); }
+    if(!menu.hidden) closeMenu(true);
     else if(highlight) hideTip();
     else if(locked!==null) $('unlock').click();
     else if(!$('error').hidden) $('error').hidden=true;
     return;
   }
-  if(!data || e.altKey || e.metaKey || e.ctrlKey || e.target.matches?.('input,select,textarea,[contenteditable]')) return;
+  if(e.altKey || e.metaKey || e.ctrlKey) return;
+  if(meta?.local && menu.hidden && (e.key===','||e.key==='.') && !e.target.matches?.('textarea,[contenteditable],input:not([type=range])')) {
+    e.preventDefault(); seek(+scrubber.value+(e.key===','?-1:1)); return;
+  }
+  if(e.target.matches?.('input,select,textarea,[contenteditable]')) return;
   const key=e.key.toLowerCase();
+  if(key==='?') { e.preventDefault(); showHelp(); return; }
+  if(!data || !menu.hidden) return;
   if(key==='arrowleft' || key==='arrowright') { e.preventDefault(); step(key==='arrowleft'?-1:1); }
   else if(key==='l') setMode('scale',cfg.scale==='linear'?'log':'linear');
   else if(key==='c') setMode('color',cfg.color==='density'?'heading':'density');
@@ -1469,7 +1859,7 @@ const resize=new ResizeObserver(entries=>{
   if(entries.some(e=>e.target!==$('scene'))) drawCharts();
 });
 for(const id of ['scene','cutPlot','ringPlot']) resize.observe($(id));
-window.addEventListener('resize',()=>{ help(false); requestRender(); });
+window.addEventListener('resize',()=>{ closeMenu(); requestRender(); });
 
 // Return copies, never live analysis arrays or mutable renderer resources.
 const copyRows=rows=>rows?.map(row=>({...row}))??[];

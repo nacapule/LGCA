@@ -35,14 +35,38 @@ class Inspector(HTMLParser):
             self.scripts[-1] += data
 
 
+def validate_curated(curated):
+    states = curated.get("states", [])
+    if curated.get("version") != 2 or "defaults" in curated or not states:
+        raise ValueError("Expected resolved v2 curated states")
+    fields = {
+        "run": ("source", "job"),
+        "params": ("model", "align", "beta", "dens", "rho", "R", "geometry", "alpha", "L", "seed"),
+        "view": ("scope", "radius", "cutW"),
+        "measured": ("N", "occupied", "nmax", "P", "Q", "thetaPDeg", "lnAS", "fano", "top1Summary"),
+        "file": ("name", "sha256", "binGzB64"),
+    }
+    for state in states:
+        if "short" in state or not {"id", "title", "group", "regime", "note", "t"} <= state.keys():
+            raise ValueError("Invalid v2 state metadata")
+        for section, keys in fields.items():
+            if any(state.get(section, {}).get(key) is None for key in keys):
+                raise ValueError(f"Incomplete {section} for {state['id']}")
+        status = state.get("status") or {}
+        if (status.get("kind") not in ("arrested", "evolving", "steady", "transition")
+                or not all(str(status.get(k) or "").strip() for k in ("basis", "window"))):
+            raise ValueError(f"Missing or invalid evolution status for {state['id']}")
+
+
 def main():
     template = (BUILD / "viewer_template.html").read_text(encoding="utf-8")
     curated_path = STUDY / "curated_states.json"
     if not curated_path.exists():
         curated_path = STUDY / "data/curated_states.json"
     curated = json.loads(curated_path.read_text(encoding="utf-8"))
-    if template.count(TOKEN) != 1 or not curated["states"]:
-        raise ValueError("Expected one data placeholder and at least one state")
+    validate_curated(curated)
+    if template.count(TOKEN) != 1:
+        raise ValueError("Expected one data placeholder")
     data = json.dumps(curated, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
     html = template.replace(TOKEN, data.replace("<", r"\u003c"))
     check = Inspector()

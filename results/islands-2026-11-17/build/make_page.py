@@ -6,6 +6,7 @@ The script embeds page-data.json and entropy-page.json into build/page.html.
 The data files must agree on the larger-box settings, seed counts and saved steps.
 The result, island-study.html, opens directly in a browser.
 """
+from html import escape
 import json
 import re
 from pathlib import Path
@@ -37,8 +38,17 @@ def check_entropy(data, entropy):
 def main():
     page = (HERE / "build" / "page.html").read_text()
     data = (HERE / "page-data.json").read_text()
+    study = json.loads(data)
+    settings = study["settings"]
+    model = settings["model"]
+    particles = {"boson": "bosons", "fermion": "fermions"}.get(model, model)
+    line = (f"{settings['alignment']} {particles} · β = {settings['sensitivity']} · "
+            f"{settings['boundaries']} boundaries")
+    if page.count("{{settings}}") != 1:
+        raise SystemExit("build/page.html: expected one settings slot")
+    page = page.replace("{{settings}}", escape(line))
     entropy = (HERE / "entropy-page.json").read_text()
-    check_entropy(json.loads(data), json.loads(entropy))
+    check_entropy(study, json.loads(entropy))
     # escape "<" so the data can never close the script tag; JSON reads it back the same
     data = data.replace("<", "\\u003c")
     page, n = SLOT.subn(lambda m: m.group(1) + data + m.group(3), page)

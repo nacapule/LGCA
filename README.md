@@ -5,7 +5,7 @@ A hexagonal lattice-gas cellular automaton for studying collective alignment, ph
 ## Interactive Tools
 
 - **[LGCA Lab](https://nacapule.github.io/LGCA/lgca-viz/lgca-lab.html)** — run live browser simulations, adjust $\alpha$, $\beta$, density, alignment rules, and interaction range ($R = 0\text{–}9$), replay steps, inspect sites, and export data.
-- **[Lattice Occupancy Viewer](https://nacapule.github.io/LGCA/results/lattice-analysis-2026-12-22/lattice-occupancy-viewer.html)** — inspect 3D hexagonal site occupancies (linear and log height) with synchronized $\parallel$/$\perp$ cuts and radial profiles across 12 representative states.
+- **[Lattice Occupancy Viewer](https://nacapule.github.io/LGCA/lgca-viz/lattice-occupancy-viewer.html)** — inspect and play live 3D hexagonal site occupancies (linear and log height) with synchronized $\parallel$/$\perp$ cuts and radial profiles across 13 built-in states, local run folders, or Lab saved states.
 - **[Island Study Dashboard](https://nacapule.github.io/LGCA/results/islands-2026-11-17/island-study.html)** — compare island density and spatial entropy ($\ln A - S$) across 15 values of $\alpha$, lattice sizes $L = 60\text{–}720$, and times up to $2.56\text{M}$ steps.
 
 ## The Model
@@ -24,7 +24,7 @@ Collision equations and observable definitions are in [docs/PHYSICS.md](docs/PHY
 
 How does local alignment organize across the whole box, and how do clusters grow or dissolve? Across 481 fixed-density runs plus 10 extensions, islands are strongly aligned internally, yet the whole box behaves in four distinct ways: many frozen piles pointing in different directions; dense condensates moving in opposite directions along one axis; broad clouds heading between two lattice directions; and a nearly uniform flock along one direction. At $\alpha = 1, L = 90$, all five runs snap onto a single channel and end in the uniform flock, with normal number fluctuations.
 
-- **[Full findings and figures](results/lattice-analysis-2026-12-22/FINDINGS.md)** · **[Lattice Occupancy Viewer](https://nacapule.github.io/LGCA/results/lattice-analysis-2026-12-22/lattice-occupancy-viewer.html)**
+- **[Full findings and figures](results/lattice-analysis-2026-12-22/FINDINGS.md)** · **[Lattice Occupancy Viewer](https://nacapule.github.io/LGCA/lgca-viz/lattice-occupancy-viewer.html)**
 - **Data:** [Global order (CSV)](results/lattice-analysis-2026-12-22/global_order_late_summary.csv) · [Number fluctuations & $S(\mathbf{q})$ (JSON)](results/lattice-analysis-2026-12-22/gnf_results.json) · [Island morphology (CSV)](results/lattice-analysis-2026-12-22/island_morphology_summary.csv) · [Profile comparison (JSON)](results/lattice-analysis-2026-12-22/profile_method_comparison.json)
 
 ### Island Size Study (Nov 2026)

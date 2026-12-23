@@ -2,7 +2,7 @@
 
 Full-lattice analysis of 481 fixed-density polar-boson runs plus 10 extended runs to $2.56\text{M}$ steps ($\beta = 6$, mean density $\rho = 2.4$ particles/site, centre-inclusive range $R = 1$, lattice sides $L \in \{60, 90, 120, 180, 240, 360, 480, 720\}$, and 15 values of $\alpha \in [0, 1]$).
 
-- **Interactive 3D viewer:** [Lattice Occupancy Viewer](https://nacapule.github.io/LGCA/results/lattice-analysis-2026-12-22/lattice-occupancy-viewer.html) (12 representative states)
+- **Interactive 3D viewer:** [Lattice Occupancy Viewer](https://nacapule.github.io/LGCA/lgca-viz/lattice-occupancy-viewer.html) (13 built-in states with live playback)
 - **Summary data:** [Global order (CSV)](global_order_late_summary.csv) · [Number fluctuations & $S(\mathbf{q})$ (JSON)](gnf_results.json) · [Island morphology (CSV)](island_morphology_summary.csv) · [Profile comparison (JSON)](profile_method_comparison.json) · [Analysis & build scripts](build/)
 
 ---
@@ -63,7 +63,7 @@ Analysis of 267 late-time runs ($L \le 480$, all 15 values of $\alpha$) compares
 
 ![2D hexagonal island shapes compared with orthogonal cuts, mirrored radial profiles, and ring spread bands](figures/fig4_island_morphology_profiles.png)
 
-Interactive exploration: [Lattice Occupancy Viewer](https://nacapule.github.io/LGCA/results/lattice-analysis-2026-12-22/lattice-occupancy-viewer.html) · Data: [island_morphology_summary.csv](island_morphology_summary.csv) · [profile_method_comparison.json](profile_method_comparison.json)
+Interactive exploration: [Lattice Occupancy Viewer](https://nacapule.github.io/LGCA/lgca-viz/lattice-occupancy-viewer.html) · Data: [island_morphology_summary.csv](island_morphology_summary.csv) · [profile_method_comparison.json](profile_method_comparison.json)
 
 ---
 

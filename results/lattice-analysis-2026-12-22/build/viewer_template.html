@@ -72,7 +72,8 @@ h2 { font-size:15.5px; line-height:1.25; }
 .bar { position:sticky; top:0; z-index:30; padding:7px 0; background:var(--bg); box-shadow:0 1px 0 var(--line); gap:6px 12px; margin-bottom:10px; }
 .blk { gap:5px; }
 .lab { font-size:11.5px; letter-spacing:.055em; text-transform:uppercase; color:var(--ink-2); }
-select { min-width:0; text-overflow:ellipsis; padding:4px 5px; }
+/* An explicit height: WebKit gives a styled select its own minimum height and padding. */
+select { min-width:0; height:32px; text-overflow:ellipsis; padding:4px 5px; }
 .choose { flex:1 1 200px; }
 .choose select,.peaks select { width:100%; }
 .peaks { flex:0 0 192px; }
@@ -94,7 +95,7 @@ input[type=range] { width:76px; margin:0; accent-color:var(--accent); cursor:poi
 .card { display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow); padding:8px 10px 6px; }
 .head { justify-content:space-between; gap:4px 8px; margin-bottom:4px; }
 .card .seg button,.card button.small { min-height:26px; padding:4px 8px; font-size:12.5px; }
-.scene { position:relative; height:clamp(440px,calc(100vh - 245px),780px); flex:1 0 auto; min-width:0; overflow:hidden; isolation:isolate; }
+.scene { position:relative; height:clamp(440px,calc(100vh - 281px),780px); flex:1 0 auto; min-width:0; overflow:hidden; isolation:isolate; }
 canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 #interaction { position:absolute; inset:0; touch-action:none; cursor:grab; outline-offset:-2px; }
 #interaction:active { cursor:grabbing; }
@@ -105,7 +106,7 @@ canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:non
 .chip[aria-pressed=true]::before { background:var(--ink-2); border-color:var(--ink-2); }
 #threshold { position:absolute; bottom:6px; right:4px; max-width:95%; font-size:12px; background:var(--surface); color:var(--ink-2); padding:4px 9px; border-radius:12px; box-shadow:var(--shadow); }
 .summary,.caption,.hint,.inspect,.legend { font-size:12.5px; }
-.summary { display:grid; position:relative; grid-template-columns:15ch minmax(0,1fr) 76px 112px 159px; gap:2px 7px; line-height:21px; }
+.summary { display:grid; position:relative; grid-template-columns:13.5ch minmax(0,1fr) 92px 112px 163px; gap:2px 7px; line-height:21px; }
 .summary > :is(span,b),#contextText,#inspect,.settings { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #evolution { cursor:help; text-decoration:underline dotted var(--axis); text-underline-offset:3px; }
 #basisTip { position:absolute; display:none; top:100%; left:0; z-index:10; }
@@ -117,7 +118,7 @@ canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:non
 #selectors:empty { display:none; }
 #selectors:empty + #scrub { grid-column:1 / -1; }
 #selectors label { display:flex; align-items:center; min-width:0; gap:3px; }
-#selectors select { font-size:12px; padding:2px; min-height:27px; width:60px; }
+#selectors select { font-size:12px; padding:2px; height:27px; min-height:27px; width:60px; }
 #selectors [data-param=L] { width:53px; }
 #selectors [data-param=seed] { width:86px; }
 #selectors [data-param=path] { width:92px; }
@@ -125,6 +126,26 @@ canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:non
 #scrub .step { min-height:27px; }
 #checkpoint { flex:1; min-width:32px; }
 #timeReadout { width:17ch; font-size:12px; text-align:right; }
+/* Playback row. Every control has a fixed box and is disabled in place, so nothing moves. */
+#transport { display:grid; grid-template-columns:188px 190px 104px 164px; gap:0 12px; align-items:center; height:36px; flex:none; position:relative; }
+.tbtns { display:flex; gap:4px; }
+#transport .tbtns button { display:inline-flex; align-items:center; justify-content:center; gap:5px; flex:none; height:28px; min-height:28px; padding:0; }
+#toStart { width:30px; }
+#stepBack,#stepFwd { width:34px; }
+#play { width:78px; }
+.ticon { width:11px; height:11px; flex:none; fill:currentColor; }
+#speed { display:grid; grid-template-columns:repeat(5,1fr); width:190px; }
+#speed button { padding-inline:0; }
+.tfield { display:flex; align-items:center; gap:6px; width:104px; font-size:12.5px; color:var(--ink-2); }
+#liveT { width:92px; height:26px; flex:none; margin:0; padding:0 6px; font:inherit; font-size:12.5px; font-variant-numeric:tabular-nums; text-align:right; color:var(--ink); background:var(--surface); border:1px solid var(--axis); border-radius:6px; }
+#liveT:read-only { color:var(--muted); border-color:var(--line); cursor:default; }
+#liveKind { width:164px; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink-2); cursor:help; }
+#liveKind.random { color:var(--highlight); font-weight:600; }
+#liveKind.none { color:var(--muted); }
+#liveTip { position:absolute; display:none; top:100%; right:calc(100% - 682px); z-index:10; }
+#liveKind:is(:hover,:focus) + #liveTip { display:block; }
+#liveBar { position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--accent); transform-origin:left; transform:scaleX(0); opacity:0; pointer-events:none; }
+#transport.busy #liveBar { opacity:1; }
 .summary b,.inspect b,.caption b,.body b { color:var(--ink); }
 .inspect { display:grid; grid-template-columns:minmax(0,1fr) 40px auto; min-height:35px; border-top:1px solid var(--line); padding:5px 0 0; gap:4px 8px; }
 .inspect .actions { flex-wrap:nowrap; }
@@ -175,9 +196,12 @@ th { font-size:12px; font-weight:500; }
 td:first-child,th:first-child { text-align:left; }
 tbody tr { cursor:pointer; }
 tr.active,tr:hover { background:var(--surface-2); }
+tr.filler { cursor:default; }
+tr.filler:hover { background:none; }
+tr.filler button { visibility:hidden; }
 td button { background:transparent; border:0; min-height:24px; padding:0; font-weight:600; color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
 #numbers { display:flex; flex-wrap:wrap; gap:4px 16px; margin:7px 0; }
-#numbers span { white-space:nowrap; }
+#numbers span { white-space:nowrap; min-width:11ch; }
 #drop { position:fixed; inset:0; z-index:100; display:grid; place-items:center; text-align:center; background:color-mix(in srgb,var(--surface) 90%,transparent); border:4px dashed var(--focus); font-size:20px; padding:12px; pointer-events:none; }
 .banner { position:fixed; z-index:45; inset:auto 12px 12px auto; max-width:calc(100vw - 24px); padding:7px 12px; border-radius:var(--radius); box-shadow:var(--shadow); background:var(--surface); border-left:4px solid var(--par); display:flex; justify-content:space-between; align-items:center; gap:10px; }
 #status { position:fixed; inset:auto 12px 12px auto; z-index:45; padding:6px 10px; background:var(--ink); color:var(--surface); border-radius:6px; }
@@ -189,7 +213,7 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
  .choose { grid-template-columns:minmax(0,1fr) auto auto auto; }
  .peaks { grid-template-columns:minmax(0,1fr); }
  .scale-group { border-left:1px solid var(--line); padding-left:12px; }
- #radiusBox { grid-template-columns:auto auto; grid-template-rows:auto 32px; }
+ #radiusBox { grid-template-columns:auto auto; grid-template-rows:auto 32px; row-gap:3px; }
 }
 @media (max-width:1320px) {
  .bar { gap:5px 8px; } .bar .seg button { padding-inline:6px; }
@@ -221,9 +245,9 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
 @media (max-width:700px) {
  .choose,.peaks { flex-basis:100%; }
  .bar { position:static; }
- .summary { grid-template-columns:15ch minmax(0,1fr) 75px; }
+ .summary { grid-template-columns:13.5ch minmax(0,1fr) 92px; }
  #summaryOrder { grid-row:2; grid-column:1 / 3; }
- #summaryPeak { grid-row:2; grid-column:2 / 4; justify-self:end; width:min(159px,100%); }
+ #summaryPeak { grid-row:2; grid-column:2 / 4; justify-self:end; width:min(163px,100%); }
  #observation { height:65px; }
  #contextText { white-space:normal; line-height:18px; max-height:54px; overflow-wrap:anywhere; }
  #localBar { display:flex; flex-direction:column; align-items:stretch; gap:4px; }
@@ -232,7 +256,13 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
  .inspect .actions { grid-column:1 / -1; justify-content:end; }
  #reading { scroll-margin-top:8px; }
 }
+@media (max-width:740px), (min-width:1120px) and (max-width:1259px) {
+ #transport { grid-template-columns:188px minmax(0,1fr); grid-template-rows:30px 30px; grid-template-areas:"btns t" "speed kind"; height:66px; row-gap:6px; }
+ .tbtns { grid-area:btns; } .tfield { grid-area:t; } #speed { grid-area:speed; } #liveKind { grid-area:kind; width:auto; }
+ #liveTip { left:0; right:auto; }
+}
 @media (max-width:590px) {
+ #liveKind { font-size:12px; }
  .top { gap:5px 8px; }
  .top .line { grid-column:1 / 3; }
  .menu-wrap { grid-row:1; }
@@ -268,7 +298,7 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
     <div id="menu" role="menu" aria-labelledby="menuButton" hidden>
       <button id="openFolder" role="menuitem" tabindex="-1" aria-describedby="folderHint">Open folder…</button>
       <span id="folderHint" hidden>The browser lists files locally. Choosing a single run folder is fastest.</span>
-      <button id="openFile" role="menuitem" tabindex="-1">Open snapshot file…</button>
+      <button id="openFile" role="menuitem" tabindex="-1">Open snapshot or Lab state…</button>
       <div role="group" aria-labelledby="themeLabel">
         <span id="themeLabel" class="lab">Theme</span>
         <button role="menuitemradio" data-mode="system" tabindex="-1">System</button>
@@ -278,7 +308,7 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
       <button id="defaults" role="menuitem" tabindex="-1">Reset to state defaults</button>
       <button id="shortcuts" role="menuitem" tabindex="-1">Help &amp; shortcuts</button>
     </div>
-    <input id="file" type="file" accept=".bin,.bin.gz,.gz" hidden>
+    <input id="file" type="file" accept=".bin,.bin.gz,.gz,.json,application/json" hidden>
     <input id="folder" type="file" webkitdirectory multiple hidden>
   </div>
 </header>
@@ -288,7 +318,7 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
       <label for="state" class="lab">State</label>
       <select id="state"></select>
       <button class="step" id="prev" aria-label="Previous state" title="Previous state (←)">‹</button>
-      <span id="stateCount" aria-live="polite" title="12 saved states ordered by α. Use ← and → to step."></span>
+      <span id="stateCount" aria-live="polite"></span>
       <button class="step" id="next" aria-label="Next state" title="Next state (→)">›</button>
     </div>
     <div class="blk peaks"><label for="peak" class="lab">Island</label><select id="peak"></select></div>
@@ -315,12 +345,25 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
         <div id="localBar" hidden>
           <div id="selectors"></div>
           <div id="scrub">
-            <button id="earlier" class="step" aria-label="Earlier checkpoint" title="Earlier checkpoint (,)">‹</button>
+            <button id="earlier" class="step" aria-label="Earlier checkpoint" title="Earlier checkpoint ([)">‹</button>
             <input type="range" min="0" step="1" id="checkpoint" aria-label="Checkpoint time">
-            <button id="later" class="step" aria-label="Later checkpoint" title="Later checkpoint (.)">›</button>
+            <button id="later" class="step" aria-label="Later checkpoint" title="Later checkpoint (])">›</button>
             <output for="checkpoint" id="timeReadout"></output>
           </div>
         </div>
+      </div>
+      <div id="transport" role="group" aria-label="Playback">
+        <div class="tbtns">
+          <button id="toStart" class="small" aria-label="Back to the checkpoint"><svg class="ticon" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v10H1zM11 1v10L4 6z"/></svg></button>
+          <button id="stepBack" class="small" aria-label="One step back">−1</button>
+          <button id="play" class="small"><svg class="ticon" viewBox="0 0 12 12" aria-hidden="true"><path id="playIcon" d="M2 1l9 5-9 5z"/></svg><span id="playLabel">Play</span></button>
+          <button id="stepFwd" class="small" aria-label="One step forward">+1</button>
+        </div>
+        <div id="speed" class="seg" role="group" aria-label="Speed in steps per second"></div>
+        <label class="tfield">t <input id="liveT" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Step shown"></label>
+        <span id="liveKind" tabindex="0" aria-describedby="liveTip"></span>
+        <div class="tip" id="liveTip" role="tooltip"></div>
+        <i id="liveBar" aria-hidden="true"></i>
       </div>
       <div class="scene" id="scene">
         <canvas id="ground" aria-hidden="true"></canvas>
@@ -376,7 +419,8 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
   <details id="reading" class="fold"><summary>How to read &amp; shortcuts</summary>
     <div class="body"><dl class="defs">
       <dt>View</dt><dd>Drag to orbit, scroll or pinch to zoom, and Shift-drag or right-drag to pan. Click a site to lock its six channel counts. Center on site moves both profiles. Back to island peak restores their origin.</dd>
-      <dt>Keyboard</dt><dd><kbd>←</kbd> <kbd>→</kbd> switch states. <kbd>,</kbd> <kbd>.</kbd> step through local checkpoints. <kbd>L</kbd> switches scale, <kbd>C</kbd> switches color, <kbd>R</kbd> resets the camera. <kbd>1</kbd>–<kbd>4</kbd> select Iso, Top, Side ‖ and Side ⊥. Focus a chart to step through bins with the arrow keys. <kbd>?</kbd> opens this guide. <kbd>Esc</kbd> dismisses the menu or a selection.</dd>
+      <dt>Keyboard</dt><dd><kbd>←</kbd> <kbd>→</kbd> switch states. <kbd>Space</kbd> plays or pauses, and stops a long search for a step. <kbd>.</kbd> <kbd>,</kbd> move one simulation step forward or back. <kbd>0</kbd> returns to the checkpoint. <kbd>[</kbd> <kbd>]</kbd> step through local checkpoints. <kbd>L</kbd> switches scale, <kbd>C</kbd> switches color, <kbd>R</kbd> resets the camera. <kbd>1</kbd>–<kbd>4</kbd> select Iso, Top, Side ‖ and Side ⊥. Focus a chart to step through bins with the arrow keys. <kbd>?</kbd> opens this guide. <kbd>Esc</kbd> dismisses the menu or a selection.</dd>
+      <dt>Playback</dt><dd>Play continues the simulation from the saved checkpoint, in this browser. Type a step in the t field and press Enter to go there. “exact continuation” resumes the saved run from its lattice and random-generator state. “new random continuation” means the checkpoint was saved without that state, so playback draws a new random sequence. Peak window follows the selected pile. Full lattice stays still, and the cuts and rings ride on the pile. Away from the checkpoint the height scale is held, so columns stay comparable from step to step. It moves only when the tallest column grows past 1.2 times the scale or falls below half of it.</dd>
       <dt>Compare states</dt><dd>Scope, radius and strip width follow each state until you change them. Menu → Reset to state defaults restores all three. Hover over or focus the evolution label for the evidence behind it. The nominal density ρ is six times the input per channel. N/L² is the density measured in this snapshot.</dd>
       <dt>Hex torus</dt><dd>x = i + j/2, y = −√3 j/2. Each site appears once. We fold each axial offset about the center, then inspect all nine periodic images shifted by −L, 0 or L in each coordinate. The smallest r² = Δi² + Δi Δj + Δj² gives the Voronoi minimum image.</dd>
       <dt>Occupancy n</dt><dd>Column height is proportional to n or log₁₀(1 + n), scaled to the maximum occupancy in the current view. Both plots use the same transform after averaging. Their tick labels always give particles per site. Heading follows the local momentum, with gray for zero polar order. Compass colors mark the six channel directions.</dd>
@@ -384,7 +428,7 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
       <dt>Ring spread</dt><dd>Rings group distances by the nearest integer. The middle 50% (IQR), middle 80% and full range include empty sites. The dotted ceiling marks the maximum. Mirrored splits each ring at the plane perpendicular to motion, with the back on the left and front on the right. Outer bins include the full bin width. Full lattice rings end at the hexagon’s corners.</dd>
       <dt>Island motion</dt><dd>The six connected neighbors are periodic. For a wrapping island or Pᵢₛₗ ≤ 0.1, motion comes from sites within min(12, L/4) of the peak, then from the global direction if needed. The arrow always shows motion, even when cuts use inertia.</dd>
       <dt>Shape</dt><dd>r₅₀ and r₉₀ enclose 50% and 90% of the mass about the peak. f<sub>front</sub> is the fraction ahead, excluding the dividing line. σ‖/σ⊥ compares mass-weighted widths along and across motion. Shape uses connected unwrapped sites, or the local disk r ≤ 0.45L for a wrapping island. These measurements stay anchored to the island peak when inspecting another site.</dd>
-      <dt>Local files</dt><dd>Use Menu → Open folder… to browse a run or runs up to two folders below it. Start at the last checkpoint and change runs to compare the nearest saved time. Select a curated state or use the state arrows to return. You can also open or drop one square .bin.gz or .bin file. Each site has six nonnegative little-endian signed 32-bit counts in channel order, with i varying fastest. Files stay in this browser.</dd>
+      <dt>Local files</dt><dd>Use Menu → Open folder… to browse a run or runs up to two folders below it. Start at the last checkpoint and change runs to compare the nearest saved time. Select a curated state or use the state arrows to return. You can also open or drop one square .bin.gz or .bin file, or a state saved in the Lab as .json. Each site has six nonnegative little-endian signed 32-bit counts in channel order, with i varying fastest. A snapshot can be played when its settings are known: open its run folder, which holds them in trace.json or meta.json, or use a Lab state. Files stay in this browser.</dd>
     </dl></div>
   </details>
   <details class="fold"><summary>Evidence for the cut and ring options (267 runs)</summary>
@@ -397,9 +441,11 @@ td button { background:transparent; border:0; min-height:24px; padding:0; font-w
   </details>
 </footer>
 <div class="tip" id="tip" role="tooltip" aria-live="polite" hidden></div>
-<div id="drop" hidden>Drop a .bin or .bin.gz file to inspect site occupancy and profiles</div>
+<div id="drop" hidden>Drop a .bin, .bin.gz or Lab state .json</div>
 <div id="status" role="status"></div>
 <script id="curated-data" type="application/json"><!--CURATED_DATA_JSON--></script>
+<script id="wasmEngine" type="text/plain"><!--WASM_ENGINE_JS--></script>
+<script id="liveWorkerSrc" type="text/plain"><!--LIVE_WORKER_JS--></script>
 <script>
 'use strict';
 /* Lattice analysis. Site IDs are j*L+i. Keep counts and all measurements in Float64. */
@@ -496,15 +542,39 @@ function minimumImage(i,j,L) {
   }
   return [di+.5*dj,-h*dj,Math.sqrt(best)];
 }
-function coordinates(d,center) {
-  const {L,A}=d, x=new Float64Array(A),y=new Float64Array(A),r=new Float64Array(A);
-  const i0=center%L,j0=Math.floor(center/L);
+/* Minimum-image offsets from site 0. Offsets from any other site are this table shifted,
+   because the torus looks the same from every site. */
+let relTable=null;
+function relative(L) {
+  if(relTable?.L===L) return relTable;
+  const A=L*L, x=new Float64Array(A),y=new Float64Array(A),r=new Float64Array(A);
   let maxR=0;
   for(let id=0;id<A;id++) {
-    const [dx,dy,dist]=minimumImage(id%L-i0,Math.floor(id/L)-j0,L);
+    const [dx,dy,dist]=minimumImage(id%L,Math.floor(id/L),L);
     x[id]=dx; y[id]=dy; r[id]=dist; maxR=Math.max(maxR,dist);
   }
-  return {x,y,r,maxR};
+  return relTable={L,x,y,r,maxR};
+}
+function coordinates(d,center) {
+  const {L,A}=d, rel=relative(L), i0=center%L,j0=Math.floor(center/L);
+  const pos={x:new Float64Array(A),y:new Float64Array(A),r:new Float64Array(A),maxR:rel.maxR,site:center};
+  for(let j=0;j<L;j++) {
+    const from=((j-j0+L)%L)*L, to=j*L;
+    for(const key of ['x','y','r']) {
+      pos[key].set(rel[key].subarray(from,from+L-i0),to+i0);
+      pos[key].set(rel[key].subarray(from+L-i0,from+L),to);
+    }
+  }
+  return pos;
+}
+// The mass rank of the island that holds a site, or -1 for an empty site.
+function islandAt(d,id) {
+  if(!d.n[id]) return -1;
+  if(!d.label) {
+    d.label=new Int32Array(d.A);
+    d.islands.forEach((o,k)=>{ for(let a=o.start;a<o.end;a++) d.label[d.queue[a]]=k+1; });
+  }
+  return d.label[id]-1;
 }
 function shape(d,isl,pos) {
   const {n,occ,L,A,queue,ui,uj}=d;
@@ -601,7 +671,19 @@ const statusLabels={arrested:'Arrested',evolving:'Still evolving',steady:'Steady
 const cfg={scale:'linear',scope:'peak',radius:12,color:'density',axis:'motion',width:.5,radialMode:'radial',
   showCuts:true,showRings:true,showV:true};
 let data,meta,island,rank=0,center=0,pos,metrics,profile,axis=0,R=12;
-let locked=null,hover=null,highlight=null,prisms=[],floorDots=[],envelope=[],nRef=1,extent=12,Hmax=12;
+let locked=null,hover=null,highlight=null,envelope=new Float64Array(0),nRef=1,extent=12,Hmax=12;
+/* The drawn columns: their site ids, and six numbers each (x, y, height, red, green, blue). */
+let colIds=new Int32Array(0),colN=new Float64Array(0),colSlot=new Int32Array(0),colBuf=new Float32Array(0),colCount=0;
+let dotXY=new Float32Array(0),dotCount=0,siteN=new Float64Array(0),levels=new Uint32Array(0);
+let shown={threshold:1,tieStride:1,occupied:0};
+/* `origin` is the site the picture is drawn around; `center` is the site the profiles are
+   measured from. They differ only on a full lattice during playback, where the lattice
+   stays still and the measurements follow the pile. `hold` keeps the height scale. */
+let origin=0,drawPos=null,shownOcc=null,checkpoint=null,hold=false;
+/* Playback. t0 is the step of the checkpoint and t the step on screen. */
+const live={kind:'none',reason:'',t0:0,t:0,playing:false,wait:null,pausing:false,speed:15,gen:0,loadGen:-1,loaded:false,
+  rng:null,bufferSteps:0,occ:null,dataT:0,pending:null,home:null,resume:null,select:null,
+  refreshed:0,refreshMs:0,waiters:[]};
 let cam={az:0,el:.6,zoom:1,panX:0,panY:0,preset:'iso'};
 let palette,frame,renderPending=false;
 const systemDark=matchMedia('(prefers-color-scheme: dark)'),themeKey='lgca-occupancy-theme';
@@ -624,6 +706,9 @@ function setTheme(request) {
     headings:(dark?['#ff846a','#ffc450','#8bda70','#3bd3d4','#77a7ff','#e096f4']:
       ['#db4738','#de940b','#62a536','#009eaa','#3665ca','#aa4bbb']).map(rgb)};
   for(const k of ['surface','ink','ink-2','line','axis','par','perp','ring','highlight','surface-2']) palette[k]=css(k);
+  // The same colors as flat lists of 0–1 values, for filling the columns.
+  palette.rampF=palette.ramp.flat().map(v=>v/255); palette.headF=palette.headings.flat().map(v=>v/255);
+  palette.grayF=(dark?[155,161,170]:[164,171,180]).map(v=>v/255);
   if(data) { buildPrisms(); inspect(); drawCharts(); }
 }
 let storedTheme;
@@ -631,6 +716,7 @@ try { storedTheme=localStorage.getItem(themeKey); } catch {}
 setTheme(['dark','light'].includes(storedTheme)?storedTheme:null);
 systemDark.addEventListener('change',()=>setTheme(document.documentElement.dataset.theme));
 const mapped=n=>cfg.scale==='linear'?n:Math.log10(1+n);
+const unmapped=v=>cfg.scale==='linear'?v:10**v-1;
 const fraction=n=>mapped(n)/mapped(nRef||1);
 function direction(id) {
   let x=0,y=0;
@@ -639,58 +725,163 @@ function direction(id) {
   }
   return {p:data.n[id]?Math.hypot(x,y)/data.n[id]:0,angle:Math.atan2(y,x)};
 }
-function siteColor(id,t) {
-  if(cfg.color==='density') {
-    const u=t*6,k=Math.min(5,Math.floor(u));
-    return mix(palette.ramp[k],palette.ramp[k+1],u-k);
+/* The sites of a peak window as offsets from its center, with their floor position and
+   ring. The same list serves every center, so a moving window costs nothing to rebuild. */
+let windowTable=null;
+function windowSites(L,radius) {
+  if(windowTable?.L===L && windowTable.radius===radius) return windowTable;
+  const rel=relative(L),di=[],dj=[],x=[],y=[],ring=[];
+  for(let q=0;q<L*L;q++) {
+    if(rel.r[q]>radius) continue;
+    di.push(q%L); dj.push(Math.floor(q/L)); x.push(rel.x[q]); y.push(rel.y[q]); ring.push(Math.ceil(rel.r[q]));
   }
-  const {p,angle}=direction(id), u=(angle*3/PI+6)%6,k=Math.floor(u);
-  const hue=mix(palette.headings[k],palette.headings[(k+1)%6],u-k);
-  return mix(palette.dark?[155,161,170]:[164,171,180],hue,clamp(p,0,1));
+  return windowTable={L,radius,count:di.length,di:Int32Array.from(di),dj:Int32Array.from(dj),
+    x:Float64Array.from(x),y:Float64Array.from(y),ring:Int32Array.from(ring)};
 }
-function buildPrisms() {
-  const full=cfg.scope==='full', limit=45000, {n,global,hist}=data;
-  extent=full?data.L/Math.sqrt(3):cfg.radius;
+// Floor positions of every site about the drawing origin.
+function drawCoordinates() {
+  if(pos?.site===origin && pos.x.length===data.A) return pos;
+  if(drawPos?.site!==origin || drawPos.x.length!==data.A) drawPos=coordinates(data,origin);
+  return drawPos;
+}
+function reserve(count,dots) {
+  if(colIds.length<count) {
+    colIds=new Int32Array(count); colN=new Float64Array(count); colSlot=new Int32Array(count);
+    colBuf=new Float32Array(6*count);
+  }
+  if(dotXY.length<2*dots) dotXY=new Float32Array(2*dots);
+}
+/* Fill the columns from the lattice on screen. A still view and every frame of playback
+   use this one routine, so pausing changes nothing in the picture. It allocates only when
+   a buffer must grow. With `reanchor`, a held scale is set to the tallest column again. */
+function fillColumns(reanchor=false) {
+  const occ=shownOcc,{L,A}=data,full=cfg.scope==='full',limit=45000;
+  extent=full?L/Math.sqrt(3):cfg.radius;
   Hmax=(extent+.5)*(full ? .68 : 1.02);
-  let threshold=1,tieStride=1;
-  if(full && global.occupied>limit) {
-    let shown=0;
-    for(const [v,count] of [...hist].sort((a,b)=>b[0]-a[0])) {
-      if(!v) break;
-      if(shown+count>limit) {
+  const dotted=extent<=26;
+  let count=0,dots=0,top=0,threshold=1,tieStride=1,occupied=0,sites=null,table=null;
+  if(full) {
+    sites=drawCoordinates();
+    let n=live.dataT===live.t?data.n:null;
+    if(!n) {
+      if(siteN.length!==A) siteN=new Float64Array(A);
+      n=siteN;
+      for(let id=0,o=0;id<A;id++,o+=6) n[id]=occ[o]+occ[o+1]+occ[o+2]+occ[o+3]+occ[o+4]+occ[o+5];
+    }
+    let most=0;
+    for(let id=0;id<A;id++) if(n[id]) { occupied++; if(n[id]>most) most=n[id]; }
+    if(occupied>limit) {
+      // Keep the tallest levels that fit the budget, counting sites per level.
+      let seen=0;
+      const take=(v,c)=>{
         // When even the highest level alone exceeds the budget, spread its ties evenly.
-        if(!shown) { threshold=v; tieStride=count/limit; }
-        break;
+        if(seen+c>limit) { if(!seen) { threshold=v; tieStride=c/limit; } return false; }
+        threshold=v; seen+=c;
+        return true;
+      };
+      if(most<(1<<24)) {
+        if(levels.length<=most) levels=new Uint32Array(most+1);
+        else levels.fill(0,0,most+1);
+        for(let id=0;id<A;id++) if(n[id]) levels[n[id]]++;
+        for(let v=most;v>0;v--) if(levels[v] && !take(v,levels[v])) break;
+      } else {
+        const sparse=new Map();
+        for(let id=0;id<A;id++) if(n[id]) sparse.set(n[id],(sparse.get(n[id])||0)+1);
+        for(const [v,c] of [...sparse].sort((a,b)=>b[0]-a[0])) if(!take(v,c)) break;
       }
-      threshold=v; shown+=count;
+    }
+    reserve(Math.min(A,limit+2),dotted?A:0);
+    let ties=0;
+    for(let id=0;id<A;id++) {
+      const v=n[id];
+      if(!v && dotted) { dotXY[2*dots]=sites.x[id]; dotXY[2*dots+1]=sites.y[id]; dots++; }
+      if(v<threshold) continue;
+      if(tieStride>1 && ties++<Math.floor(count*tieStride)) continue;
+      colIds[count]=id; colN[count]=v; count++;
+      if(v>top) top=v;
+    }
+    if(tieStride>1 && n[center]>=threshold && !colIds.subarray(0,count).includes(center)) {
+      colIds[0]=center; colN[0]=n[center];
+    }
+  } else {
+    table=windowSites(L,extent);
+    const ci=center%L,cj=Math.floor(center/L);
+    reserve(table.count,dotted?table.count:0);
+    for(let q=0;q<table.count;q++) {
+      let i=ci+table.di[q],j=cj+table.dj[q];
+      if(i>=L) i-=L;
+      if(j>=L) j-=L;
+      const id=j*L+i,o=6*id,v=occ[o]+occ[o+1]+occ[o+2]+occ[o+3]+occ[o+4]+occ[o+5];
+      if(!v) {
+        if(dotted) { dotXY[2*dots]=table.x[q]; dotXY[2*dots+1]=table.y[q]; dots++; }
+        continue;
+      }
+      colIds[count]=id; colN[count]=v; colSlot[count]=q; count++;
+      if(v>top) top=v;
     }
   }
-  const ids=[];
-  nRef=0; floorDots=[];
-  let ties=0;
-  for(let id=0;id<data.A;id++) {
-    if(!full && pos.r[id]>extent) continue;
-    if(!n[id] && extent<=26) floorDots.push(id);
-    if(n[id]<threshold) continue;
-    if(tieStride>1 && ties++<Math.floor(ids.length*tieStride)) continue;
-    ids.push(id); nRef=Math.max(nRef,n[id]);
+  /* Heights are n over the reference nRef. A still view takes the tallest column. A held
+     scale stays fixed while the tallest column is between half and 1.2 times nRef, and
+     follows continuously beyond that, so the picture never jumps. */
+  if(!hold || reanchor) nRef=top;
+  else if(top) {
+    const ratio=mapped(top)/mapped(nRef||1);
+    if(ratio>1.2) nRef=unmapped(mapped(top)/1.2);
+    else if(ratio<.5) nRef=unmapped(mapped(top)/.5);
   }
-  if(tieStride>1 && n[center]>=threshold && !ids.includes(center)) ids[0]=center;
-  if(locked!==null && !ids.includes(locked)) {
+  // The camera fit uses the tallest column of each ring in a peak window, frozen while the
+  // scale is held, and the full height everywhere on a full lattice.
+  const fit=!hold || reanchor,rings=Math.ceil(extent)+1;
+  if(full) {
+    if(envelope.length!==rings) envelope=new Float64Array(rings);
+    envelope.fill(Hmax);
+  } else if(fit) envelope=new Float64Array(rings);
+  const scale=mapped(nRef||1),density=cfg.color==='density';
+  const ramp=palette.rampF,heads=palette.headF,gray=palette.grayF;
+  for(let a=0,o=0;a<count;a++,o+=6) {
+    const id=colIds[a],v=colN[a],t=mapped(v)/scale,z=Hmax*t;
+    if(full) { colBuf[o]=sites.x[id]; colBuf[o+1]=sites.y[id]; }
+    else {
+      const q=colSlot[a],ring=table.ring[q];
+      colBuf[o]=table.x[q]; colBuf[o+1]=table.y[q];
+      if(fit && z>envelope[ring]) envelope[ring]=z;
+    }
+    colBuf[o+2]=z;
+    if(density) {
+      // Only the color stops at the reference; the height does not.
+      const u=Math.min(t,1)*6,k=Math.min(5,Math.floor(u)),f=u-k,b=3*k;
+      for(let c=0;c<3;c++) colBuf[o+3+c]=ramp[b+c]+(ramp[b+3+c]-ramp[b+c])*f;
+    } else {
+      let x=0,y=0;
+      for(let k=0;k<6;k++) { x+=occ[6*id+k]*CX[k]; y+=occ[6*id+k]*CY[k]; }
+      const p=Math.min(1,Math.hypot(x,y)/v),u=(Math.atan2(y,x)*3/PI+6)%6,k=Math.floor(u),f=u-k;
+      const b=3*k,e=3*((k+1)%6);
+      for(let c=0;c<3;c++) {
+        const hue=heads[b+c]+(heads[e+c]-heads[b+c])*f;
+        colBuf[o+3+c]=gray[c]+(hue-gray[c])*p;
+      }
+    }
+  }
+  colCount=count; dotCount=dots;
+  shown.threshold=threshold; shown.tieStride=tieStride; shown.occupied=occupied;
+}
+function noteThreshold() {
+  const {threshold,tieStride,occupied}=shown;
+  $('threshold').hidden=!(cfg.scope==='full' && threshold>1 || tieStride>1);
+  $('threshold').textContent=`Showing n ≥ ${fmt(threshold)} · ${fmt(colCount)} of ${fmt(occupied)} sites${tieStride>1?' · sampled ties':''}`;
+}
+function buildPrisms(reanchor=false) {
+  fillColumns(reanchor);
+  const drawn=colIds.subarray(0,colCount);
+  if(locked!==null && !drawn.includes(locked)) {
     locked=hover=null;
     inspect();
+  } else if(hover!==null && !drawn.includes(hover)) {
+    hover=null;
+    inspect();
   }
-  // The tallest column and outer radius of each annulus bound the 3D view
-  // at every azimuth, even when the tallest column is off-center.
-  envelope=new Float64Array(Math.ceil(extent)+1);
-  prisms=ids.map(id=>{
-    const t=fraction(n[id]),z=Hmax*t,ring=Math.ceil(pos.r[id]);
-    envelope[ring]=Math.max(envelope[ring],z);
-    return {id,x:pos.x[id],y:pos.y[id],z,col:siteColor(id,t)};
-  });
-  $('threshold').hidden=!(full && threshold>1 || tieStride>1);
-  $('threshold').textContent=`Showing n ≥ ${fmt(threshold)} · ${fmt(prisms.length)} of ${fmt(global.occupied)} sites${tieStride>1?' · sampled ties':''}`;
-  renderer.upload(prisms);
+  noteThreshold();
+  renderer.upload();
   requestRender();
 }
 
@@ -765,21 +956,26 @@ function glRenderer(gl,instanced) {
     gl.vertexAttribDivisor(1,1); gl.vertexAttribDivisor(2,1);
   } else { attr(0,4,10,0); attr(1,3,10,4); attr(2,3,10,7); }
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.clearColor(0,0,0,0);
+  let capacity=-1,batch=new Float32Array(0);
   return {mode:instanced?'webgl2':'webgl1',
-    upload(items) {
-      const buf=new Float32Array(items.length*(instanced?6:10*nv));
-      let k=0;
-      for(const p of items) {
-        const v=[p.x,p.y,p.z,...p.col.map(x=>x/255)];
-        if(instanced) { buf.set(v,k); k+=6; }
-        else {
-          for(let j=0;j<nv;j++) {
-            for(let a=0;a<4;a++) buf[k++]=mesh[4*j+a];
-            buf.set(v,k); k+=6;
-          }
+    upload() {
+      if(instanced) {
+        // One instance per column. Refill the buffer in place unless it had to grow.
+        if(capacity!==colBuf.length) {
+          gl.bufferData(gl.ARRAY_BUFFER,colBuf,gl.DYNAMIC_DRAW);
+          capacity=colBuf.length;
+        } else if(colCount) gl.bufferSubData(gl.ARRAY_BUFFER,0,colBuf,0,6*colCount);
+        return;
+      }
+      const size=colCount*10*nv;
+      if(batch.length<size) batch=new Float32Array(size);
+      for(let a=0,k=0;a<colCount;a++) {
+        for(let j=0;j<nv;j++) {
+          for(let b=0;b<4;b++) batch[k++]=mesh[4*j+b];
+          for(let b=0;b<6;b++) batch[k++]=colBuf[6*a+b];
         }
       }
-      gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER,batch.subarray(0,size),gl.DYNAMIC_DRAW);
     },
     draw(f) {
       gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
@@ -787,8 +983,8 @@ function glRenderer(gl,instanced) {
       gl.uniform4f(camera,f.c,f.s,f.ce,f.se);
       gl.uniform4f(screen,2*f.cx/f.w-1,1-2*f.cy/f.ht,2*f.k/f.w,2*f.k/f.ht);
       gl.uniform1f(depth,1/(3*extent+3));
-      if(instanced) gl.drawArraysInstanced(gl.TRIANGLES,0,nv,prisms.length);
-      else gl.drawArrays(gl.TRIANGLES,0,nv*prisms.length);
+      if(instanced) gl.drawArraysInstanced(gl.TRIANGLES,0,nv,colCount);
+      else gl.drawArrays(gl.TRIANGLES,0,nv*colCount);
     }};
 }
 function painter(ctx) {
@@ -796,16 +992,17 @@ function painter(ctx) {
     ctx.clearRect(0,0,f.w,f.ht);
     const pts=corners.map(([x,y])=>[(x*f.c+y*f.s)*f.k,(x*f.s-y*f.c)*f.k*f.se]);
     const faces=pts.map((a,i)=>[a,pts[(i+1)%6],facets[i]]).filter(([a,b])=>b[0]>a[0]);
-    const sorted=prisms.map(p=>({p,y:-p.x*f.s+p.y*f.c})).sort((a,b)=>b.y-a.y);
-    for(const {p,y} of sorted) {
-      const X=f.cx+f.k*(p.x*f.c+p.y*f.s),Y=f.cy-f.k*f.se*y,T=Y-f.k*f.ce*p.z;
+    const sorted=Array.from({length:colCount},(_,a)=>({o:6*a,y:-colBuf[6*a]*f.s+colBuf[6*a+1]*f.c})).sort((a,b)=>b.y-a.y);
+    for(const {o,y} of sorted) {
+      const col=[255*colBuf[o+3],255*colBuf[o+4],255*colBuf[o+5]];
+      const X=f.cx+f.k*(colBuf[o]*f.c+colBuf[o+1]*f.s),Y=f.cy-f.k*f.se*y,T=Y-f.k*f.ce*colBuf[o+2];
       if(X< -f.k || X>f.w+f.k || Y< -f.k || T>f.ht+f.k) continue;
       for(const [a,b,light] of faces) {
-        ctx.fillStyle=colorText(p.col,light*.95); ctx.beginPath();
+        ctx.fillStyle=colorText(col,light*.95); ctx.beginPath();
         ctx.moveTo(X+a[0],Y+a[1]); ctx.lineTo(X+b[0],Y+b[1]);
         ctx.lineTo(X+b[0],T+b[1]); ctx.lineTo(X+a[0],T+a[1]); ctx.closePath(); ctx.fill();
       }
-      ctx.fillStyle=colorText(p.col,1.05); ctx.beginPath();
+      ctx.fillStyle=colorText(col,1.05); ctx.beginPath();
       for(const [x,y0] of pts) ctx.lineTo(X+x,T+y0);
       ctx.closePath(); ctx.fill();
     }
@@ -823,7 +1020,7 @@ function makeRenderer(start=0) {
         event.preventDefault();
         if(canvas!==$('columns')) return;
         canvas.replaceWith(canvas.cloneNode(false));
-        renderer=makeRenderer(i+1); renderer.upload(prisms); requestRender();
+        renderer=makeRenderer(i+1); renderer.upload(); requestRender();
       });
       return result;
     } catch { canvas.replaceWith(canvas.cloneNode(false)); }
@@ -831,6 +1028,14 @@ function makeRenderer(start=0) {
   return painter($('columns').getContext('2d'));
 }
 let renderer=makeRenderer();
+/* Where the measured site sits on the floor, relative to the drawing origin. On a full
+   lattice that no longer sits at the origin, it repeats at the seven periodic images. */
+const HOME=[[0,0]],IMAGES=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
+function anchors() {
+  if(center===origin) return HOME;
+  const L=data.L,[x,y]=minimumImage(center%L-origin%L,Math.floor(center/L)-Math.floor(origin/L),L);
+  return cfg.scope==='full'?IMAGES.map(([a,b])=>[x+L*(a+b/2),y-h*L*b]):[[x,y]];
+}
 function projector(w,ht) {
   const c=Math.cos(cam.az),s=Math.sin(cam.az),ce=Math.cos(cam.el),se=Math.sin(cam.el);
   const rad=extent+.65;
@@ -843,32 +1048,39 @@ function projector(w,ht) {
   const cx=w*.5+(w>450?13:6)+cam.panX,cy=ht*.51+(upper-lower)*k*.5+cam.panY;
   function at(x,y,z=0) { return [cx+k*(c*x+s*y),cy-k*((-s*x+c*y)*se+z*ce)]; }
   // Both canvas layers use the same projected tip, even when the camera pans.
-  let arrow=null;
+  const spots=anchors();
+  let arrows=null;
   if(cfg.showV && island) {
     const a=metrics.theta,edge=cfg.scope==='full'
       ? data.L/(2*Math.cos(a-Math.round(a*3/PI)*PI/3)) : extent+.5;
-    const [x,y]=at(edge*Math.cos(a),edge*Math.sin(a));
-    const dx=x-cx,dy=y-cy,len=Math.hypot(dx,dy)||1;
-    arrow={x,y,len,ux:dx/len,uy:dy/len};
+    const half=data.L/2+1e-6;
+    arrows=spots.map(([ox,oy])=>{
+      const tx=ox+edge*Math.cos(a),ty=oy+edge*Math.sin(a),[x0,y0]=at(ox,oy),[x,y]=at(tx,ty);
+      const dx=x-x0,dy=y-y0,len=Math.hypot(dx,dy)||1;
+      // Of the periodic images, one has its tip on the plate; the label goes there.
+      const inside=Math.max(Math.abs(tx),Math.abs(tx/2+h*ty),Math.abs(tx/2-h*ty))<=half;
+      return {x,y,len,ux:dx/len,uy:dy/len,inside};
+    });
   }
-  return {w,ht,c,s,ce,se,k,cx,cy,at,arrow};
+  return {w,ht,c,s,ce,se,k,cx,cy,at,spots,arrows};
 }
 function drawFloor(ctx,f) {
   const {at,k}=f,full=cfg.scope==='full',rad=extent+(full?0:.5);
+  let ox=0,oy=0;      // the floor position the overlays are drawn about
   ctx.clearRect(0,0,f.w,f.ht);
   const curve=(r,a=0,b=TAU)=>{
     ctx.beginPath();
     const steps=Math.max(32,Math.ceil((b-a)*Math.sqrt(k*r+1)));
     for(let i=0;i<=steps;i++) {
       const t=a+(b-a)*i/steps;
-      ctx.lineTo(...at(r*Math.cos(t),r*Math.sin(t)));
+      ctx.lineTo(...at(ox+r*Math.cos(t),oy+r*Math.sin(t)));
     }
   };
   function plate() {
     if(!full) curve(rad);
     else {
       ctx.beginPath();
-      for(const [x,y] of corners) ctx.lineTo(...at(x/HEX*rad,y/HEX*rad));
+      for(const [x,y] of corners) ctx.lineTo(...at(ox+x/HEX*rad,oy+y/HEX*rad));
     }
     ctx.closePath();
   }
@@ -879,20 +1091,14 @@ function drawFloor(ctx,f) {
   ctx.save(); ctx.clip();
   if(extent<=26 && k>4) {
     ctx.fillStyle=palette.axis; ctx.globalAlpha=.57;
-    for(const id of floorDots) {
-      const [x,y]=at(pos.x[id],pos.y[id]); ctx.fillRect(x-.75,y-.75,1.5,1.5);
+    for(let d=0;d<dotCount;d++) {
+      const [x,y]=at(dotXY[2*d],dotXY[2*d+1]); ctx.fillRect(x-.75,y-.75,1.5,1.5);
     }
-    ctx.globalAlpha=1;
-  }
-  if(cfg.showRings) {
-    const tick=niceStep(extent/4.5);
-    ctx.lineWidth=.9; ctx.strokeStyle=palette.axis; ctx.globalAlpha=.78;
-    for(let r=tick;r<=extent;r+=tick) { curve(r); ctx.stroke(); }
     ctx.globalAlpha=1;
   }
   function strip(a,start,end,color,hot) {
     const c=Math.cos(a),s=Math.sin(a),w=cfg.width;
-    const pt=(u,v)=>at(c*u-s*v,s*u+c*v);
+    const pt=(u,v)=>at(ox+c*u-s*v,oy+s*u+c*v);
     ctx.beginPath();
     for(const [u,v] of [[start,-w],[end,-w],[end,w],[start,w]]) ctx.lineTo(...pt(u,v));
     ctx.closePath(); ctx.fillStyle=color; ctx.globalAlpha=hot ? .68 : .145; ctx.fill();
@@ -902,30 +1108,44 @@ function drawFloor(ctx,f) {
     }
     ctx.globalAlpha=1;
   }
-  if(cfg.showCuts) {
-    strip(axis,-rad,rad,palette.par,false);
-    strip(axis+PI/2,-rad,rad,palette.perp,false);
-  }
-  if(highlight) {
-    const {kind,bin}=highlight;
-    if(kind==='cut') {
-      strip(axis,bin-.5,bin+.5,palette.par,true);
-      strip(axis+PI/2,bin-.5,bin+.5,palette.perp,true);
-    } else {
-      const mid=metrics.theta+(bin<0?PI:0),half=kind==='mirrored'&&bin?PI/2:PI;
-      curve(Math.abs(bin)||HEX,mid-half,mid+half);
-      ctx.lineWidth=5; ctx.strokeStyle=palette.surface; ctx.stroke();
-      ctx.lineWidth=2.6; ctx.strokeStyle=palette.highlight; ctx.stroke();
+  const repeated=f.spots.length>1;
+  for([ox,oy] of f.spots) {
+    // A periodic image of the overlays shows only inside its own cell of the lattice.
+    if(repeated) { ctx.save(); plate(); ctx.clip(); }
+    if(cfg.showRings) {
+      const tick=niceStep(extent/4.5);
+      ctx.lineWidth=.9; ctx.strokeStyle=palette.axis; ctx.globalAlpha=.78;
+      for(let r=tick;r<=extent;r+=tick) { curve(r); ctx.stroke(); }
+      ctx.globalAlpha=1;
     }
+    if(cfg.showCuts) {
+      strip(axis,-rad,rad,palette.par,false);
+      strip(axis+PI/2,-rad,rad,palette.perp,false);
+    }
+    if(highlight) {
+      const {kind,bin}=highlight;
+      if(kind==='cut') {
+        strip(axis,bin-.5,bin+.5,palette.par,true);
+        strip(axis+PI/2,bin-.5,bin+.5,palette.perp,true);
+      } else {
+        const mid=metrics.theta+(bin<0?PI:0),half=kind==='mirrored'&&bin?PI/2:PI;
+        curve(Math.abs(bin)||HEX,mid-half,mid+half);
+        ctx.lineWidth=5; ctx.strokeStyle=palette.surface; ctx.stroke();
+        ctx.lineWidth=2.6; ctx.strokeStyle=palette.highlight; ctx.stroke();
+      }
+    }
+    if(repeated) ctx.restore();
   }
-  ctx.restore();
-  if(f.arrow) {
-    const {x,y,len,ux,uy}=f.arrow;
+  const arrow=({x,y,len,ux,uy})=>{
     ctx.save(); ctx.translate(x,y); ctx.rotate(Math.atan2(uy,ux));
     ctx.fillStyle=ctx.strokeStyle=palette.par; ctx.lineWidth=2.5;
     ctx.beginPath(); ctx.moveTo(-len*.56,0); ctx.lineTo(-4,0); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(4,0); ctx.lineTo(-8,-5); ctx.lineTo(-8,5); ctx.fill(); ctx.restore();
-  }
+  };
+  // Repeated arrows stay on the plate; the single arrow of a still view may reach past it.
+  if(f.arrows && repeated) f.arrows.forEach(arrow);
+  ctx.restore();
+  if(f.arrows && !repeated) arrow(f.arrows[0]);
 }
 
 function niceStep(v) {
@@ -957,7 +1177,7 @@ function drawScale(ctx,f) {
     ctx.strokeText(text,x-2,y-offset); ctx.fillText(text,x-2,y-offset);
   };
   ctx.font='600 12px system-ui'; scaleLabel(cfg.scale==='linear'?'n · Lin':'n · Log',26);
-  ctx.font='11px system-ui'; scaleLabel('scaled to view max',11);
+  ctx.font='11px system-ui'; scaleLabel(hold?'scale held':'scaled to view max',11);
   if(cfg.color==='density') {
     const ramp=ctx.createLinearGradient(0,y+height,0,y);
     palette.ramp.forEach((a,i)=>ramp.addColorStop(i/6,colorText(a)));
@@ -984,16 +1204,19 @@ function drawScale(ctx,f) {
   }
   ctx.restore();
 }
-function marked(p) {
-  if((locked??hover)===p.id) return palette.highlight;
+function marked(a) {
+  const id=colIds[a];
+  if((locked??hover)===id) return palette.highlight;
   if(!highlight) return null;
-  const {kind,bin}=highlight;
+  // Offsets from the measured site, which is not always where the column is drawn from.
+  const {kind,bin}=highlight,L=data.L,rel=relative(L);
+  const q=((Math.floor(id/L)-Math.floor(center/L)+L)%L)*L+(id%L-center%L+L)%L,x=rel.x[q],y=rel.y[q];
   if(kind==='cut') {
-    const c=Math.cos(axis),s=Math.sin(axis),u=c*p.x+s*p.y,v=-s*p.x+c*p.y;
+    const c=Math.cos(axis),s=Math.sin(axis),u=c*x+s*y,v=-s*x+c*y;
     if(nearest(u)===bin && Math.abs(v)<=cfg.width+1e-9) return palette.par;
     if(nearest(v)===bin && Math.abs(u)<=cfg.width+1e-9) return palette.perp;
-  } else if(nearest(pos.r[p.id])===Math.abs(bin)) {
-    const u=Math.cos(metrics.theta)*p.x+Math.sin(metrics.theta)*p.y;
+  } else if(nearest(rel.r[q])===Math.abs(bin)) {
+    const u=Math.cos(metrics.theta)*x+Math.sin(metrics.theta)*y;
     if(kind==='radial'||bin*u>=0) return palette.highlight;
   }
   return null;
@@ -1001,11 +1224,11 @@ function marked(p) {
 function drawAnnotations(ctx,f) {
   ctx.clearRect(0,0,f.w,f.ht);
   if(highlight || locked!==null || hover!==null) {
-    for(const p of prisms) {
-      const color=marked(p);
+    for(let a=0,o=0;a<colCount;a++,o+=6) {
+      const color=marked(a);
       if(!color) continue;
       ctx.beginPath();
-      for(const [a,b] of corners) ctx.lineTo(...f.at(p.x+a,p.y+b,p.z));
+      for(const [x,y] of corners) ctx.lineTo(...f.at(colBuf[o]+x,colBuf[o+1]+y,colBuf[o+2]));
       ctx.closePath();
       ctx.strokeStyle=palette.surface; ctx.lineWidth=3.5; ctx.stroke();
       ctx.strokeStyle=color; ctx.lineWidth=1.9; ctx.stroke();
@@ -1013,8 +1236,8 @@ function drawAnnotations(ctx,f) {
     }
   }
   drawScale(ctx,f);
-  if(f.arrow) {
-    const {x,y,ux,uy}=f.arrow;
+  if(f.arrows) {
+    const {x,y,ux,uy}=f.arrows.find(a=>a.inside)??f.arrows[0];
     const label=cfg.axis==='motion'?'+‖ front':'v̂ front';
     ctx.save();
     ctx.font='600 12px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -1027,23 +1250,30 @@ function drawAnnotations(ctx,f) {
     ctx.restore();
   }
 }
+function paint() {
+  const {width:w,height:ht}=$('scene').getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  if(w<70 || ht<60) return;
+  for(const id of ['ground','columns','annotations']) {
+    const el=$(id),width=Math.round(w*dpr),height=Math.round(ht*dpr);
+    if(el.width!==width || el.height!==height) { el.width=width; el.height=height; }
+    if(id!=='columns' || renderer.mode==='2d') el.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  }
+  frame=projector(w,ht);
+  drawFloor($('ground').getContext('2d'),frame);
+  renderer.draw(frame);
+  drawAnnotations($('annotations').getContext('2d'),frame);
+}
+/* One picture per animation frame. During Play the newest lattice is taken here, so a
+   frame that arrives while another waits replaces it and nothing queues. */
 function requestRender() {
   if(renderPending) return;
   renderPending=true;
   requestAnimationFrame(()=>{
+    if(data && live.pending) showFrame();
     renderPending=false;
     if(!data) return;
-    const {width:w,height:ht}=$('scene').getBoundingClientRect(),dpr=window.devicePixelRatio||1;
-    if(w<70 || ht<60) return;
-    for(const id of ['ground','columns','annotations']) {
-      const el=$(id),width=Math.round(w*dpr),height=Math.round(ht*dpr);
-      if(el.width!==width || el.height!==height) { el.width=width; el.height=height; }
-      if(id!=='columns' || renderer.mode==='2d') el.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
-    }
-    frame=projector(w,ht);
-    drawFloor($('ground').getContext('2d'),frame);
-    renderer.draw(frame);
-    drawAnnotations($('annotations').getContext('2d'),frame);
+    paint();
+    flushWaiters();
   });
 }
 // An orthographic screen ray written in the rotated ground frame. Clip it to
@@ -1053,19 +1283,20 @@ function pick(px,py,f=frame) {
   const X=(px-f.cx)/f.k,Y=(f.cy-py)/f.k;
   const planes=CX.map((x,i)=>[x*f.c+CY[i]*f.s,-x*f.s+CY[i]*f.c]);
   let nearestDepth=-Infinity,result=null;
-  for(const p of prisms) {
-    const u=X-p.x*f.c-p.y*f.s;
+  for(let a=0,o=0;a<colCount;a++,o+=6) {
+    const x=colBuf[o],y=colBuf[o+1],z=colBuf[o+2];
+    const u=X-x*f.c-y*f.s;
     if(Math.abs(u)>HEX) continue;
-    const y0=-p.x*f.s+p.y*f.c;
-    if(Y< (y0-HEX)*f.se || Y>(y0+HEX)*f.se+p.z*f.ce) continue;
-    let lo=-Y*f.ce/f.se,hi=(p.z-Y*f.ce)/f.se;
-    for(const [a,b] of planes) {
-      const rhs=.46-a*u-b*(Y*f.se-y0),slope=-b*f.ce;
+    const y0=-x*f.s+y*f.c;
+    if(Y< (y0-HEX)*f.se || Y>(y0+HEX)*f.se+z*f.ce) continue;
+    let lo=-Y*f.ce/f.se,hi=(z-Y*f.ce)/f.se;
+    for(const [a1,b1] of planes) {
+      const rhs=.46-a1*u-b1*(Y*f.se-y0),slope=-b1*f.ce;
       if(Math.abs(slope)<1e-12) { if(rhs<0) { hi=-Infinity; break; } }
       else if(slope>0) hi=Math.min(hi,rhs/slope);
       else lo=Math.max(lo,rhs/slope);
     }
-    if(hi>=lo && hi>nearestDepth) { nearestDepth=hi; result=p.id; }
+    if(hi>=lo && hi>nearestDepth) { nearestDepth=hi; result=colIds[a]; }
   }
   return result;
 }
@@ -1074,6 +1305,12 @@ function inspect() {
   function action(name,hidden) {
     $(name).disabled=hidden;
     $(name).setAttribute('aria-hidden',String(hidden));
+  }
+  if(live.playing) {
+    for(const name of ['back','center','unlock']) action(name,true);
+    bars.setAttribute('aria-hidden','true');
+    el.textContent=el.title='Playing · pause to inspect a site';
+    return;
   }
   action('back',center===(island?.peak??0));
   action('center',locked==null || locked===center);
@@ -1128,7 +1365,7 @@ scene.onpointermove=e=>{
   if(!data) return;
   const [x,y]=pointerXY(e);
   if(!points.has(e.pointerId)) {
-    if(locked===null && !points.size) {
+    if(locked===null && !points.size && !live.playing) {
       const id=pick(x,y);
       if(id!==hover) { hover=id; inspect(); requestRender(); }
     }
@@ -1149,7 +1386,7 @@ scene.onpointermove=e=>{
 };
 function endPointer(e) {
   if(!points.has(e.pointerId)) return;
-  if(e.type==='pointerup' && !drag.moved && !drag.pan) {
+  if(e.type==='pointerup' && !drag.moved && !drag.pan && !live.playing) {
     const id=pick(...pointerXY(e));
     locked=locked===id?null:id; hover=null; inspect(); requestRender();
   }
@@ -1164,7 +1401,7 @@ scene.addEventListener('wheel',e=>{
   hover=null; inspect(); requestRender();
 },{passive:false});
 scene.onkeydown=e=>{
-  if(e.key==='Enter' && data?.n[center]) { locked=center; hover=null; inspect(); requestRender(); }
+  if(e.key==='Enter' && !live.playing && data?.n[center]) { locked=center; hover=null; inspect(); requestRender(); }
 };
 
 /* SVG profiles. Each plot has its own y range, with a shared display transform.
@@ -1241,8 +1478,11 @@ function drawPlot(el,cut) {
 }
 function drawCharts() {
   if(!profile) return;
+  // During Play a bin under the pointer keeps its readout as the charts are redrawn.
+  const kept=live.playing && highlight?{el:[...chartInfo.keys()].find(el=>el.hasAttribute('aria-describedby')),bin:highlight.bin}:null;
   hideTip();
   drawPlot($('cutPlot'),true); drawPlot($('ringPlot'),false);
+  if(kept?.el) showBin(kept.el,kept.bin);
   $('ringCaption').textContent=cfg.radialMode==='radial'?
     'All sites, including zeros. The dotted ceiling marks each ring’s maximum.':
     'Half-rings split by motion. A front peak can come from an off-axis neighbor.';
@@ -1311,7 +1551,9 @@ const segments={
   width:[[.5,'Line ±0.5'],[1.5,'Strip ±1.5'],[2.5,'Strip ±2.5'],[4.5,'Strip ±4.5']],
   radialMode:[['radial','Radial n(r)'],['mirrored','Mirrored (−r / +r)']],
   camera:[['iso','Iso','Isometric (1)'],['top','Top','Top view (2)'],
-    ['parallel','Side ‖','Look across the parallel cut (3)'],['perpendicular','Side ⊥','Look across the perpendicular cut (4)']]
+    ['parallel','Side ‖','Look across the parallel cut (3)'],['perpendicular','Side ⊥','Look across the perpendicular cut (4)']],
+  speed:[[1,'1/s','1 step per second'],[4,'4/s','4 steps per second'],[15,'15/s','15 steps per second'],
+    [60,'60/s','60 steps per second'],['max','Max','As fast as the engine runs. The picture skips steps.']]
 };
 function pressed(name,value) {
   for(const btn of $(name).children) btn.setAttribute('aria-pressed',String(btn.dataset.value===String(value)));
@@ -1321,13 +1563,13 @@ for(const [name,choices] of Object.entries(segments)) {
     const btn=document.createElement('button');
     btn.dataset.value=value; btn.dataset.label=label;
     btn.textContent=label;
-    if(title) btn.title=title;
-    btn.onclick=()=>name==='camera'?preset(value):setMode(name,value);
+    if(title) btn.title=btn.dataset.tip=title;
+    btn.onclick=()=>name==='camera'?preset(value):name==='speed'?setSpeed(value):setMode(name,value);
     $(name).append(btn);
   }
 }
 function syncControls() {
-  for(const k of Object.keys(segments)) pressed(k,k==='camera'?cam.preset:cfg[k]);
+  for(const k of Object.keys(segments)) pressed(k,k==='camera'?cam.preset:k==='speed'?live.speed:cfg[k]);
   for(const k of ['showCuts','showRings','showV']) $(k).setAttribute('aria-pressed',String(cfg[k]));
   $('radius').disabled=cfg.scope==='full';
   $('radiusBox').title=cfg.scope==='full'?'Applies to Peak window':'';
@@ -1341,7 +1583,7 @@ function updateProfiles() {
   $('cutsTitle').textContent=center===(island?.peak??0)?'1D Cuts through Peak':'1D Cuts through Site';
   const f=metrics;
   $('asymmetry').innerHTML=island?
-    `${island.wraps?'Local disk':'Island'} · f<sub>front</sub> <b>${fixed(f.f_front,3)}</b> · σ‖/σ⊥ <b>${fixed(f.par_perp_ratio)}</b> · r₉₀ <b>${fixed(f.r90,1)}</b>`:
+    `${island.wraps?'Local disk':'Island'} · f<sub>front</sub> <b>${fixed(f.f_front,3)}</b> · σ‖/σ⊥ <b>${fixed(f.par_perp_ratio)}</b> · r₉₀ <b>${fixed(f.r90,1)}</b>`:
     'No occupied sites';
   drawCharts(); inspect(); requestRender();
 }
@@ -1350,6 +1592,7 @@ function setMode(name,value) {
   if(name==='radius') value=clamp(Math.round(Number(value)),+$('radius').min,+$('radius').max);
   else if(['showCuts','showRings','showV'].includes(name)) value=Boolean(value);
   else if(name==='camera') return preset(value);
+  else if(name==='speed') return setSpeed(value);
   else {
     const option=segments[name]?.find(([v])=>String(v)===String(value));
     if(!option) throw Error('Unknown viewer mode');
@@ -1357,10 +1600,14 @@ function setMode(name,value) {
   }
   if(['scope','radius','width'].includes(name)) overrides[name]=value;
   if(value===cfg[name]) return;
+  const sampling=['scope','radius','width','axis'].includes(name);
+  if(sampling && live.dataT!==live.t) measure(false);     // during Play, measure the frame on screen first
   cfg[name]=value; syncControls(); hideTip();
-  if(['scope','radius','width','axis'].includes(name)) updateProfiles();
+  if(name==='scope') origin=center;
+  if(sampling) updateProfiles();
   if(['scale','radialMode'].includes(name)) drawCharts();
-  if(['scale','color','scope','radius'].includes(name)) buildPrisms();
+  // A change of scale, scope or radius sets a held height scale to the new view.
+  if(['scale','color','scope','radius'].includes(name)) buildPrisms(name!=='color');
   if(name==='axis' && cam.preset) preset(cam.preset);
   if(name==='scope') preset(cam.preset||'iso');
   requestRender();
@@ -1378,9 +1625,11 @@ function populatePeaks() {
     const label=`#${i+1} · mass ${fmt(o.mass)}${o.nmax===data.global.nmax?' · max n':''}`;
     const option=new Option(label,String(i));
     option.title=`Peak (${o.peak_i}, ${o.peak_j}) · n = ${fmt(o.nmax)} · ${fmt(o.area)} sites`;
+    option.dataset.site=o.peak;
     sel.add(option);
   });
   sel.value=String(rank); sel.title=sel.selectedOptions[0]?.textContent||'';
+  sel.dataset.t=live.t;      // the step this list describes
 }
 const display=value=>value??'unknown';
 const timeLabel=t=>t==null?'unknown':t>=1e6&&t%1000===0?t/1e6+'M':t>=1000&&t%10===0?t/1000+'k':String(t);
@@ -1391,8 +1640,15 @@ function settingsLine(p,measured) {
   if(p.rho!==measured) fields.push(`N/L² = ${fixed(measured,4)}`);
   return fields.join(' · ');
 }
-function stateSummary() {
-  const g=data.global,m=metrics,p=meta.params;
+/* The summary row follows every measured frame. The header line and the footer folds
+   (`folds`) wait for a still frame. */
+function stateSummary(folds=true) {
+  const g=data.global,m=metrics,p=meta.params,home=live.t===live.t0;
+  $('summaryTime').textContent=home?`t = ${timeLabel(meta.t)}`:`t = ${fmt(live.t)}`;
+  $('summaryOrder').textContent=`P ${fixed(g.P,3)} · Q ${fixed(g.Q,3)}`;
+  $('summaryPeak').textContent=island?`Peak (${island.peak_i}, ${island.peak_j}) · n ${fmt(island.nmax)}`:'No peak';
+  for(const id of ['summaryTime','summaryPeak']) $(id).title=$(id).textContent;
+  if(!folds) return;
   $('settings').textContent=settingsLine(p,g.rho);
   $('settings').title=$('settings').textContent;
   const label=statusLabels[meta.status?.kind]||'Unclassified';
@@ -1400,22 +1656,24 @@ function stateSummary() {
   $('evolution').textContent=label;
   $('basisTip').textContent=basis;
   $('basis').textContent=`${label} · ${basis}`;
-  $('summaryTitle').textContent=meta.title;
-  $('summaryTime').textContent=`t = ${timeLabel(meta.t)}`;
-  $('summaryOrder').textContent=`P ${fixed(g.P,3)} · Q ${fixed(g.Q,3)}`;
-  $('summaryPeak').textContent=island?`Peak (${island.peak_i}, ${island.peak_j}) · n ${fmt(island.nmax)}`:'No peak';
-  for(const id of ['summaryTitle','summaryTime','summaryPeak']) $(id).title=$(id).textContent;
-  $('source').textContent=`${meta.path||meta.title} · ${settingsLine(p,g.rho)} · t = ${timeLabel(meta.t)}${meta.note?' — '+meta.note:''}`;
+  $('summaryTitle').textContent=$('summaryTitle').title=meta.title;
+  const when=home?`t = ${timeLabel(meta.t)}`:
+    `step ${fmt(live.t)}, continued from the checkpoint at t = ${timeLabel(meta.t)}${live.kind==='random'?' with a new random sequence':''}`;
+  $('source').textContent=`${meta.path||meta.title} · ${settingsLine(p,g.rho)} · ${when}${meta.note?' — '+meta.note:''}`;
   const numbers=[['N',fmt(g.N)],['Occupied',fmt(g.occupied)],['Islands',fmt(data.islands.length)],
     ['nₘₐₓ',fmt(g.nmax)],['P',fixed(g.P,5)],['θₚ',fixed(g.theta_P*DEG)+'°'],['Q',fixed(g.Q,5)],
     ['S',fixed(g.S,4)],['ln A − S',fixed(g.lnA_minus_S,4)],['Fano',fixed(g.fano,3)],['p₀',fixed(g.p0,4)]];
   $('numbers').innerHTML=numbers.map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('');
   $('morphology').textContent=island?
     `#${rank+1} · ${m.source} motion ${fixed(m.theta*DEG,1)}° · r₅₀ ${fixed(m.r50)} · r₉₀ ${fixed(m.r90)} · σ‖ ${fixed(m.sig_par)} · σ⊥ ${fixed(m.sig_perp)} · aspect ${fixed(m.aspect)} · major axis to v̂ ${fixed(m.major_vs_v_deg,1)}° · ⟨s‖⟩/σ‖ ${fixed(m.mean_par_norm)}`:'';
-  $('islands').innerHTML=data.islands.slice(0,8).map((o,i)=>
-    `<tr data-rank="${i}" class="${i===rank?'active':''}"><td><button aria-label="Jump to island ${i+1}">#${i+1}${o.nmax===g.nmax?' · max n':''}</button></td>
+  // Always eight rows, so the table keeps its height as islands come and go.
+  const rows=data.islands.slice(0,8).map((o,i)=>
+    `<tr data-rank="${i}" data-site="${o.peak}" class="${i===rank?'active':''}"><td><button aria-label="Jump to island ${i+1}">#${i+1}${o.nmax===g.nmax?' · max n':''}</button></td>
     <td>(${o.peak_i}, ${o.peak_j})</td><td>${fmt(o.mass)}</td><td>${fixed(100*o.mass/g.N,1)}%</td><td>${fmt(o.area)}</td>
-    <td>${fmt(o.nmax)}</td><td>${fixed(o.P_isl,4)}</td><td>${fixed(o.theta_isl*DEG,1)}°</td><td>${o.wraps?'Yes':'No'}</td></tr>`).join('');
+    <td>${fmt(o.nmax)}</td><td>${fixed(o.P_isl,4)}</td><td>${fixed(o.theta_isl*DEG,1)}°</td><td>${o.wraps?'Yes':'No'}</td></tr>`);
+  while(rows.length<8) rows.push(`<tr class="filler" aria-hidden="true"><td><button tabindex="-1" disabled>#0</button></td>${'<td></td>'.repeat(8)}</tr>`);
+  $('islands').innerHTML=rows.join('');
+  $('islands').dataset.t=live.t;
 }
 function applyView() {
   cfg.scope=overrides.scope??stateView.scope;
@@ -1424,11 +1682,14 @@ function applyView() {
 }
 function resetDefaults() {
   if(!data) return;
-  overrides={}; applyView(); syncControls(); updateProfiles(); buildPrisms();
+  if(live.dataT!==live.t) measure(false);
+  overrides={}; applyView(); origin=center; syncControls(); updateProfiles(); buildPrisms(true);
 }
 function choosePeak(index,initial=false) {
   if(!data || (!data.islands[index] && data.islands.length)) return;
-  rank=index; island=data.islands[index]; center=island?.peak??0;
+  // During Play a list can be older than the frame on screen. Follow the pile from its step.
+  if(!initial && island && live.dataT!==live.t) return pickSite(data.islands[index].peak,live.dataT);
+  rank=index; island=data.islands[index]; center=origin=island?.peak??0;
   pos=coordinates(data,center); metrics=shape(data,island,pos);
   if(initial) {
     const max=Math.max(1,Math.min(60,Math.floor(data.L/2)));
@@ -1438,18 +1699,33 @@ function choosePeak(index,initial=false) {
     cfg.axis='motion';
   }
   hover=locked=null; populatePeaks(); stateSummary(); updateProfiles();
-  preset(initial?'iso':cam.preset||'iso'); syncControls(); buildPrisms();
+  preset(initial?'iso':cam.preset||'iso'); syncControls(); buildPrisms(true);
+  if(!initial) retrack(center);
 }
 function recenter(id) {
   if(id==null || !data.n[id]) return;
-  center=id; hover=locked=null; pos=coordinates(data,id);
-  updateProfiles(); buildPrisms(); preset(cam.preset||'iso');
+  center=origin=id; hover=locked=null; pos=coordinates(data,id);
+  updateProfiles(); buildPrisms(true); preset(cam.preset||'iso'); retrack(id);
 }
-$('peak').onchange=e=>choosePeak(Number(e.target.value));
+// An island named by its peak site in a list made at step t.
+function selectIsland(index,site,t) {
+  if(t===live.t && live.dataT===live.t) choosePeak(index);
+  else pickSite(site,t);
+}
+function pickSite(site,t) {
+  if(live.playing && live.loaded) { live.select={site}; retrack(site,t); return; }
+  if(live.dataT!==live.t) measure(false);
+  const k=islandAt(data,site);
+  if(k>=0) choosePeak(k);
+}
+$('peak').onchange=e=>{
+  const option=e.target.selectedOptions[0];
+  selectIsland(Number(e.target.value),Number(option.dataset.site),Number(e.target.dataset.t));
+};
 $('islands').onclick=e=>{
   const tr=e.target.closest('tr');
-  if(!tr) return;
-  choosePeak(+tr.dataset.rank);
+  if(!tr?.dataset.rank) return;
+  selectIsland(+tr.dataset.rank,+tr.dataset.site,+$('islands').dataset.t);
   $('peak').focus({preventScroll:true}); $('scene').scrollIntoView({block:'center'});
 };
 $('unlock').onclick=()=>{ hover=locked=null; inspect(); requestRender(); };
@@ -1487,11 +1763,12 @@ const sequence=[...$('state').options].map(o=>o.value);
    needs a checkpoint list, and only its selected checkpoint needs bytes. */
 const dimensions={beta:'β',alpha:'α',L:'L',seed:'seed'};
 const snapshotName=name=>/\.bin(?:\.gz)?$/i.test(name);
+const runFile=name=>snapshotName(name) || name==='trace.json' || name==='meta.json';
 function parseName(path) {
   const values={geometry:'hex torus'};
   const aliases={a:'alpha',alpha:'alpha',α:'alpha',l:'L',d:'dens',dens:'dens',rho:'rho',ρ:'rho',
-    beta:'beta',β:'beta',sens:'beta',seed:'seed',t:'t'};
-  const tokens=/(?:^|[\/_ -])(alpha|a|α|l|dens|d|rho|ρ|beta|β|sens|seed|t)[=_-]?(\d+(?:\.\d+)?|\.\d+)([km]?)(?=$|[\/_ .-])/gi;
+    b:'beta',beta:'beta',β:'beta',sens:'beta',s:'seed',seed:'seed',t:'t'};
+  const tokens=/(?:^|[\/_ -])(alpha|a|α|l|dens|d|rho|ρ|beta|b|β|sens|seed|s|t)[=_-]?(\d+(?:\.\d+)?|\.\d+)([km]?)(?=$|[\/_ .-])/gi;
   for(const [,key,num,unit] of path.matchAll(tokens)) {
     const value=Number(num)*({k:1e3,m:1e6}[unit.toLowerCase()]||1);
     if(Number.isFinite(value)) values[aliases[key.toLowerCase()]]=value;
@@ -1502,33 +1779,86 @@ function parseName(path) {
   else if(values.rho!=null) values.dens=values.rho/6;
   return values;
 }
-async function traceParams(handle) {
-  if(!handle) return {};
-  try {
-    const text=await (await handle.getFile()).slice(0,8192).text();
-    // A trace's rows can be megabytes long. Parse only its leading job object.
-    const start=/"job"\s*:\s*(?=\{)/.exec(text);
-    if(!start) return {};
-    const header=text.slice(start.index+start[0].length);
-    let job;
+/* Engine settings are complete only when every one is stated. */
+function simSettings(s) {
+  const complete=['boson','fermion'].includes(s.model) && ['sum','avg','power'].includes(s.kernel) &&
+    ['site','neigh','both'].includes(s.field) && ['nematic','polar'].includes(s.align) &&
+    Number.isFinite(s.beta) && (s.kernel!=='power' || Number.isFinite(s.alpha)) &&
+    Number.isInteger(s.range) && s.range>=-1 && s.range<=9;
+  return complete?{model:s.model,kernel:s.kernel,alpha:Number.isFinite(s.alpha)?s.alpha:0,field:s.field,
+    align:s.align,range:s.range,beta:s.beta,seed:Number.isFinite(s.seed)?s.seed:null}:null;
+}
+function validRng(words) {
+  if(!(Array.isArray(words) || ArrayBuffer.isView(words)) || words.length!==33) return false;
+  for(let q=0;q<33;q++) if(!Number.isInteger(words[q]) || words[q]<0 || words[q]>0xffffffff) return false;
+  return words[32]<32;
+}
+/* What a run folder says about itself: the settings shown, the settings the engine needs
+   (`sim`), and for each checkpoint file its step, hash and generator state. A trace.json
+   lists a generator state per checkpoint. A stability-scan meta.json keeps only the final
+   one, so its earlier checkpoints cannot continue the saved run exactly. */
+function traceInfo(text,info) {
+  let job,snaps;
+  try { ({job,snaps}=JSON.parse(text)); }
+  catch {
+    // A trace still being written does not parse. Its leading job object is enough to inspect.
+    const head=text.slice(0,8192),start=/"job"\s*:\s*(?=\{)/.exec(head);
+    if(!start) return;
+    const header=head.slice(start.index+start[0].length);
     for(const end of header.matchAll(/\}/g)) {
       try { job=JSON.parse(header.slice(0,end.index+1)); break; } catch {}
     }
-    if(!job) return {};
-    const params={};
-    for(const [key,value] of Object.entries({beta:job.sens??job.beta,dens:job.dens,
-      R:job.interactionRange??({both:1,site:0})[job.field],alpha:job.alpha,L:job.size,seed:job.seed})) {
-      if(Number.isFinite(value)) params[key]=value;
-    }
-    if(params.dens!=null) params.rho=+(6*params.dens).toFixed(6);
-    // Native sweep jobs with the legacy field setting are polar boson runs.
-    if(typeof job.model==='string') params.model=job.model;
-    else if(['both','site'].includes(job.field)) params.model='boson';
-    const align=job.align??job.alignment;
-    if(typeof align==='string') params.align=align;
-    else if(params.model==='boson' && job.field) params.align='polar';
-    return params;
-  } catch { return {}; } // A missing or unreadable trace still permits direct inspection.
+  }
+  if(!job || typeof job!=='object') return;
+  const params=info.params;
+  for(const [key,value] of Object.entries({beta:job.sens??job.beta,dens:job.dens,
+    R:job.interactionRange??({both:1,site:0})[job.field],alpha:job.alpha,L:job.size,seed:job.seed})) {
+    if(Number.isFinite(value)) params[key]=value;
+  }
+  if(params.dens!=null) params.rho=+(6*params.dens).toFixed(6);
+  // Native sweep jobs with the legacy field setting are polar boson runs with the power kernel.
+  if(typeof job.model==='string') params.model=job.model;
+  else if(['both','site'].includes(job.field)) params.model='boson';
+  const align=job.align??job.alignment;
+  if(typeof align==='string') params.align=align;
+  else if(params.model==='boson' && job.field) params.align='polar';
+  info.L=params.L;
+  info.sim=simSettings({model:params.model,kernel:typeof job.kernel==='string'?job.kernel:'power',alpha:job.alpha,
+    field:job.field,align:params.align,range:Number.isInteger(job.interactionRange)?job.interactionRange:-1,
+    beta:params.beta,seed:job.seed});
+  if(Array.isArray(snaps)) for(const snap of snaps) {
+    if(typeof snap?.file==='string') info.snaps.set(snap.file.split('/').pop(),{t:snap.t,sha256:snap.sha256,rng:snap.rng});
+  }
+}
+function metaInfo(text,info) {
+  let run;
+  try { run=JSON.parse(text); } catch { return; }
+  if(!Number.isInteger(run?.W) || run.W!==run.H) return;
+  const params=info.params;
+  for(const [key,value] of Object.entries({beta:run.beta,dens:run.dens,rho:run.rho,alpha:run.alpha,L:run.W,seed:run.seed})) {
+    if(Number.isFinite(value)) params[key]=value;
+  }
+  if(params.rho==null && params.dens!=null) params.rho=+(6*params.dens).toFixed(6);
+  // The scan driver runs polar bosons with the power kernel and the site-and-neighbors field.
+  Object.assign(params,{model:'boson',align:'polar',R:1});
+  info.L=run.W; info.listed=true;
+  info.sim=simSettings({model:'boson',kernel:'power',alpha:run.alpha,field:'both',align:'polar',range:-1,beta:run.beta,seed:run.seed});
+  if(Array.isArray(run.snaps)) for(const snap of run.snaps) {
+    if(typeof snap?.file!=='string') continue;
+    const final=snap.t===run.steps && snap.sha256===run.final?.sha256;
+    info.snaps.set(snap.file.split('/').pop(),{t:snap.t,sha256:snap.sha256,rng:final?run.final.rng:null});
+  }
+}
+async function runInfo(files) {
+  const info={params:{},sim:null,L:null,listed:false,snaps:new Map()};
+  for(const [name,read] of [['trace.json',traceInfo],['meta.json',metaInfo]]) {
+    const handle=files.find(f=>f.name===name);
+    if(!handle) continue;
+    // A missing or unreadable file still permits direct inspection.
+    try { read(await (await handle.getFile()).text(),info); } catch {}
+    break;
+  }
+  return info;
 }
 function runEntry(path,files,dir) {
   const name=files?.find(f=>snapshotName(f.name))?.name||'';
@@ -1538,7 +1868,7 @@ function runEntry(path,files,dir) {
 function indexFiles(files) {
   const folders=new Map();
   for(const file of files) {
-    if(!snapshotName(file.name) && file.name!=='trace.json') continue;
+    if(!runFile(file.name)) continue;
     const parts=(file.webkitRelativePath||file.name).split('/');
     parts.pop();
     if(parts.length>3) continue; // selected root, then at most sweep/run
@@ -1568,7 +1898,7 @@ async function indexDirectory(root) {
       if(child.kind==='directory') {
         if(depth<2) await visit(child,path+'/'+child.name,depth+1);
       }
-      else if(snapshotName(child.name)||child.name==='trace.json') files.push(child);
+      else if(runFile(child.name)) files.push(child);
     }
     if(files.some(f=>snapshotName(f.name))) runs.push(runEntry(path,files));
   }
@@ -1579,13 +1909,23 @@ async function openRun(run) {
   if(run.points) return run.points.length;
   const files=run.files||[];
   if(!run.files) for await(const item of children(run.dir))
-    if(item.kind==='file' && (snapshotName(item.name)||item.name==='trace.json')) files.push(item);
-  const points=files.filter(f=>snapshotName(f.name)).map(handle=>({handle,t:parseName(handle.name).t}));
-  points.sort((a,b)=>(a.t??-1)-(b.t??-1)||a.handle.name.localeCompare(b.handle.name));
+    if(item.kind==='file' && runFile(item.name)) files.push(item);
+  let points=files.filter(f=>snapshotName(f.name)).map(handle=>({handle,t:parseName(handle.name).t}));
   if(points.length) {
-    run.trace=await traceParams(files.find(f=>f.name==='trace.json'));
+    const info=await runInfo(files);
+    // A stability scan names its checkpoints and their steps.
+    const named=info.listed?points.filter(p=>info.snaps.has(p.handle.name)):[];
+    if(named.length) {
+      points=named;
+      for(const p of points) {
+        const t=info.snaps.get(p.handle.name).t;
+        if(Number.isFinite(t)) p.t=t;
+      }
+    }
+    Object.assign(run,{trace:info.params,sim:info.sim,simL:info.L,snaps:info.snaps});
     run.params={...parseName(run.path+'/'+points[0].handle.name),...run.trace};
   }
+  points.sort((a,b)=>(a.t??-1)-(b.t??-1)||a.handle.name.localeCompare(b.handle.name));
   run.points=points;
   return points.length;
 }
@@ -1622,7 +1962,7 @@ async function folderSelection(source) {
 function localState(file,local,t) {
   const path=local?local.run.path+'/'+file.name:file.webkitRelativePath||file.path||file.name;
   const params={...parseName(path),...local?.run.trace};
-  return {id:'custom',title:local?'Local run':'Local snapshot',t:t??params.t,params,path,local};
+  return {id:'custom',title:local?'Local run':'Local snapshot',t:t??params.t,params,path,local,name:file.name};
 }
 const localBar=$('localBar'),contextText=$('contextText');
 const scrubber=$('checkpoint'),readout=$('timeReadout'),earlier=$('earlier'),later=$('later');
@@ -1696,35 +2036,142 @@ scrubber.oninput=()=>seek(+scrubber.value);
 earlier.onclick=()=>seek(+scrubber.value-1);
 later.onclick=()=>seek(+scrubber.value+1);
 
-let currentId=states[0].id,requested=currentId,loadNumber=0;
+let currentId=states[0].id,requested=currentId,loadNumber=0,loading=false;
 function showError(message) {
   $('errorText').textContent=message;
   $('error').hidden=false;
 }
-async function loadState(source) {
+/* SHA-256 of a lattice, to tell whether a saved generator state belongs to it. The
+   browser's own digest is not available on every page opened from a file, so a plain
+   implementation stands in for it and gives the same answer. */
+const SHA_K=new Int32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256Plain(bytes) {
+  const size=bytes.length,whole=size-size%64,tail=new Uint8Array(size-whole<56?64:128),w=new Int32Array(64);
+  const hash=new Int32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  // The message ends with a 1 bit, zeros, and its length in bits as 64 bits, high word first.
+  tail.set(bytes.subarray(whole)); tail[size-whole]=0x80;
+  const end=new DataView(tail.buffer);
+  end.setUint32(tail.length-8,Math.floor(size/0x20000000)); end.setUint32(tail.length-4,size*8>>>0);
+  function block(src,p) {
+    for(let i=0;i<16;i++,p+=4) w[i]=src[p]<<24|src[p+1]<<16|src[p+2]<<8|src[p+3];
+    for(let i=16;i<64;i++) {
+      const x=w[i-15],y=w[i-2];
+      w[i]=w[i-16]+w[i-7]+((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10));
+    }
+    let [a,b,c,d,e,f,g,h8]=hash;
+    for(let i=0;i<64;i++) {
+      const t1=h8+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&g))+SHA_K[i]+w[i]|0;
+      const t2=((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&b)^(a&c)^(b&c))|0;
+      h8=g; g=f; f=e; e=d+t1|0; d=c; c=b; b=a; a=t1+t2|0;
+    }
+    hash[0]+=a; hash[1]+=b; hash[2]+=c; hash[3]+=d; hash[4]+=e; hash[5]+=f; hash[6]+=g; hash[7]+=h8;
+  }
+  for(let p=0;p<whole;p+=64) block(bytes,p);
+  for(let p=0;p<tail.length;p+=64) block(tail,p);
+  return Array.from(hash,v=>(v>>>0).toString(16).padStart(8,'0')).join('');
+}
+async function sha256(bytes) {
+  const subtle=globalThis.crypto?.subtle;
+  if(subtle?.digest) try {
+    return Array.from(new Uint8Array(await subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  } catch {}
+  return sha256Plain(bytes);
+}
+// The lattice as it is saved: little-endian 32-bit counts, 24 bytes per site.
+function latticeBytes(occ) {
+  if(new Uint8Array(new Int32Array([1]).buffer)[0]===1) return new Uint8Array(occ.buffer,occ.byteOffset,occ.byteLength);
+  const bytes=new Uint8Array(occ.byteLength),view=new DataView(bytes.buffer);
+  occ.forEach((v,i)=>view.setInt32(4*i,v,true));
+  return bytes;
+}
+/* What the engine needs to continue a state: complete settings from a settings source
+   (the curated bundle, a trace.json or meta.json, or a Lab state; never a file name),
+   and the generator state when it belongs to this exact lattice. */
+async function continuation(state,d) {
+  state.sim=state.words=null;
+  if(state.id!=='custom') {
+    const p=state.params;
+    state.sim=simSettings({model:p.model,kernel:p.kernel,alpha:p.alpha,field:p.field,align:p.align,range:p.R,beta:p.beta,seed:p.seed});
+    if(validRng(state.rng)) state.words=Uint32Array.from(state.rng);
+    return;
+  }
+  const run=state.local?.run;
+  if(!run?.sim || run.simL!==d.L) return;
+  state.sim=run.sim;
+  const snap=run.snaps.get(state.name),bytes=latticeBytes(d.occ);
+  if(snap && snap.t===state.t && validRng(snap.rng) && bytes.length===24*d.A && await sha256(bytes)===snap.sha256)
+    state.words=Uint32Array.from(snap.rng);
+}
+const notLab='This .json is not a Lab saved state. Use Save state in the Lab, or open a .bin or .bin.gz snapshot.';
+/* A state saved in the Lab: the lattice after streaming, the step, the generator state
+   and the settings in force. The particle count comes from the lattice itself. */
+async function labState(file) {
+  let saved;
+  try { saved=JSON.parse(await file.text()); } catch { throw Error(notLab); }
+  const counts=saved?.occupancy;
+  if(!Array.isArray(counts) || !Number.isSafeInteger(saved.t) || saved.t<0) throw Error(notLab);
+  const s=saved.settings && typeof saved.settings==='object'?saved.settings:{};
+  const L=Number.isInteger(s.size)?s.size:Math.round(Math.sqrt(counts.length/6));
+  const most=s.model==='fermion'?1:0x7fffffff;
+  if(L<1 || counts.length!==6*L*L || counts.some(v=>!Number.isInteger(v) || v<0 || v>most)) throw Error(notLab);
+  const params={geometry:'hex torus',L};
+  if(typeof s.model==='string') {
+    params.model=s.model;
+    if(s.model==='fermion') params.align='polar';
+    else if(typeof s.bosonAlign==='string') params.align=s.bosonAlign;
+  }
+  for(const [key,value] of Object.entries({beta:s.sens,dens:s.dens,alpha:s.alpha,seed:s.seed,
+    R:s.interactionRange??({site:0,neigh:1,both:1})[s.bosonField]})) {
+    if(Number.isFinite(value)) params[key]=value;
+  }
+  if(params.dens!=null) params.rho=+(6*params.dens).toFixed(6);
+  const state={id:'custom',title:'Lab state',t:saved.t,params,path:file.name,name:file.name,
+    note:typeof saved.note==='string'?saved.note:''};
+  state.sim=simSettings({model:s.model,kernel:s.kernel,alpha:s.alpha,field:s.bosonField,align:s.bosonAlign,
+    range:s.interactionRange??-1,beta:s.sens,seed:s.seed});
+  state.words=validRng(saved.rng)?Uint32Array.from(saved.rng):null;
+  return [state,analyze(Int32Array.from(counts),L)];
+}
+async function loadState(source,linked=false) {
   const ticket=++loadNumber,custom=typeof source!=='string';
+  loading=true;
+  if(live.playing || live.wait) livePause();        // pause first, then load
   $('error').hidden=true; $('status').textContent='Reading lattice…'; hideTip();
   requested=custom?currentId:source;
   try {
-    let state,buffer;
-    if(custom) {
-      const {file,local,t}=source.arrayBuffer?{file:source}:await folderSelection(source);
+    let state,next;
+    if(custom && source.arrayBuffer && /\.json$/i.test(source.name)) [state,next]=await labState(source);
+    else {
+      let buffer;
+      if(custom) {
+        const {file,local,t}=source.arrayBuffer?{file:source}:await folderSelection(source);
+        if(ticket!==loadNumber) return;
+        state=localState(file,local,t);
+        buffer=await file.arrayBuffer();
+      } else {
+        state=states.find(s=>s.id===source);
+        if(!state) throw Error('Unknown state. Pick a state from the menu.');
+        buffer=Uint8Array.from(atob(state.file.binGzB64),c=>c.charCodeAt(0)).buffer;
+      }
       if(ticket!==loadNumber) return;
-      state=localState(file,local,t);
-      buffer=await file.arrayBuffer();
-    } else {
-      state=states.find(s=>s.id===source);
-      if(!state) throw Error('Unknown state. Pick a state from the menu.');
-      buffer=Uint8Array.from(atob(state.file.binGzB64),c=>c.charCodeAt(0)).buffer;
+      next=await decode(buffer);
+      if(ticket!==loadNumber) return;
+      if(state.params.L!=null && next.L!==state.params.L)
+        throw Error('This snapshot does not match the stated lattice size. Select a different state.');
+      if(custom) state.params.L=next.L;
+      await continuation(state,next);
     }
     if(ticket!==loadNumber) return;
-    const next=await decode(buffer);
-    if(ticket!==loadNumber) return;
-    if(state.params.L!=null && next.L!==state.params.L)
-      throw Error('This snapshot does not match the stated lattice size. Select a different state.');
-    if(custom) state.params.L=next.L;
     const previous=meta?.local;
-    data=next; meta=state;
+    data=next; meta=state; loading=false;
+    resetLive();
     const localOption=$('state').querySelector('option[value="custom"]');
     if(custom) {
       if(!localOption) $('state').add(new Option('Local','custom'));
@@ -1734,13 +2181,15 @@ async function loadState(source) {
     }
     $('state').value=state.id; $('state').title=$('state').selectedOptions[0].textContent;
     $('stateCount').textContent=custom?'Local':`${sequence.indexOf(state.id)+1} / ${sequence.length}`;
-    renderContext(previous); choosePeak(0,true);
+    renderContext(previous); choosePeak(0,true); updateTransport();
+    if(!linked) writeLink();
     return state.id;
   } catch(err) {
     if(ticket!==loadNumber) return;
-    requested=currentId; $('state').value=meta?.id??currentId;
+    loading=false; requested=currentId; $('state').value=meta?.id??currentId;
     if(meta?.local) renderContext();
     showError(err.name==='Error'?err.message:'Could not read the file. Try another saved .bin or .bin.gz state.');
+    writeLink();
   } finally {
     if(ticket===loadNumber) $('status').textContent='';
   }
@@ -1774,9 +2223,451 @@ window.addEventListener('drop',e=>{
   e.preventDefault(); dragDepth=0; $('drop').hidden=true;
   const file=e.dataTransfer.files[0];
   if(!file && !Array.from(e.dataTransfer.types).includes('Files')) return;
-  if(file && snapshotName(file.name) && file.size) loadState(file);
-  else showError('For folders, use Menu → Open folder… or drop one .bin or .bin.gz snapshot.');
+  if(file && (snapshotName(file.name) || /\.json$/i.test(file.name)) && file.size) loadState(file);
+  else showError('For folders, use Menu → Open folder… or drop one .bin, .bin.gz or Lab state .json.');
 });
+
+/* Playback. The simulation engine continues the checkpoint on screen: in a worker, or on
+   this thread where a worker cannot start. Each command that changes what the engine works
+   on carries a new `gen`, and the engine stamps its answers with it, so an answer to a
+   command since replaced is recognized and dropped. Nothing is sent to the engine until
+   the first transport action for a state. */
+const liveT=$('liveT');
+const kindText={exact:'exact continuation',random:'new random continuation',none:'not playable'};
+const kindTip={exact:'Continues the saved run exactly: same lattice and random-generator state.',
+  random:`This checkpoint was saved without its random-generator state. Playback starts a new random sequence, so it will not reproduce the run's later checkpoints. It is repeatable here.`};
+const playIcons={Play:'M2 1l9 5-9 5z',Pause:'M2 1h3v10H2zM7 1h3v10H7z',Stop:'M2 2h8v8H2z'};
+let host=null,workerFailed=false,engineBroken=false,engineCode,typed=false;
+function engineSources() {
+  if(engineCode===undefined) {
+    const glue=$('wasmEngine')?.textContent||'',src=$('liveWorkerSrc')?.textContent||'';
+    engineCode=glue.includes('createLgcaWasm') && src.includes('liveWorkerMain')?{glue,src}:null;
+  }
+  return engineCode;
+}
+/* exact: complete settings and the generator state of this lattice. random: complete
+   settings only. Anything else cannot be played, and `reason` says why. */
+function setKind() {
+  let reason='';
+  if(!meta.sim || !Number.isSafeInteger(live.t0) || live.t0<0)
+    reason='This snapshot has no saved settings, so it cannot be continued. Open its run folder (Menu → Open folder…) to load them.';
+  else if(!checkpoint.data.global.N) reason='This lattice is empty.';
+  else if(engineBroken || !engineSources()) reason='This browser cannot run the simulation engine.';
+  else if(meta.unsupported) reason=`The engine does not support these settings: ${meta.unsupported}.`;
+  live.reason=reason;
+  live.kind=reason?'none':meta.words?'exact':'random';
+}
+function showT() {
+  if(typed) return;
+  liveT.value=live.wait?.shown?fmt(live.wait.target):meta?.t==null?'':fmt(live.t);
+  if(document.activeElement===liveT) liveT.select();
+}
+function updateTransport() {
+  const none=live.kind==='none',busy=Boolean(live.wait?.shown),home=live.t===live.t0;
+  const mode=busy?'Stop':live.playing?'Pause':'Play';
+  const set=(id,off,tip)=>{ $(id).disabled=off; $(id).title=none?live.reason:tip; };
+  set('toStart',none||busy||home,`Back to the checkpoint, t = ${timeLabel(meta?.t)} (0)`);
+  set('stepBack',none||busy||home,'One step back (,)');
+  set('play',none,`${mode} (Space)`);
+  set('stepFwd',none||busy,'One step forward (.)');
+  $('playLabel').textContent=mode; $('playIcon').setAttribute('d',playIcons[mode]);
+  for(const btn of $('speed').children) { btn.disabled=none; btn.title=none?live.reason:btn.dataset.tip; }
+  liveT.readOnly=none;
+  liveT.title=none?live.reason:'Step shown. Type a step and press Enter to go there.';
+  $('liveKind').textContent=kindText[live.kind]; $('liveKind').className=live.kind;
+  $('liveTip').textContent=kindTip[live.kind]||live.reason;
+  $('transport').classList.toggle('busy',busy);
+  $('liveBar').style.transform=`scaleX(${busy?Math.max(.03,live.wait.total?live.wait.done/live.wait.total:0):0})`;
+  showT();
+}
+/* A command that takes long shows as busy after 150 ms: the bar fills, Play reads Stop
+   and the step field shows where it is going. */
+function startWait(target) {
+  const wait={target,shown:false,done:0,total:0,home:false};
+  wait.timer=setTimeout(()=>{ if(live.wait===wait) { wait.shown=true; updateTransport(); } },150);
+  live.wait=wait;
+}
+function endWait() {
+  clearTimeout(live.wait?.timer);
+  live.wait=null; live.pausing=false;
+}
+function post(msg,transfer=[]) {
+  if(!host) return;
+  if(host.outbox) host.outbox.push([msg,transfer]);
+  else host.port.postMessage(msg,transfer);
+}
+const recycle=occ=>post({cmd:'recycle',buffer:occ.buffer},[occ.buffer]);
+function heard(from,msg) {
+  if(host!==from || !msg) return;
+  if(msg.ev!=='hello') return onEngine(msg);
+  if(from.hello) return;
+  from.hello=true;
+  const waiting=from.outbox;
+  from.outbox=null;
+  for(const [m,transfer] of waiting) from.port.postMessage(m,transfer);
+}
+function mainHost(code) {
+  try {
+    const channel=new MessageChannel(),main=new Function(code.src+'\nreturn liveWorkerMain;')();
+    const own={port:channel.port1,hello:false,outbox:[]};
+    channel.port1.onmessage=e=>heard(own,e.data);
+    host=own;
+    main(channel.port2,code.glue,true);
+    return true;
+  } catch { host=null; return false; }
+}
+/* Commands wait in the outbox until the host says hello. A worker that does not answer
+   within 3 s, or fails before it does (some browsers refuse one on a page opened from a
+   file), is replaced by the main thread, which then gets the same commands. */
+function startHost() {
+  const code=engineSources();
+  if(!code) return false;
+  let worker=null,url=null;
+  if(!workerFailed) try {
+    if(typeof Worker==='function' && typeof URL.createObjectURL==='function') {
+      const source=code.src+'\nvar __glue = '+JSON.stringify(code.glue)+';\nliveWorkerMain(self, __glue, false);\n';
+      url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+      worker=new Worker(url);
+    }
+  } catch { worker=null; }
+  const release=()=>{ if(url) URL.revokeObjectURL(url); url=null; };
+  if(!worker) { release(); return mainHost(code); }
+  const own={port:worker,hello:false,outbox:[]};
+  const giveUp=()=>{
+    if(host!==own || own.hello) return;
+    clearTimeout(timer); release(); worker.terminate(); workerFailed=true;
+    if(!mainHost(code)) { engineBroken=true; return refuse(); }
+    for(const [m,transfer] of own.outbox) post(m,transfer);
+  };
+  const timer=setTimeout(giveUp,3000);
+  worker.onmessage=e=>{
+    if(e.data?.ev==='hello') { clearTimeout(timer); release(); }
+    heard(own,e.data);
+  };
+  worker.onerror=e=>{
+    e.preventDefault?.();
+    if(host!==own) return;
+    if(!own.hello) return giveUp();
+    workerFailed=true; worker.terminate(); host=null;
+    engineStopped();
+  };
+  host=own;
+  return true;
+}
+function sendCheckpoint() {
+  const occ=checkpoint.data.occ.slice();
+  live.loaded=true; live.loadGen=++live.gen;
+  post({cmd:'loadCheckpoint',gen:live.loadGen,L:data.L,t0:live.t0,occ,rng:meta.words,
+    track:island?{site:(live.home??{center}).center}:null,settings:meta.sim},[occ.buffer]);
+}
+// Send a transport command. The first one for a state sends its checkpoint ahead.
+function command(cmd) {
+  endWait();
+  if(!host && !startHost()) { engineBroken=true; refuse(); return false; }
+  if(!live.loaded) sendCheckpoint();
+  cmd.gen=++live.gen;
+  post(cmd);
+  return true;
+}
+/* After the engine stopped away from the checkpoint, the next command first returns to
+   the step on screen, then `again` repeats the command. */
+function restarting(again) {
+  if(live.loaded || live.t===live.t0) return false;
+  if(command({cmd:'seek',t:live.t})) { live.resume=again; startWait(live.t); updateTransport(); }
+  return true;
+}
+// The first transport action from a still view keeps its height scale and remembers its selection.
+function beginHold() {
+  if(hold) return;
+  hold=true; live.home={center,origin};
+  requestRender();
+}
+function livePlay() {
+  if(live.kind==='none' || !data || live.playing || restarting(livePlay)) return;
+  beginHold();
+  if(!command({cmd:'play',speed:live.speed})) return;
+  sendList('peak',$('peak').options); sendList('islands',$('islands').querySelectorAll('[data-site]'));
+  live.playing=true; hover=locked=null; live.refreshed=performance.now();
+  inspect(); updateTransport(); requestRender();
+}
+// Pause playing, or stop a search for a step. The engine answers with the step it reached.
+function livePause() {
+  if(!live.playing && !live.wait) return;
+  live.playing=false; live.resume=null;
+  if(live.loaded) live.pausing=command({cmd:'pause'});     // until its settled frame
+  else endWait();
+  inspect(); updateTransport();
+}
+function togglePlay() {
+  if(live.playing || live.wait?.shown) livePause();
+  else livePlay();
+}
+function liveStep(delta) {
+  if(live.kind==='none' || !data || live.wait?.shown) return;
+  if(delta<0 && live.t<=live.t0 && !live.playing) return;
+  if(restarting(()=>liveStep(delta))) return;
+  beginHold(); live.playing=false;
+  if(!command({cmd:'step',delta})) return;
+  startWait(live.t+delta); inspect(); updateTransport();
+}
+function liveSeek(t) {
+  if(live.kind==='none' || !data || !Number.isSafeInteger(t)) return;
+  t=Math.max(live.t0,t);
+  if(t===live.t && !live.playing && !live.wait) return;
+  beginHold(); live.playing=false; live.resume=null;
+  if(!command({cmd:'seek',t})) return;
+  startWait(t); live.wait.home=t===live.t0;
+  inspect(); updateTransport();
+}
+function setSpeed(value) {
+  const option=segments.speed.find(([v])=>String(v)===String(value));
+  if(!option) return;
+  live.speed=option[0]; pressed('speed',live.speed);
+  if(live.playing && live.loaded) post({cmd:'setSpeed',speed:live.speed});
+}
+/* A new state on screen. Its checkpoint is the lattice as loaded. */
+function resetLive() {
+  if(live.loaded) post({cmd:'dispose'});
+  endWait();
+  const t=meta.t??0;
+  Object.assign(live,{gen:live.gen+1,loadGen:-1,loaded:false,playing:false,pending:null,resume:null,select:null,home:null,
+    t0:t,t,dataT:t,rng:meta.words||null,bufferSteps:0});
+  hold=false; checkpoint={data}; shownOcc=data.occ;
+  releaseWaiters(); setKind();
+}
+// The engine cannot run this state: back to the still view, with the reason on the label.
+function refuse() {
+  live.loaded=live.playing=false; live.resume=live.select=null;
+  endWait(); setKind();
+  if(hold && live.t===live.t0) { hold=false; buildPrisms(); }
+  inspect(); updateTransport(); releaseWaiters();
+}
+/* The engine failed after it had loaded. Stay on the last frame shown; the next transport
+   command loads the checkpoint again and returns to this step. */
+function engineStopped() {
+  if(!live.loaded) return;
+  live.loaded=live.playing=false; live.resume=live.select=live.pending=null;
+  endWait();
+  if(live.t===live.t0) hold=false;
+  if(live.dataT!==live.t) measure(false);
+  populatePeaks(); stateSummary(); updateProfiles(); buildPrisms(); updateTransport();
+  showError('The simulation engine stopped. It restarts from the checkpoint when you continue.');
+  releaseWaiters();
+}
+function onEngine(msg) {
+  if(msg.ev==='frame') {
+    if(msg.gen!==live.gen) return recycle(msg.occ);
+    if(msg.settled) return settle(msg);
+    if(!live.playing) return recycle(msg.occ);
+    if(live.pending) recycle(live.pending.occ);   // never drawn: the newer frame takes its place
+    live.pending=msg;
+    return requestRender();
+  }
+  if(msg.ev==='ready') {
+    if(msg.gen!==live.loadGen) return;
+    live.bufferSteps=msg.bufferSteps;
+    if(live.kind!=='none' && msg.kind!==live.kind) { live.kind=msg.kind; updateTransport(); }
+  } else if(msg.ev==='progress') {
+    if(msg.gen!==live.gen || !live.wait) return;
+    Object.assign(live.wait,{done:msg.done,total:msg.total,shown:true});
+    updateTransport();
+  } else if(msg.ev==='error') {
+    if(msg.gen!==live.gen && msg.gen!==live.loadGen) return;
+    if(msg.code==='unsupported') meta.unsupported=msg.message;
+    else if(msg.code==='engine') engineBroken=true;
+    else return engineStopped();
+    refuse();
+  }
+}
+// Take a frame: copy its lattice and give the buffer back to the engine at once.
+function adopt(msg) {
+  const cells=6*data.A;
+  if(msg.occ.length!==cells) { recycle(msg.occ); return false; }
+  if(live.occ?.length!==cells) live.occ=new Int32Array(cells);
+  live.occ.set(msg.occ); recycle(msg.occ);
+  live.t=msg.t; live.rng=msg.rng||null; shownOcc=live.occ;
+  return true;
+}
+/* The measured site follows the pile the engine tracks. A peak window is drawn around it,
+   so the pile stands still and the background moves. */
+function follow(track) {
+  if(!track || track.lost) return false;
+  center=track.site;
+  if(cfg.scope==='peak') origin=center;
+  return true;
+}
+// Tell the engine which pile to follow, picked on the frame of step t.
+function retrack(site,t=live.t) {
+  if(!live.loaded) return;
+  post({cmd:'setTrack',site,t});
+  if(!live.playing) return;
+  // Frames already on their way still follow the old pile. A new gen drops them.
+  if(live.pending) { recycle(live.pending.occ); live.pending=null; }
+  post({cmd:'play',gen:++live.gen,speed:live.speed});
+}
+// Tell the engine which piles a list names, so that one picked much later is still found.
+function sendList(name,rows) {
+  post({cmd:'setList',name,t:Number($(name).dataset.t),sites:Array.from(rows,row=>Number(row.dataset.site))});
+}
+// The pile is gone from where it was followed: take the nearest island peak.
+function reacquire() {
+  const L=data.L,i0=center%L,j0=Math.floor(center/L);
+  let best=null,nearestPeak=Infinity;
+  for(const o of data.islands) {
+    const distance=minimumImage(o.peak_i-i0,o.peak_j-j0,L)[2];
+    if(distance<nearestPeak) { nearestPeak=distance; best=o; }
+  }
+  if(!best) return;
+  center=best.peak;
+  if(cfg.scope==='peak') origin=center;
+  retrack(center);
+}
+/* Measure the lattice on screen. The selected island is the one that holds the measured
+   site, whatever its rank, so a merger or a change of rank does not move the view. */
+function measure(lost) {
+  data=live.t===live.t0?checkpoint.data:analyze(live.occ,data.L);
+  live.dataT=live.t;
+  if(data.islands.length && (lost || islandAt(data,center)<0)) reacquire();
+  rank=Math.max(0,islandAt(data,center)); island=data.islands.length?data.islands[rank]:undefined;
+  pos=coordinates(data,center);
+  // Shape stays anchored to the island peak. Only a wrapping or slow island needs offsets from it.
+  const peak=island && island.peak!==center && (island.wraps || island.P_isl<=.1)?coordinates(data,island.peak):pos;
+  metrics=shape(data,island,peak);
+}
+// During Play: the island list, the summary numbers, both charts and their captions.
+function publish(picked) {
+  if(picked || document.activeElement!==$('peak')) { populatePeaks(); sendList('peak',$('peak').options); }
+  stateSummary(false); updateProfiles(); noteThreshold();
+}
+/* One frame of Play. Every frame draws the columns and the step. The measurements follow
+   at most every 250 ms and take at most a fifth of the time, or every step at 1/s and 4/s. */
+function showFrame() {
+  const msg=live.pending,wasHome=live.t===live.t0,picked=live.select;
+  live.pending=null;
+  if(msg.gen!==live.gen) return recycle(msg.occ);
+  live.select=null;
+  if(!adopt(msg)) return;
+  const lost=!follow(msg.track) && Boolean(island);
+  if(picked) {
+    if(lost) center=picked.site;
+    origin=center;
+  }
+  const start=performance.now();
+  const due=picked || lost || live.speed===1 || live.speed===4 || start-live.refreshed>=Math.max(250,5*live.refreshMs);
+  if(due) measure(lost);
+  fillColumns(Boolean(picked)); renderer.upload();
+  if(due) {
+    publish(Boolean(picked));
+    if(picked) preset(cam.preset||'iso');
+    live.refreshed=performance.now(); live.refreshMs=live.refreshed-start;
+  }
+  showT(); $('summaryTime').textContent=`t = ${fmt(live.t)}`;
+  if(wasHome) updateTransport();
+  markWaiters(msg.gen,false);
+}
+/* A settled frame ends a command. Measure it in full, as a still view. At the checkpoint
+   the height scale is released, and Back to the checkpoint restores the selection held
+   when the lattice was last there. */
+function settle(msg) {
+  const wait=live.wait,again=live.resume,picked=live.select;
+  endWait(); live.resume=live.select=null; live.playing=false;
+  if(live.pending) { recycle(live.pending.occ); live.pending=null; }
+  if(!adopt(msg)) return;
+  const home=live.t===live.t0;
+  let lost=false;
+  if(home) { hold=false; shownOcc=checkpoint.data.occ; }
+  if(home && wait?.home && live.home) {
+    ({center,origin}=live.home);
+    if(cfg.scope==='peak') origin=center;
+    retrack(center);
+  } else if(again) retrack(center);        // the pile followed before the engine stopped
+  else {
+    lost=!follow(msg.track) && Boolean(island);
+    if(picked) {
+      if(lost) center=picked.site;
+      origin=center;
+    }
+  }
+  measure(lost);
+  populatePeaks(); stateSummary(); updateProfiles(); buildPrisms(Boolean(picked));
+  if(picked) preset(cam.preset||'iso');
+  updateTransport(); writeLink(); markWaiters(msg.gen,true);
+  if(again) again();
+}
+/* Promises for the test hooks: kept until the frame that answers them has been drawn. */
+function markWaiters(gen,settled) {
+  for(const waiter of live.waiters) if(waiter.gen<=gen && (settled || waiter.first)) waiter.done=true;
+}
+function releaseWaiters() {
+  for(const waiter of live.waiters) waiter.done=true;
+  if(live.waiters.length) requestRender();
+}
+function flushWaiters() {
+  const done=live.waiters.filter(waiter=>waiter.done);
+  if(!done.length) return;
+  live.waiters=live.waiters.filter(waiter=>!waiter.done);
+  for(const waiter of done) waiter.resolve(live.t);
+}
+function awaited(run,first=false) {
+  const before=live.gen;
+  run();
+  return new Promise(resolve=>{
+    if(live.gen===before) requestAnimationFrame(()=>resolve(live.t));
+    else live.waiters.push({gen:live.gen,first,resolve,done:false});
+  });
+}
+$('toStart').onclick=()=>liveSeek(live.t0);
+$('stepBack').onclick=()=>liveStep(-1);
+$('stepFwd').onclick=()=>liveStep(1);
+$('play').onclick=togglePlay;
+liveT.onfocus=()=>{
+  if(liveT.readOnly) return;
+  if(live.playing) livePause();
+  typed=false; liveT.select();
+};
+liveT.onmouseup=e=>{ if(!typed && !liveT.readOnly) { e.preventDefault(); liveT.select(); } };
+liveT.oninput=()=>{ typed=true; };
+liveT.onblur=()=>{ typed=false; showT(); };
+liveT.onkeydown=e=>{
+  if(e.key==='Enter') {
+    e.preventDefault();
+    const digits=liveT.value.replace(/[,\s]/g,''),t=/^\d+$/.test(digits)?Number(digits):NaN;
+    liveT.blur();
+    liveSeek(t);                 // below the checkpoint goes to it; anything else reverts
+  } else if(e.key==='Escape') {
+    e.stopPropagation(); liveT.blur();
+  }
+};
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && live.playing) livePause(); });
+
+/* Links. #state=<id>&t=<step> names a state and a step, and the same keys work in the
+   query string; the hash wins. The page rewrites only the hash, after an action of the
+   user, and adds no history entry. */
+function readLink() {
+  const hash=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search);
+  // A hash that names a state is a whole link: a step in the query belongs to the query's state.
+  const get=key=>hash.has('state')?hash.get(key):hash.get(key)??query.get(key),t=get('t');
+  return {id:get('state'),t:t!=null && /^\d+$/.test(t)?Number(t):null};
+}
+function writeLink() {
+  if(!meta || loading || live.playing) return;      // a load under way has its own link
+  const hash=meta.id==='custom'?'':`#state=${encodeURIComponent(meta.id)}${live.t===live.t0?'':'&t='+live.t}`;
+  try {
+    if(location.hash!==hash) history.replaceState(history.state,'',location.pathname+location.search+hash);
+  } catch {}
+}
+async function followLink(first) {
+  const {id,t}=readLink();
+  if(id==null && !first) return;
+  const known=states.some(s=>s.id===id);
+  if(first || !known || loading || meta?.id!==id) {
+    if(!(await loadState(known?id:states[0].id,true))) return;
+    if(id!=null && !known) return showError('This link names an unknown state. Showing the first state.');
+  }
+  if(t!=null && t>live.t0) liveSeek(t);
+  else if(!first && live.t!==live.t0) liveSeek(live.t0);
+}
+window.addEventListener('hashchange',()=>followLink(false));
 
 /* One keyboard-accessible menu. The theme choices stay open for comparison. */
 const menu=$('menu'),menuButton=$('menuButton'),items=[...menu.querySelectorAll('button')];
@@ -1831,17 +2722,46 @@ function showHelp() {
 }
 $('shortcuts').onclick=showHelp;
 window.addEventListener('scroll',hideTip,{passive:true});
+const typing=e=>e.target.matches?.('textarea,[contenteditable],select,input:not([type=range])');
+/* Whether the control in focus got its focus from the keyboard: a key was the last input
+   before the focus moved to it. :focus-visible cannot say so at a keydown, because Chromium
+   turns it on for a button focused with the mouse as soon as any key goes down. A control
+   that gets its focus back with the window keeps what it had. */
+let keyInput=true,keyFocus=false,heldFocus=null;
+window.addEventListener('keydown',()=>{ keyInput=true; },true);
+window.addEventListener('pointerdown',()=>{ keyInput=false; },true);
+window.addEventListener('blur',()=>{ heldFocus=document.activeElement; });
+window.addEventListener('focusin',e=>{
+  if(e.target!==heldFocus) keyFocus=keyInput;
+  heldFocus=null;
+});
+// Space plays or pauses, except on a control that Space activates itself: a summary, a
+// link, or a button in focus from the keyboard.
+const ownSpace=e=>!e.target.matches?.(keyFocus?'summary,a,button':'summary,a');
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape') {
     if(!menu.hidden) closeMenu(true);
+    else if(live.wait) livePause();
     else if(highlight) hideTip();
     else if(locked!==null) $('unlock').click();
     else if(!$('error').hidden) $('error').hidden=true;
     return;
   }
   if(e.altKey || e.metaKey || e.ctrlKey) return;
-  if(meta?.local && menu.hidden && (e.key===','||e.key==='.') && !e.target.matches?.('textarea,[contenteditable],input:not([type=range])')) {
-    e.preventDefault(); seek(+scrubber.value+(e.key===','?-1:1)); return;
+  if(data && menu.hidden && !typing(e)) {
+    if(e.key==='[' || e.key===']') {
+      if(meta.local) { e.preventDefault(); seek(+scrubber.value+(e.key==='['?-1:1)); }
+      return;
+    }
+    if(e.key==='.' || e.key===',') { e.preventDefault(); liveStep(e.key==='.'?1:-1); return; }
+    if(e.key==='0') { e.preventDefault(); liveSeek(live.t0); return; }
+    if(e.key===' ') {
+      if(ownSpace(e)) {
+        e.preventDefault();
+        if(!e.repeat) togglePlay();
+      }
+      return;
+    }
   }
   if(e.target.matches?.('input,select,textarea,[contenteditable]')) return;
   const key=e.key.toLowerCase();
@@ -1853,6 +2773,10 @@ window.addEventListener('keydown',e=>{
   else if(key==='r') preset('iso');
   else if(/^[1-4]$/.test(key)) preset(segments.camera[Number(key)-1][0]);
 });
+// A button focused with the mouse would otherwise click itself when Space is released.
+window.addEventListener('keyup',e=>{
+  if(e.key===' ' && !e.altKey && !e.metaKey && !e.ctrlKey && data && menu.hidden && !typing(e) && ownSpace(e)) e.preventDefault();
+});
 const resize=new ResizeObserver(entries=>{
   if(!data) return;
   if(entries.some(e=>e.target===$('scene'))) requestRender();
@@ -1863,14 +2787,15 @@ window.addEventListener('resize',()=>{ closeMenu(); requestRender(); });
 
 // Return copies, never live analysis arrays or mutable renderer resources.
 const copyRows=rows=>rows?.map(row=>({...row}))??[];
+const siteOf=id=>data?{i:id%data.L,j:Math.floor(id/data.L)}:null;
 Object.defineProperty(window,'__viewer',{value:Object.freeze({
   get stateId(){return meta?.id??null;},
   get stateIds(){return [...sequence];},
   get renderer(){return renderer.mode;},
-  get prismCount(){return prisms.length;},
+  get prismCount(){return colCount;},
   get nRef(){return nRef;},
   get peak(){return island?{i:island.peak_i,j:island.peak_j,rank:rank+1,n:island.nmax}:null;},
-  get center(){return data?{i:center%data.L,j:Math.floor(center/data.L)}:null;},
+  get center(){return siteOf(center);},
   get options(){return {...cfg,R,axisAngle:axis};},
   get camera(){return {...cam,azimuth:cam.az,elevation:cam.el};},
   get metrics(){return {...data?.global,...metrics};},
@@ -1889,14 +2814,41 @@ Object.defineProperty(window,'__viewer',{value:Object.freeze({
   setMode,setCamera:preset,
   projectSite(i,j) {
     if(!frame || !data) return null;
-    const p=prisms.find(v=>v.id===j*data.L+i);
-    if(!p) return null;
+    const a=colIds.subarray(0,colCount).indexOf(j*data.L+i);
+    if(a<0) return null;
     const rect=$('scene').getBoundingClientRect();
-    return projector(rect.width,rect.height).at(p.x,p.y,p.z);
-  }
+    return projector(rect.width,rect.height).at(colBuf[6*a],colBuf[6*a+1],colBuf[6*a+2]);
+  },
+  /* Playback. Each command returns a promise that resolves once the frame that answers it
+     has been measured and drawn: the settled frame, or for play() the first frame. */
+  live:Object.freeze({
+    get kind(){return live.kind;},
+    get t(){return live.t;},
+    get t0(){return live.t0;},
+    get playing(){return live.playing;},
+    get busy(){return Boolean(live.wait) || live.pausing;},
+    get speed(){return live.speed;},
+    get held(){return hold;},
+    get nRef(){return nRef;},
+    get anchor() {
+      if(!data) return null;
+      let n=0;
+      for(let k=0;k<6;k++) n+=shownOcc[6*center+k];
+      return {...siteOf(center),n};
+    },
+    get origin(){return siteOf(origin);},
+    get rng(){return live.rng?Array.from(live.rng):null;},
+    get bufferSteps(){return live.bufferSteps;},
+    play:()=>awaited(livePlay,true),
+    pause:()=>awaited(livePause),
+    step:delta=>awaited(()=>liveStep(delta<0?-1:1)),
+    seek:t=>awaited(()=>liveSeek(t)),
+    setSpeed:speed=>awaited(()=>setSpeed(speed))
+  })
 })});
-syncControls();
-loadState(currentId);
+$('stateCount').title=`${sequence.length} saved states. Use ← and → to step.`;
+syncControls(); updateTransport();
+followLink(true);
 </script>
 </body>
 </html>
